@@ -44,6 +44,12 @@
         .when { flex-shrink: 0; white-space: nowrap; color: #57534e; font-size: 0.92em; }
         .entry p + p, .entry p + ul { margin-top: 1mm; }
         .entry li + li { margin-top: 0.4mm; }
+        .tags { display: flex; flex-wrap: wrap; row-gap: 1.2mm; }
+        .tag { margin-right: 1.2mm; padding: 0.3mm 1.8mm; border: 0.6pt solid var(--accent); border-radius: 1mm; font-size: 0.92em; }
+        /* Invisible and taking no room, but still in the PDF's text, so the tags read as a list. Hiding it with a clip would drop it from the text. */
+        .comma { display: inline-block; width: 0; color: transparent; white-space: pre; }
+        .level + .level { margin-top: 0.8mm; }
+        .level-name { font-weight: 600; }
         @media print {
             .page { width: auto; min-height: 0; padding: 0; }
         }

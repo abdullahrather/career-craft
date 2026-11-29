@@ -8,6 +8,7 @@ use App\Livewire\Resumes\Index;
 use App\Models\Resume;
 use App\Models\ResumeVersion;
 use App\Models\User;
+use App\Resumes\ResumeDocument;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
@@ -196,5 +197,80 @@ describe('The editor', function (): void {
             ->set('hidden', ['passwords'])->assertHasErrors('hidden.0');
 
         expect($resume->fresh()->look()['accent'])->toBe('#1f2937');
+    });
+});
+
+describe('Templates for a field or career stage', function (): void {
+    it('offers the templates under their group headings', function (): void {
+        Livewire::actingAs(candidate())->test(Index::class)
+            ->assertSeeInOrder(['For any role', 'Classic', 'Compact', 'For your field', 'Developer', 'Analyst', 'Academic', 'For your career stage', 'Entry level', 'For a country', 'German Lebenslauf']);
+    });
+
+    it('start with the section order that suits them, and keep the usual one elsewhere', function (): void {
+        expect(Resume::defaults('developer')['sections'])->toBe(['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages', 'links'])
+            ->and(Resume::defaults('entry')['sections'])->toBe(['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages', 'links'])
+            ->and(Resume::defaults('academic')['sections'][1])->toBe('educations')
+            ->and(Resume::defaults('classic')['sections'])->toBe(Resume::SECTIONS)
+            ->and(Resume::defaults('lebenslauf')['sections'])->toBe(Resume::SECTIONS);
+
+        // Each has every section once.
+        foreach (Resume::TEMPLATES as $template => $look) {
+            expect(Resume::defaults($template)['sections'])->toEqualCanonicalizing(Resume::SECTIONS);
+        }
+    });
+
+    it('fills in sections missing from a saved CV in the template\'s order', function (): void {
+        $user = candidate();
+        $resume = resumeFor($user, 'entry', settings: ['sections' => ['experiences']]);
+
+        expect($resume->look()['sections'])->toBe(['experiences', 'summary', 'educations', 'projects', 'skills', 'certifications', 'languages', 'links']);
+    });
+
+    it('bring their section order when picked in the editor, and keep what is hidden', function (): void {
+        $user = candidate();
+        $resume = resumeFor($user, settings: ['hidden' => ['links']]);
+
+        Livewire::actingAs($user)->test(Editor::class, ['resumeId' => $resume->id])
+            ->set('template', 'developer')
+            ->assertSet('sections', Resume::defaults('developer')['sections'])
+            ->assertSet('hidden', ['links']);
+
+        expect($resume->fresh()->look()['sections'])->toBe(Resume::defaults('developer')['sections']);
+    });
+
+    it('shows the developer\'s skills as tags that still read as a list, before the work experience', function (): void {
+        $user = candidate();
+        $html = cvPage($user, resumeFor($user, 'developer')->id)->getContent();
+        $text = (string) preg_replace('/\s+/', ' ', strip_tags($html));
+
+        expect($html)->toContain('<span class="tag">Figma</span>')
+            ->and($text)->toContain('Figma, User research')
+            ->and(strpos($text, 'Figma'))->toBeLessThan(strpos($text, 'Senior product designer'));
+    });
+
+    it('groups the analyst\'s skills by level, best first, and puts figures in bold', function (): void {
+        $user = candidate();
+        $html = cvPage($user, resumeFor($user, 'analyst')->id)->getContent();
+        $text = (string) preg_replace('/\s+/', ' ', strip_tags($html));
+
+        expect($text)->toContain('Expert: Figma')
+            ->and($text)->toContain('Very good: User research')
+            ->and(strpos($text, 'Expert:'))->toBeLessThan(strpos($text, 'Very good:'))
+            ->and($html)->toContain('Raised task completion by <strong>25%</strong>');
+    });
+
+    it('puts education first in the academic and entry-level CVs', function (string $template): void {
+        $user = candidate();
+        $text = strip_tags(cvPage($user, resumeFor($user, $template)->id)->getContent());
+
+        expect(strpos($text, 'Education'))->toBeLessThan(strpos($text, 'Work experience'));
+    })->with(['academic', 'entry']);
+
+    it('bolds only the figures that measure a result, and escapes the rest', function (): void {
+        expect(ResumeDocument::boldFigures('Grew revenue by 25% to €1.2m in 2023 for 50+ clients, 3x faster & <cheaper>'))
+            ->toBe('Grew revenue by <strong>25%</strong> to <strong>€1.2m</strong> in 2023 for <strong>50+</strong> clients, <strong>3x</strong> faster &amp; &lt;cheaper&gt;')
+            ->and(ResumeDocument::boldFigures('Senkte die Kosten um 12 % und sparte 40.000 € in 12 Monaten'))
+            ->toBe('Senkte die Kosten um <strong>12 %</strong> und sparte <strong>40.000 €</strong> in 12 Monaten')
+            ->and(ResumeDocument::boldFigures('Led 4 people since 2019'))->toBe('Led 4 people since 2019');
     });
 });

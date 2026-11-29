@@ -1207,5 +1207,18 @@
     "Fit to 2 pages": "Auf 2 Seiten anpassen",
     "Fitting…": "Wird angepasst …",
     "Even the smallest text and tightest spacing take :count pages. Hide a section or shorten some entries.": "Selbst mit der kleinsten Schrift und den engsten Abständen sind es :count Seiten. Blenden Sie einen Abschnitt aus oder kürzen Sie Einträge.",
-    "{1} It fits on 1 page now, at :size pt with :spacing spacing.|[2,*] It fits on :count pages now, at :size pt with :spacing spacing.": "{1} Er passt jetzt auf 1 Seite, mit :size pt und Abständen „:spacing“.|[2,*] Er passt jetzt auf :count Seiten, mit :size pt und Abständen „:spacing“."
+    "{1} It fits on 1 page now, at :size pt with :spacing spacing.|[2,*] It fits on :count pages now, at :size pt with :spacing spacing.": "{1} Er passt jetzt auf 1 Seite, mit :size pt und Abständen „:spacing“.|[2,*] Er passt jetzt auf :count Seiten, mit :size pt und Abständen „:spacing“.",
+    "For any role": "Für jede Stelle",
+    "For your field": "Für Ihr Fachgebiet",
+    "For your career stage": "Für Ihre Berufsphase",
+    "For a country": "Für ein Land",
+    "Developer": "Softwareentwicklung",
+    "Analyst": "Analyse",
+    "Academic": "Wissenschaft",
+    "Entry level": "Berufseinstieg",
+    "For software, DevOps and data engineers. Your tech stack first, then projects with their links.": "Für Software-, DevOps- und Data-Engineers. Zuerst Ihr Tech-Stack, dann Projekte mit ihren Links.",
+    "For data, business and finance analysts. Skills grouped by level, and the figures in your results in bold.": "Für Daten-, Business- und Finanzanalyse. Kenntnisse nach Niveau gruppiert, die Zahlen in Ihren Erfolgen fett.",
+    "For research, teaching and PhD applications. Education first, plain and formal.": "Für Forschung, Lehre und Promotionsbewerbungen. Ausbildung zuerst, schlicht und förmlich.",
+    "For students, graduates and career changers. Education and projects before work experience.": "Für den Einstieg nach Studium oder Ausbildung und für den Quereinstieg. Ausbildung und Projekte vor der Berufserfahrung.",
+    "A new template also brings the section order that suits it. You can change it again below.": "Eine neue Vorlage bringt auch die passende Reihenfolge der Abschnitte mit. Sie können sie unten wieder ändern."
 }

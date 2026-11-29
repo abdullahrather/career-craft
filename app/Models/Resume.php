@@ -29,11 +29,15 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'language', 'template', 'settings'])]
 final class Resume extends Model
 {
-    /** Template => its default font and accent colour. */
+    /** Template => its default font and accent colour, and the section order that suits it where that isn't the usual one. */
     public const array TEMPLATES = [
         'classic' => ['font' => 'source-serif-4', 'accent' => '#1f2937'],
         'modern' => ['font' => 'instrument-sans', 'accent' => '#0f766e'],
         'compact' => ['font' => 'ibm-plex-sans', 'accent' => '#1e3a8a'],
+        'developer' => ['font' => 'ibm-plex-sans', 'accent' => '#166534', 'sections' => ['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages', 'links']],
+        'analyst' => ['font' => 'instrument-sans', 'accent' => '#1e3a8a', 'sections' => ['summary', 'skills', 'experiences', 'projects', 'educations', 'certifications', 'languages', 'links']],
+        'academic' => ['font' => 'lora', 'accent' => '#1f2937', 'sections' => ['summary', 'educations', 'experiences', 'projects', 'certifications', 'languages', 'skills', 'links']],
+        'entry' => ['font' => 'instrument-sans', 'accent' => '#9a3412', 'sections' => ['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages', 'links']],
         'lebenslauf' => ['font' => 'ibm-plex-sans', 'accent' => '#881337'],
     ];
 
@@ -82,15 +86,37 @@ final class Resume extends Model
         return $pages === 1 ? 'compact' : 'normal';
     }
 
-    /** @return array<string, array{name: string, description: string}> */
+    /** @return array<string, array{name: string, description: string, group: string}> */
     public static function templateOptions(): array
     {
+        $any = __('For any role');
+        $field = __('For your field');
+
         return [
-            'classic' => ['name' => __('Classic'), 'description' => __('Centred and traditional, for any role.')],
-            'modern' => ['name' => __('Modern'), 'description' => __('Your name and headings in colour, with a clean layout.')],
-            'compact' => ['name' => __('Compact'), 'description' => __('Tight spacing, to fit a long career on fewer pages.')],
-            'lebenslauf' => ['name' => __('German Lebenslauf'), 'description' => __('The German tabular CV, with photo, personal details and a signature line.')],
+            'classic' => ['name' => __('Classic'), 'description' => __('Centred and traditional, for any role.'), 'group' => $any],
+            'modern' => ['name' => __('Modern'), 'description' => __('Your name and headings in colour, with a clean layout.'), 'group' => $any],
+            'compact' => ['name' => __('Compact'), 'description' => __('Tight spacing, to fit a long career on fewer pages.'), 'group' => $any],
+            'developer' => ['name' => __('Developer'), 'description' => __('For software, DevOps and data engineers. Your tech stack first, then projects with their links.'), 'group' => $field],
+            'analyst' => ['name' => __('Analyst'), 'description' => __('For data, business and finance analysts. Skills grouped by level, and the figures in your results in bold.'), 'group' => $field],
+            'academic' => ['name' => __('Academic'), 'description' => __('For research, teaching and PhD applications. Education first, plain and formal.'), 'group' => $field],
+            'entry' => ['name' => __('Entry level'), 'description' => __('For students, graduates and career changers. Education and projects before work experience.'), 'group' => __('For your career stage')],
+            'lebenslauf' => ['name' => __('German Lebenslauf'), 'description' => __('The German tabular CV, with photo, personal details and a signature line.'), 'group' => __('For a country')],
         ];
+    }
+
+    /**
+     * The template options under their group headings, in the order above.
+     *
+     * @return array<string, array<string, array{name: string, description: string, group: string}>>
+     */
+    public static function templateGroups(): array
+    {
+        $groups = [];
+        foreach (self::templateOptions() as $key => $option) {
+            $groups[$option['group']][$key] = $option;
+        }
+
+        return $groups;
     }
 
     /** @return BelongsTo<User, $this> */
@@ -132,7 +158,7 @@ final class Resume extends Model
             'pages' => 2,
             'size' => self::sizeFor(2),
             'spacing' => self::spacingFor(2),
-            'sections' => self::SECTIONS,
+            'sections' => $look['sections'] ?? self::SECTIONS,
             'hidden' => [],
             // German CVs usually have a photo and are signed; elsewhere they usually aren't.
             'photo' => $template === 'lebenslauf',
@@ -161,8 +187,8 @@ final class Resume extends Model
             // CVs saved before these settings existed keep the size and spacing they had.
             'size' => in_array($saved['size'] ?? null, self::SIZES, true) ? (int) $saved['size'] : self::sizeFor($pages),
             'spacing' => is_string($saved['spacing'] ?? null) && array_key_exists($saved['spacing'], self::SPACINGS) ? $saved['spacing'] : self::spacingFor($pages),
-            // Sections added to the app later go at the end.
-            'sections' => [...$sections, ...array_values(array_diff(self::SECTIONS, $sections))],
+            // Sections added to the app later go at the end, in the template's order.
+            'sections' => [...$sections, ...array_values(array_diff($defaults['sections'], $sections))],
             'hidden' => self::known($saved['hidden'] ?? null),
             'photo' => is_bool($saved['photo'] ?? null) ? $saved['photo'] : $defaults['photo'],
             'signature' => is_bool($saved['signature'] ?? null) ? $saved['signature'] : $defaults['signature'],

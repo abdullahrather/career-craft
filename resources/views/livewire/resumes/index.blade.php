@@ -46,11 +46,14 @@
         <fieldset class="field">
             <legend class="mb-1.5">{{ __('Template') }}</legend>
             <div class="flex flex-col gap-2">
-                @foreach ($templates as $key => $option)
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-300 p-3 font-normal has-checked:border-brand-600 has-checked:bg-brand-50 dark:border-stone-700 dark:has-checked:bg-brand-950">
-                        <input type="radio" wire:model="template" value="{{ $key }}" class="mt-1">
-                        <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block text-sm">{{ $option['description'] }}</span></span>
-                    </label>
+                @foreach (\App\Models\Resume::templateGroups() as $group => $options)
+                    <p class="muted mt-2 text-xs font-semibold tracking-wide uppercase first:mt-0">{{ $group }}</p>
+                    @foreach ($options as $key => $option)
+                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-300 p-3 font-normal has-checked:border-brand-600 has-checked:bg-brand-50 dark:border-stone-700 dark:has-checked:bg-brand-950">
+                            <input type="radio" wire:model="template" value="{{ $key }}" class="mt-1">
+                            <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block text-sm">{{ $option['description'] }}</span></span>
+                        </label>
+                    @endforeach
                 @endforeach
             </div>
         </fieldset>
