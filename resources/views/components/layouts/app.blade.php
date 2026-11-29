@@ -24,7 +24,7 @@
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
     <div class="lg:flex">
-        <aside class="border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
+        <aside class="print:hidden border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
             <div class="flex items-center justify-between px-5 py-4 lg:py-6">
                 <x-brand />
                 <div class="flex items-center gap-2 lg:hidden">
@@ -58,7 +58,7 @@
         <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-10 lg:py-10">
             {{ $slot }}
 
-            <div class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6 lg:hidden dark:border-stone-800">
+            <div class="print:hidden mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6 lg:hidden dark:border-stone-800">
                 <x-language-switcher />
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

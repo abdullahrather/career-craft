@@ -87,6 +87,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
         return view('applications.mock-interview', ['application' => $user->applications()->findOrFail($id)]);
     })->whereNumber('id')->name('applications.mock-interview');
+    Route::get('/applications/{id}/brief', function (int $id): View {
+        $user = request()->user();
+        abort_unless($user instanceof User, 403);
+
+        return view('applications.brief', ['application' => $user->applications()->findOrFail($id)]);
+    })->whereNumber('id')->name('applications.brief');
     // The copies of the CV and letter sent; only their owner gets them.
     Route::get('/applications/{id}/{document}', function (int $id, string $document): StreamedResponse {
         $user = request()->user();

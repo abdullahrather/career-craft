@@ -3,8 +3,15 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Dark mode follows a `dark` class on <html>, set from the saved choice or the system. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark mode follows a `dark` class on <html>, set from the saved choice or the system. On
+   screen only: a printed page, such as the company brief, is always light. */
+@custom-variant dark {
+    @media screen {
+        &:where(.dark, .dark *) {
+            @slot;
+        }
+    }
+}
 
 /* Hidden until Alpine decides, such as a button the browser can't use. */
 [x-cloak] {
