@@ -25,6 +25,9 @@ final readonly class SearchStats
     /** How many weeks the chart shows, this week included. */
     public const int WEEKS = 12;
 
+    /** How many times a CV version must be sent before its reply rate is ranked. */
+    public const int ENOUGH = 3;
+
     /** @param Collection<int, Application> $applied */
     private function __construct(private Collection $applied) {}
 
@@ -133,8 +136,8 @@ final readonly class SearchStats
     }
 
     /**
-     * Applications grouped by where the job was found, the job title, the CV and the
-     * letter's tone, with the most applications first.
+     * Applications grouped by where the job was found, the job title and the letter's
+     * tone, with the most applications first. CVs are compared in cvVersions().
      *
      * @return array<string, list<Row>>
      */
@@ -145,9 +148,53 @@ final readonly class SearchStats
         return [
             'source' => $this->funnel(fn (Application $application): string => $application->source !== '' ? $application->source : __('Not recorded')),
             'role' => $this->funnel(fn (Application $application): string => $application->title),
-            'cv' => $this->funnel(fn (Application $application): string => $application->cv_name ?? __('Not recorded')),
             'tone' => $this->funnel(fn (Application $application): string => $application->coverLetter !== null ? ($tones[$application->coverLetter->tone] ?? $application->coverLetter->tone) : __('No letter recorded')),
         ];
+    }
+
+    /**
+     * The CV versions recorded as sent, compared on how their applications went. Versions
+     * sent at least ENOUGH times come first, best reply rate first; the rest follow, as
+     * their rates say little yet. The first is marked best only when it's ahead of the next.
+     * A deleted version keeps its name, but has no version to open.
+     *
+     * @return list<array{label: string, applied: int, responses: int, interviews: int, offers: int, version: int|null, ranked: bool, best: bool}>
+     */
+    public function cvVersions(): array
+    {
+        $groups = $this->applied
+            ->filter(fn (Application $application): bool => $application->cv_name !== null)
+            ->groupBy(fn (Application $application): string => $application->resume_version_id !== null ? "id:{$application->resume_version_id}" : 'name:'.Str::lower(Str::squish((string) $application->cv_name)));
+
+        $rows = $groups->map(function (Collection $group): array {
+            $first = $group->firstOrFail();
+            $row = self::row((string) $first->cv_name, $group->all());
+
+            return [...$row, 'version' => $first->resume_version_id, 'ranked' => $row['applied'] >= self::ENOUGH, 'best' => false];
+        })->values()->all();
+
+        // Ranked first; then the better reply rate (compared without rounding), more sent, and name.
+        usort($rows, fn (array $a, array $b): int => [$b['ranked'], $b['responses'] * $a['applied'], $b['applied'], $a['label']]
+            <=> [$a['ranked'], $a['responses'] * $b['applied'], $a['applied'], $b['label']]);
+
+        $ranked = array_values(array_filter($rows, fn (array $row): bool => $row['ranked']));
+        $ahead = count($ranked) >= 2 && $ranked[0]['responses'] * $ranked[1]['applied'] > $ranked[1]['responses'] * $ranked[0]['applied'];
+
+        return array_map(fn (array $row, int $index): array => [...$row, 'best' => $ahead && $index === 0], $rows, array_keys($rows));
+    }
+
+    /**
+     * How the applications sent with each saved CV version went.
+     *
+     * @return array<int, Row> Version id => its results.
+     */
+    public function byVersion(): array
+    {
+        return $this->applied
+            ->filter(fn (Application $application): bool => $application->resume_version_id !== null)
+            ->groupBy('resume_version_id')
+            ->mapWithKeys(fn (Collection $group, int|string $id): array => [(int) $id => self::row('', $group->all())])
+            ->all();
     }
 
     /**

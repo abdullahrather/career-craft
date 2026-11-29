@@ -1120,7 +1120,6 @@
     "This week": "Diese Woche",
     "By where you found the job": "Nach Fundort der Stelle",
     "By job title": "Nach Stellentitel",
-    "By CV sent": "Nach gesendetem Lebenslauf",
     "By letter tone": "Nach Ton des Anschreibens",
     "Not recorded": "Nicht erfasst",
     "No letter recorded": "Kein Anschreiben erfasst",
@@ -1136,5 +1135,17 @@
     "Applications a week": "Bewerbungen pro Woche",
     "From 1 to 50. Leave it empty for no goal.": "Von 1 bis 50. Leer lassen für kein Ziel.",
     "Goal saved.": "Ziel gespeichert.",
-    "Goal removed.": "Ziel entfernt."
+    "Goal removed.": "Ziel entfernt.",
+    "CV versions": "Lebenslauf-Versionen",
+    "How the applications went for each CV version you recorded as sent. Versions sent at least :count times are ranked by reply rate; with fewer, the rate says little yet.": "Wie die Bewerbungen mit jeder als gesendet erfassten Lebenslauf-Version liefen. Versionen, die mindestens :count-mal gesendet wurden, sind nach Antwortquote geordnet; bei weniger sagt die Quote noch wenig.",
+    "No CV recorded yet. On an application's page, record the CV version you sent, and it is compared here.": "Noch kein Lebenslauf erfasst. Erfassen Sie auf der Seite einer Bewerbung die gesendete Lebenslauf-Version, dann wird sie hier verglichen.",
+    "CV version": "Lebenslauf-Version",
+    "Best so far": "Bisher am besten",
+    "Too few to rank": "Zu wenige für eine Rangfolge",
+    "What changed": "Was sich geändert hat",
+    "Compare :best with :other": ":best mit :other vergleichen",
+    "Not recorded as sent yet.": "Noch nicht als gesendet erfasst.",
+    "{1} Sent with 1 application|[2,*] Sent with :count applications": "{1} Mit 1 Bewerbung gesendet|[2,*] Mit :count Bewerbungen gesendet",
+    "{0} no replies|{1} 1 reply|[2,*] :count replies": "{0} keine Antworten|{1} 1 Antwort|[2,*] :count Antworten",
+    "{0} no interviews|{1} 1 interview|[2,*] :count interviews": "{0} keine Gespräche|{1} 1 Gespräch|[2,*] :count Gespräche"
 }

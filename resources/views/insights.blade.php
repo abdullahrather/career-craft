@@ -73,8 +73,59 @@
                 </div>
             </section>
 
-            @php($names = ['source' => __('By where you found the job'), 'role' => __('By job title'), 'cv' => __('By CV sent'), 'tone' => __('By letter tone')])
-            @php($columns = ['source' => __('Found on'), 'role' => __('Job title'), 'cv' => __('CV'), 'tone' => __('Tone')])
+            @php($cvs = $stats->cvVersions())
+            <section class="card min-w-0" aria-labelledby="insights-cvs">
+                <h2 id="insights-cvs" class="card-title">{{ __('CV versions') }}</h2>
+                <p class="muted mt-1 text-sm">{{ __('How the applications went for each CV version you recorded as sent. Versions sent at least :count times are ranked by reply rate; with fewer, the rate says little yet.', ['count' => \App\Insights\SearchStats::ENOUGH]) }}</p>
+                @if ($cvs === [])
+                    <p class="mt-3 text-sm">{{ __('No CV recorded yet. On an application\'s page, record the CV version you sent, and it is compared here.') }}</p>
+                @else
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="muted text-left text-xs">
+                                    <th scope="col" class="py-2 pr-3 font-medium">{{ __('CV version') }}</th>
+                                    <th scope="col" class="px-2 py-2 text-right font-medium">{{ __('Sent') }}</th>
+                                    <th scope="col" class="px-2 py-2 text-right font-medium">{{ __('Replies') }}</th>
+                                    <th scope="col" class="px-2 py-2 text-right font-medium">{{ __('Interviews') }}</th>
+                                    <th scope="col" class="py-2 pl-2 text-right font-medium">{{ __('Offers') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($cvs as $row)
+                                    <tr class="border-t border-stone-200 dark:border-stone-800">
+                                        <th scope="row" class="max-w-72 py-2 pr-3 text-left font-normal break-words">
+                                            {{ $row['label'] }}
+                                            @if ($row['best'])
+                                                <span class="badge badge-brand ml-1">{{ __('Best so far') }}</span>
+                                            @elseif (! $row['ranked'])
+                                                <span class="muted block text-xs">{{ __('Too few to rank') }}</span>
+                                            @endif
+                                        </th>
+                                        <td class="px-2 py-2 text-right tabular-nums">{{ $row['applied'] }}</td>
+                                        @foreach (['responses', 'interviews', 'offers'] as $key)
+                                            <td class="px-2 py-2 text-right whitespace-nowrap tabular-nums last:pr-0">{{ $row[$key] }} <span class="muted text-xs">{{ $rate($row[$key], $row['applied']) }}%</span></td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @php($best = $cvs[0]['best'] ? $cvs[0] : null)
+                    @php($others = $best !== null && $best['version'] !== null ? array_filter(array_slice($cvs, 1), fn (array $row): bool => $row['ranked'] && $row['version'] !== null) : [])
+                    @if ($others !== [])
+                        <h3 class="mt-4 text-sm font-semibold">{{ __('What changed') }}</h3>
+                        <ul class="mt-2 flex flex-col gap-1 text-sm">
+                            @foreach ($others as $row)
+                                <li><a href="{{ route('resumes.compare', ['a' => $row['version'], 'b' => $best['version']]) }}" class="link">{{ __('Compare :best with :other', ['best' => $best['label'], 'other' => $row['label']]) }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                @endif
+            </section>
+
+            @php($names = ['source' => __('By where you found the job'), 'role' => __('By job title'), 'tone' => __('By letter tone')])
+            @php($columns = ['source' => __('Found on'), 'role' => __('Job title'), 'tone' => __('Tone')])
             <div class="grid gap-6 xl:grid-cols-2">
                 @foreach ($stats->funnels() as $dimension => $rows)
                     <section class="card min-w-0" aria-labelledby="funnel-{{ $dimension }}">

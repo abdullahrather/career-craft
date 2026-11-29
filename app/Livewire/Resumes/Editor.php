@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Resumes;
 
+use App\Insights\SearchStats;
 use App\Models\Resume;
 use App\Models\ResumeVersion;
 use App\Models\User;
@@ -122,6 +123,7 @@ final class Editor extends Component
             'resume' => $resume,
             'versions' => $resume->versions()->get(),
             'hasPhoto' => $resume->user->careerProfile()->photo_path !== null,
+            'results' => SearchStats::for($resume->user)->byVersion(),
         ]);
     }
 
