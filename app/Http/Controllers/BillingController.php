@@ -29,7 +29,12 @@ final class BillingController
             return to_route('settings')->with('error', __('Cancel Pro in billing first, then buy Lifetime.'));
         }
 
-        $options = ['success_url' => route('billing.done'), 'cancel_url' => route('settings')];
+        $options = [
+            'success_url' => route('billing.done'),
+            'cancel_url' => route('settings'),
+            // VAT is worked out from the address, so Stripe keeps the one entered in Checkout.
+            'customer_update' => ['address' => 'auto'],
+        ];
         try {
             $checkout = $plan === 'pro'
                 ? $user->newSubscription('default', (string) Plans::price('pro'))->checkout($options)

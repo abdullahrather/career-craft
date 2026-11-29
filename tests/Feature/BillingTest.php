@@ -112,6 +112,8 @@ describe('Paying', function (): void {
             ->and($session['automatic_tax']['enabled'])->toBe('true')
             ->and($session['tax_id_collection']['enabled'])->toBe('true')
             ->and($session['billing_address_collection'])->toBe('required')
+            // Stripe refuses automatic tax unless the address entered is saved to the customer.
+            ->and($session['customer_update'])->toBe(['address' => 'auto', 'name' => 'auto'])
             ->and($session['success_url'])->toBe(route('billing.done'))
             ->and($session['cancel_url'])->toBe(route('settings'))
             ->and($user->refresh()->stripe_id)->toBe('cus_test')
@@ -127,7 +129,8 @@ describe('Paying', function (): void {
             ->and($session['line_items'][0])->toMatchArray(['price' => 'price_lifetime', 'quantity' => 1])
             ->and($session['invoice_creation']['enabled'])->toBe('true')
             ->and($session['metadata'])->toBe(['plan' => 'lifetime'])
-            ->and($session['automatic_tax']['enabled'])->toBe('true');
+            ->and($session['automatic_tax']['enabled'])->toBe('true')
+            ->and($session['customer_update']['address'])->toBe('auto');
     });
 
     it("doesn't sell a plan the person has, or Lifetime on top of a Pro subscription", function (): void {
