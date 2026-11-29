@@ -172,6 +172,8 @@
                     </ol>
                 @endif
             </section>
+
+            <livewire:resumes.share-links :resume-id="$resume->id" />
         </div>
 
         {{-- Livewire leaves the preview alone: Alpine draws the pages and draws them again after each save. --}}
