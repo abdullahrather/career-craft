@@ -35,10 +35,16 @@ final readonly class SearchStats
     {
         return new self($user->applications()
             ->whereNotNull('applied_on')
-            ->with(['coverLetter', 'events' => fn (HasMany $query) => $query->where('type', 'status')])
+            ->with(['coverLetter', 'resumeVersion.resume', 'events' => fn (HasMany $query) => $query->where('type', 'status')])
             // The first email back from the applied day on; one from before (say, from a recruiter) isn't a reply.
             ->withMin(['receivedEmails as first_reply_at' => fn (Builder $query) => $query->whereColumn('received_emails.received_at', '>=', 'applications.applied_on')], 'received_at')
             ->get());
+    }
+
+    /** What the person's own results suggest, clearest first. */
+    public function suggestions(): Suggestions
+    {
+        return new Suggestions($this->applied, $this->cvVersions());
     }
 
     public function applied(): int
@@ -229,7 +235,7 @@ final readonly class SearchStats
     }
 
     /** An email came back, or the application moved on to an interview, an offer or a rejection. */
-    private static function responded(Application $application): bool
+    public static function responded(Application $application): bool
     {
         return $application->getAttribute('first_reply_at') !== null
             || self::reached($application, ['interviewing', 'offer', 'rejected']);

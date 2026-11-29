@@ -18,6 +18,24 @@
                 <a href="{{ route('applications') }}" class="button mt-4">{{ __('Applications') }}</a>
             </section>
         @else
+            @php($suggestions = $stats->suggestions()->all())
+            <section class="card" aria-labelledby="insights-working">
+                <h2 id="insights-working" class="card-title">{{ __('What\'s working') }}</h2>
+                @if ($suggestions === [])
+                    <p class="muted mt-1 text-sm">{{ __('No clear pattern yet. A suggestion appears when two groups of applications, such as short and long letters, each have at least :count and one gets clearly more replies.', ['count' => \App\Insights\SearchStats::ENOUGH]) }}</p>
+                @else
+                    <ul class="mt-3 flex flex-col gap-3">
+                        @foreach ($suggestions as $suggestion)
+                            <li class="flex gap-3">
+                                <span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-600 dark:bg-brand-400" aria-hidden="true"></span>
+                                <span><span class="font-semibold">{{ $suggestion['text'] }}</span> <span class="muted block text-sm">{{ $suggestion['detail'] }}</span></span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="muted mt-3 text-sm">{{ __('From your own applications. A pattern isn\'t proof: the jobs differ in other ways too.') }}</p>
+                @endif
+            </section>
+
             @php($totals = $stats->totals())
             @php($reply = $stats->daysToFirstReply())
             <section aria-labelledby="insights-rates">

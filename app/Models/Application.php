@@ -180,6 +180,12 @@ final class Application extends Model
         return $this->belongsTo(CoverLetter::class);
     }
 
+    /** @return BelongsTo<ResumeVersion, $this> The CV version recorded as sent. */
+    public function resumeVersion(): BelongsTo
+    {
+        return $this->belongsTo(ResumeVersion::class);
+    }
+
     /**
      * Moves the application to a column, at a place in it (the end when none is given). The
      * first move to Applied dates the application today, unless it has a date.
