@@ -60,6 +60,18 @@ it('says when the longer letters did better', function (): void {
     expect(SearchStats::for($this->user)->suggestions()->all()[0]['text'])->toBe('Letters of 250 words or more got 3 times the replies of shorter letters.');
 });
 
+it('rounds the multiple down, so the headline never says more than the numbers', function (int $shortReplied, int $longReplied, string $text): void {
+    suggestionApps($this->user, sent: 10, replied: $shortReplied, words: 100);
+    suggestionApps($this->user, sent: 10, replied: $longReplied, words: 400);
+
+    expect(SearchStats::for($this->user)->suggestions()->all()[0]['text'])->toBe($text);
+})->with([
+    '2.5 times' => [5, 2, 'Letters under 250 words got twice the replies of longer letters.'],
+    'exactly twice' => [8, 4, 'Letters under 250 words got twice the replies of longer letters.'],
+    'just under twice' => [9, 5, 'Letters under 250 words got more replies than longer letters.'],
+    'exactly 6 times' => [6, 1, 'Letters under 250 words got 6 times the replies of longer letters.'],
+]);
+
 it('stays quiet about small groups and small differences', function (int $shortSent, int $shortReplied, int $longSent, int $longReplied): void {
     suggestionApps($this->user, sent: $shortSent, replied: $shortReplied, words: 100);
     suggestionApps($this->user, sent: $longSent, replied: $longReplied, words: 400);

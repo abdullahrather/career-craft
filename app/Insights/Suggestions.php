@@ -164,9 +164,12 @@ final readonly class Suggestions
 
         $group = $a[2];
         $others ??= $a[3];
+        // The whole number of times the rate, rounded down and worked out from the counts, so
+        // "3 times" is never said of 2.5 times, and 6 times isn't lost to 5.999… in floats.
+        $times = $b[0] > 0 ? intdiv($a[0] * $b[1], $a[1] * $b[0]) : 0;
         $text = match (true) {
-            $rateB == 0 => __(':group got replies, and :others none.', ['group' => $group, 'others' => $others]),
-            $rateA / $rateB >= 1.95 => trans_choice('{2} :group got twice the replies of :others.|[3,*] :group got :count times the replies of :others.', (int) round($rateA / $rateB), ['group' => $group, 'others' => $others]),
+            $b[0] === 0 => __(':group got replies, and :others none.', ['group' => $group, 'others' => $others]),
+            $times >= 2 => trans_choice('{2} :group got twice the replies of :others.|[3,*] :group got :count times the replies of :others.', $times, ['group' => $group, 'others' => $others]),
             default => __(':group got more replies than :others.', ['group' => $group, 'others' => $others]),
         };
 
