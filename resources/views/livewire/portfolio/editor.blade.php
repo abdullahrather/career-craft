@@ -44,6 +44,21 @@
             @enderror
         </label>
 
+        <fieldset class="flex flex-col gap-2">
+            <legend class="text-sm font-semibold">{{ __('Theme') }}</legend>
+            <div class="mt-1 grid gap-2 sm:grid-cols-3">
+                @foreach ($themes as $value => [$name, $description])
+                    <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-stone-200 p-3 text-sm has-checked:border-brand-600 has-checked:bg-brand-50 dark:border-stone-800 dark:has-checked:border-brand-400 dark:has-checked:bg-brand-950">
+                        <input type="radio" wire:model="theme" value="{{ $value }}" class="mt-0.5">
+                        <span><span class="font-semibold">{{ $name }}</span><span class="muted block">{{ $description }}</span></span>
+                    </label>
+                @endforeach
+            </div>
+            @error('theme')
+                <span class="field-error text-sm" role="alert">{{ $message }}</span>
+            @enderror
+        </fieldset>
+
         <label class="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" wire:model="published">
             {{ __('Publish the page, so anyone with the address can see it') }}
@@ -51,8 +66,8 @@
 
         <div class="flex flex-wrap items-center gap-3">
             <button type="submit" class="button button-primary" wire:loading.attr="disabled" wire:target="save">{{ __('Save') }}</button>
-            @if ($portfolio?->published)
-                <a href="{{ route('portfolio.show', ['slug' => $portfolio->slug]) }}" class="link text-sm" target="_blank" rel="noopener">{{ __('Open your page') }} ↗</a>
+            @if ($portfolio !== null)
+                <a href="{{ route('portfolio.show', ['slug' => $portfolio->slug]) }}" class="link text-sm" target="_blank" rel="noopener">{{ $portfolio->published ? __('Open your page') : __('Preview your page') }} ↗</a>
             @endif
         </div>
         @if (session('saved'))

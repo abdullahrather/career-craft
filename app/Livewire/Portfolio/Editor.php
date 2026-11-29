@@ -29,6 +29,8 @@ final class Editor extends Component
 
     public string $cvVersion = '';
 
+    public string $theme = Portfolio::THEMES[0];
+
     public function mount(): void
     {
         $portfolio = $this->user()->portfolio;
@@ -37,6 +39,7 @@ final class Editor extends Component
         $hidden = $portfolio !== null ? $portfolio->hidden_sections : Portfolio::HIDDEN_AT_FIRST;
         $this->shown = array_values(array_diff(Portfolio::SECTIONS, $hidden));
         $this->cvVersion = (string) $portfolio?->resume_version_id;
+        $this->theme = $portfolio !== null ? $portfolio->theme : Portfolio::THEMES[0];
     }
 
     public function save(): void
@@ -47,6 +50,7 @@ final class Editor extends Component
             'slug' => ['required', 'string', 'min:3', 'max:40', 'regex:'.Portfolio::SLUG_PATTERN, Rule::unique('portfolios', 'slug')->ignore($user->id, 'user_id')],
             'shown' => ['array'],
             'shown.*' => [Rule::in(Portfolio::SECTIONS)],
+            'theme' => ['required', Rule::in(Portfolio::THEMES)],
             'cvVersion' => ['nullable', Rule::in($this->versions()->get()->map(fn (ResumeVersion $version): string => (string) $version->id)->all())],
         ], [
             'slug.regex' => __('Use lowercase letters, digits and single hyphens between words, such as jonas-keller.'),
@@ -58,6 +62,7 @@ final class Editor extends Component
             'published' => $this->published,
             'hidden_sections' => array_values(array_diff(Portfolio::SECTIONS, $this->shown)),
             'resume_version_id' => $this->cvVersion !== '' ? (int) $this->cvVersion : null,
+            'theme' => $this->theme,
         ]);
         session()->flash('saved', $this->published ? __('Saved. Your page is public.') : __('Saved. Your page is not public.'));
     }
@@ -67,6 +72,11 @@ final class Editor extends Component
         return view('livewire.portfolio.editor', [
             'portfolio' => $this->user()->portfolio()->first(),
             'versions' => $this->versions()->with('resume')->latest('id')->get(),
+            'themes' => [
+                'clean' => [__('Clean'), __('White cards on a light background.')],
+                'bold' => [__('Bold'), __('A coloured band behind your name, and coloured section titles.')],
+                'minimal' => [__('Minimal'), __('Plain text with thin lines between sections, like a printed page.')],
+            ],
             'sections' => self::sectionNames(),
         ]);
     }

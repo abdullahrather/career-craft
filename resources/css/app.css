@@ -122,4 +122,41 @@
     .nav-link[aria-current='page'] {
         @apply bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200;
     }
+
+    /* Portfolio themes. "clean" is the page as it is; the others restyle its parts. */
+    .portfolio-bold .portfolio-header {
+        @apply rounded-2xl bg-brand-800 p-6 text-white sm:p-8 dark:bg-brand-900;
+    }
+
+    .portfolio-bold .portfolio-header .muted {
+        @apply text-brand-100;
+    }
+
+    .portfolio-bold .portfolio-header .link {
+        @apply text-white underline;
+    }
+
+    .portfolio-bold .card {
+        @apply border-t-4 border-t-brand-600 dark:border-t-brand-400;
+    }
+
+    .portfolio-bold .card-title {
+        @apply text-brand-800 dark:text-brand-300;
+    }
+
+    .portfolio-bold .badge {
+        @apply bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200;
+    }
+
+    .portfolio-minimal .card {
+        @apply rounded-none border-0 border-t border-stone-300 bg-transparent px-0 pb-0 shadow-none dark:border-stone-700 dark:bg-transparent;
+    }
+
+    .portfolio-minimal .card-title {
+        @apply font-sans text-xs font-semibold tracking-widest text-stone-500 uppercase dark:text-stone-400;
+    }
+
+    .portfolio-minimal .badge {
+        @apply bg-transparent px-0 text-sm font-normal text-stone-800 dark:bg-transparent dark:text-stone-200;
+    }
 }
