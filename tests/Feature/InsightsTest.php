@@ -41,13 +41,16 @@ it('counts replies, interviews and offers, and the time to the first reply', fun
     sentApplication($user, ['source' => 'StepStone', 'status' => 'offer'], ['interviewing', 'offer']);
     // A recruiter wrote before the application: not a reply.
     sentApplication($user, ['source' => '', 'applied_on' => '2026-11-20'], [], replyOn: '2026-11-18');
+    // A recruiter wrote before, and the employer replied 4 days after applying: the reply counts.
+    $both = sentApplication($user, ['source' => 'XING'], [], replyOn: '2026-10-30');
+    $both->receivedEmails()->create(['message_id' => uniqid('m'), 'from_address' => 'jobs@example.com', 'from_name' => 'Nordwind', 'subject' => 'Re: application', 'body' => '', 'matched_by' => 'address', 'received_at' => '2026-11-06 09:00']);
 
     $stats = SearchStats::for($user);
 
-    expect($stats->applied())->toBe(5)
-        ->and($stats->totals())->toBe(['label' => '', 'applied' => 5, 'responses' => 4, 'interviews' => 2, 'offers' => 1])
-        // 3 and 8 days: the median is 5.5, shown as 6.
-        ->and($stats->daysToFirstReply())->toBe(['days' => 6, 'from' => 2]);
+    expect($stats->applied())->toBe(6)
+        ->and($stats->totals())->toBe(['label' => '', 'applied' => 6, 'responses' => 4, 'interviews' => 2, 'offers' => 1])
+        // 3, 4 and 8 days: the median is 4.
+        ->and($stats->daysToFirstReply())->toBe(['days' => 4, 'from' => 3]);
 });
 
 it('counts applications per week for the last 12 weeks', function (): void {

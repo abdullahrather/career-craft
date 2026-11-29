@@ -7,6 +7,7 @@ namespace App\Insights;
 use App\Models\Application;
 use App\Models\ApplicationEvent;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -32,7 +33,8 @@ final readonly class SearchStats
         return new self($user->applications()
             ->whereNotNull('applied_on')
             ->with(['coverLetter', 'events' => fn (HasMany $query) => $query->where('type', 'status')])
-            ->withMin('receivedEmails', 'received_at')
+            // The first email back from the applied day on; one from before (say, from a recruiter) isn't a reply.
+            ->withMin(['receivedEmails as first_reply_at' => fn (Builder $query) => $query->whereColumn('received_emails.received_at', '>=', 'applications.applied_on')], 'received_at')
             ->get());
     }
 
@@ -140,7 +142,7 @@ final readonly class SearchStats
     /** An email came back, or the application moved on to an interview, an offer or a rejection. */
     private static function responded(Application $application): bool
     {
-        return $application->getAttribute('received_emails_min_received_at') !== null
+        return $application->getAttribute('first_reply_at') !== null
             || self::reached($application, ['interviewing', 'offer', 'rejected']);
     }
 
@@ -158,13 +160,11 @@ final readonly class SearchStats
 
     private static function replyDays(Application $application): ?int
     {
-        $first = $application->getAttribute('received_emails_min_received_at');
+        $first = $application->getAttribute('first_reply_at');
         if (! is_string($first) || $application->applied_on === null) {
             return null;
         }
-        $days = (int) $application->applied_on->diffInDays(Carbon::parse($first)->startOfDay(), false);
 
-        // An email from before applying (say, from a recruiter) isn't a reply.
-        return $days >= 0 ? $days : null;
+        return (int) $application->applied_on->diffInDays(Carbon::parse($first)->startOfDay());
     }
 }
