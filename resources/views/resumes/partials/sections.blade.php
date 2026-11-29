@@ -2,12 +2,14 @@
     The sections of the single-column templates. Plain text in reading order, so applicant tracking systems read it as written.
     $skills: 'list' (one line), 'tags' (one tag each) or 'levels' (a line per level, best first).
     $figures: true puts the figures in work achievements in bold.
+    $only: the section names to show, for a template that splits them into columns; all by default.
 --}}
 @php
     $skills ??= 'list';
     $figures ??= false;
+    $only ??= null;
 @endphp
-@foreach ($doc->sections() as $section)
+@foreach (array_filter($doc->sections(), fn (array $section): bool => $only === null || in_array($section['key'], $only, true)) as $section)
     <section class="section section-{{ $section['key'] }}">
         <h2>{{ $section['title'] }}</h2>
         @switch($section['key'])
