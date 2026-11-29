@@ -241,7 +241,7 @@ CareerCraft has three plans, Free, Pro and Lifetime, for running it as a service
 | Jobs waiting in the apply queue | 5 | 50 | 50 |
 
 - **AI credits:** every AI request uses one. They work alongside the daily token limit an admin can set, and whichever is reached first stops the AI until it starts again.
-- **Tailored CVs:** each CV tailored from a job page or the apply queue counts, and deleting one doesn't give it back.
+- **Tailored CVs:** each CV tailored from a job page or the apply queue counts, and deleting one doesn't give it back. A queued job counts from the moment it's queued, because its CV is made in the background; it stops counting if it's skipped or its job post can't be read.
 - **Apply queue:** jobs that are queued but not yet approved or skipped.
 - Credits and tailored CVs start again on the 1st of each month. When a limit is reached, the page says which one and when it starts again, and the settings show what's used.
 - The limits are in `config/plans.php`. To put an account on a plan by hand: `docker compose exec app php artisan careercraft:plan email@example.com pro`.

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Billing;
 
 use App\Models\AiUsage;
+use App\Models\JobPost;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,12 +47,23 @@ final class Plans
         return ['ai_credits' => $limit('ai_credits'), 'tailored_cvs' => $limit('tailored_cvs'), 'apply_queue' => $limit('apply_queue')];
     }
 
-    /** @return array{ai_credits: int, tailored_cvs: int, apply_queue: int} */
+    /**
+     * Tailored CVs count from the moment a job is queued: its CV is made later, in the
+     * background, and queueing several at once mustn't get past the limit.
+     *
+     * @return array{ai_credits: int, tailored_cvs: int, apply_queue: int}
+     */
     public static function used(User $user): array
     {
+        $made = DB::table('tailored_cvs')->where('user_id', $user->id)->where('created_at', '>=', now()->startOfMonth())->count();
+        $waiting = $user->applyQueueItems()
+            ->whereNull('resume_id')->whereNull('skipped_at')->whereNull('error')
+            ->whereHas('jobPost', fn (Builder $query) => $query->where('status', '!=', JobPost::FAILED))
+            ->count();
+
         return [
             'ai_credits' => AiUsage::query()->where('user_id', $user->id)->where('created_at', '>=', now()->startOfMonth())->count(),
-            'tailored_cvs' => DB::table('tailored_cvs')->where('user_id', $user->id)->where('created_at', '>=', now()->startOfMonth())->count(),
+            'tailored_cvs' => $made + $waiting,
             'apply_queue' => $user->applyQueueItems()->whereNull('approved_at')->whereNull('skipped_at')->count(),
         ];
     }

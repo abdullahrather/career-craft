@@ -132,6 +132,31 @@ describe('With plan limits', function (): void {
         expect($user->applyQueueItems()->count())->toBe(0);
     });
 
+    it("counts queued jobs whose CV isn't made yet, so queueing fast can't pass the limit", function (): void {
+        saveJobs(array_map(fn (int $i): array => ['title' => "Job {$i}"], range(1, 5)));
+        $user = candidate();
+        $user->forceFill(['apply_resume_id' => resumeFor($user)->id])->save();
+        $listings = JobListing::query()->orderBy('id')->get();
+
+        // Nothing is prepared: the background jobs are held back.
+        foreach ($listings->take(3) as $listing) {
+            Livewire::actingAs($user)->test(FindJobs::class)->call('queue', $listing->id)->assertHasNoErrors();
+        }
+        Livewire::actingAs($user)->test(FindJobs::class)->call('queue', $listings[3]->id)
+            ->assertSee('Your plan includes 3 tailored CVs a month');
+        expect($user->applyQueueItems()->count())->toBe(3)->and(Plans::used($user)['tailored_cvs'])->toBe(3);
+
+        // Once a CV is made, it counts once, not twice.
+        $item = $user->applyQueueItems()->firstOrFail();
+        $item->update(['resume_id' => Tailoring::start(resumeFor($user), $item->jobPost)->id]);
+        expect(Plans::used($user)['tailored_cvs'])->toBe(3);
+
+        // A job whose post couldn't be read, or that was skipped, won't get a CV.
+        $user->applyQueueItems()->whereNull('resume_id')->first()?->jobPost?->update(['status' => JobPost::FAILED]);
+        $user->applyQueueItems()->whereNull('resume_id')->whereHas('jobPost', fn ($query) => $query->where('status', '!=', JobPost::FAILED))->first()?->update(['skipped_at' => now()]);
+        expect(Plans::used($user)['tailored_cvs'])->toBe(1);
+    });
+
     it('points to the settings when a background job stops at a limit', function (): void {
         $user = candidate();
         $resume = Tailoring::start(resumeFor($user), readyPost($user));
