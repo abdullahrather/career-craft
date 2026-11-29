@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A person's public portfolio page at /p/{slug}, made from their career profile. Only a
@@ -50,6 +51,12 @@ final class Portfolio extends Model
     public function resumeVersion(): BelongsTo
     {
         return $this->belongsTo(ResumeVersion::class);
+    }
+
+    /** @return HasMany<PortfolioVisit, $this> */
+    public function visits(): HasMany
+    {
+        return $this->hasMany(PortfolioVisit::class);
     }
 
     public function shows(string $section): bool
