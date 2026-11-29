@@ -40,8 +40,8 @@ final class DocxWriter
             $word = new PhpWord;
             // Word can't take the CV's web fonts along, so it uses the nearest font every computer has.
             $word->setDefaultFontName(str_contains(Resume::FONTS[$doc->look['font']], 'serif') && ! str_contains(Resume::FONTS[$doc->look['font']], 'sans-serif') ? 'Georgia' : 'Arial');
-            // Word takes whole points here; the PDF uses 9.5 and 10.5.
-            $word->setDefaultFontSize($doc->look['pages'] === 1 ? 10 : 11);
+            // Word takes whole points here, so a half point is rounded up.
+            $word->setDefaultFontSize((int) ceil($doc->look['size'] / 10));
             $word->getDocInfo()->setTitle($doc->title())->setCreator($doc->name());
             $this->accent = ltrim($doc->look['accent'], '#');
             $this->page = $word->addSection([

@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * A CV: a template and its settings, filled from the career profile.
  *
- * @phpstan-type Settings array{font: string, accent: string, pages: int, sections: list<string>, hidden: list<string>, photo: bool, signature: bool}
+ * @phpstan-type Settings array{font: string, accent: string, pages: int, size: int, spacing: string, sections: list<string>, hidden: list<string>, photo: bool, signature: bool}
  *
  * @property int $id
  * @property int $user_id
@@ -60,6 +60,27 @@ final class Resume extends Model
     public const array SECTIONS = ['summary', 'experiences', 'educations', 'skills', 'languages', 'projects', 'certifications', 'links'];
 
     public const array LANGUAGES = ['en', 'de'];
+
+    /** The length aimed for: one page, two pages, or 0 for no limit. */
+    public const array LENGTHS = [1, 2, 0];
+
+    /** Text sizes, in tenths of a point: 9 pt to 12 pt. */
+    public const array SIZES = [90, 95, 100, 105, 110, 115, 120];
+
+    /** Spacing => the gap between sections, in millimetres; entries get 60% of it. */
+    public const array SPACINGS = ['compact' => 3.4, 'normal' => 5.0, 'roomy' => 6.5];
+
+    /** The text size that suits a length, until the person picks another. */
+    public static function sizeFor(int $pages): int
+    {
+        return $pages === 1 ? 95 : 105;
+    }
+
+    /** The spacing that suits a length, until the person picks another. */
+    public static function spacingFor(int $pages): string
+    {
+        return $pages === 1 ? 'compact' : 'normal';
+    }
 
     /** @return array<string, array{name: string, description: string}> */
     public static function templateOptions(): array
@@ -109,6 +130,8 @@ final class Resume extends Model
             'font' => $look['font'],
             'accent' => $look['accent'],
             'pages' => 2,
+            'size' => self::sizeFor(2),
+            'spacing' => self::spacingFor(2),
             'sections' => self::SECTIONS,
             'hidden' => [],
             // German CVs usually have a photo and are signed; elsewhere they usually aren't.
@@ -129,11 +152,15 @@ final class Resume extends Model
         $sections = self::known($saved['sections'] ?? null);
         $font = $saved['font'] ?? null;
         $accent = $saved['accent'] ?? null;
+        $pages = in_array($saved['pages'] ?? null, self::LENGTHS, true) ? (int) $saved['pages'] : 2;
 
         return [
             'font' => is_string($font) && array_key_exists($font, self::FONTS) ? $font : $defaults['font'],
             'accent' => is_string($accent) && in_array($accent, self::ACCENTS, true) ? $accent : $defaults['accent'],
-            'pages' => ($saved['pages'] ?? null) === 1 ? 1 : 2,
+            'pages' => $pages,
+            // CVs saved before these settings existed keep the size and spacing they had.
+            'size' => in_array($saved['size'] ?? null, self::SIZES, true) ? (int) $saved['size'] : self::sizeFor($pages),
+            'spacing' => is_string($saved['spacing'] ?? null) && array_key_exists($saved['spacing'], self::SPACINGS) ? $saved['spacing'] : self::spacingFor($pages),
             // Sections added to the app later go at the end.
             'sections' => [...$sections, ...array_values(array_diff(self::SECTIONS, $sections))],
             'hidden' => self::known($saved['hidden'] ?? null),

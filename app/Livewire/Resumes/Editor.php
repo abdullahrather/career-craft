@@ -8,6 +8,7 @@ use App\Insights\SearchStats;
 use App\Models\Resume;
 use App\Models\ResumeVersion;
 use App\Models\User;
+use App\Resumes\FitToPages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -36,7 +37,16 @@ final class Editor extends Component
 
     public string $accent = '';
 
+    /** 1, 2, or 0 for no limit. */
     public int $pages = 2;
+
+    /** In tenths of a point. */
+    public int $size = 105;
+
+    public string $spacing = 'normal';
+
+    /** What fitting to the page count found, to say so. */
+    public ?string $fitted = null;
 
     /** @var list<string> */
     public array $sections = [];
@@ -59,6 +69,8 @@ final class Editor extends Component
         $this->font = $look['font'];
         $this->accent = $look['accent'];
         $this->pages = $look['pages'];
+        $this->size = $look['size'];
+        $this->spacing = $look['spacing'];
         $this->sections = $look['sections'];
         $this->hidden = $look['hidden'];
         $this->photo = $look['photo'];
@@ -75,7 +87,61 @@ final class Editor extends Component
             $this->photo = $defaults['photo'];
             $this->signature = $defaults['signature'];
         }
+        // A new length brings a text size and spacing that suit it; the person can change them again.
+        if ($property === 'pages' && in_array($this->pages, Resume::LENGTHS, true)) {
+            $this->size = Resume::sizeFor($this->pages);
+            $this->spacing = Resume::spacingFor($this->pages);
+        }
+        $this->fitted = null;
         $this->save();
+    }
+
+    /**
+     * Makes the CV fit the length chosen: the largest text size and roomiest spacing at
+     * which it does, found by making the PDF.
+     */
+    public function fit(FitToPages $fit): void
+    {
+        $this->resetErrorBag('fit');
+        $this->fitted = null;
+        if ($this->pages === 0) {
+            return;
+        }
+
+        try {
+            $found = $fit->find($this->resume(), $this->pages);
+        } catch (ConnectionException|RequestException $exception) {
+            report($exception);
+            $this->addError('fit', __('The PDF could not be made. Check that the PDF service is running: docker compose up -d gotenberg'));
+
+            return;
+        }
+
+        if (! $found['fits']) {
+            $this->addError('fit', __('Even the smallest text and tightest spacing take :count pages. Hide a section or shorten some entries.', ['count' => $found['pages']]));
+
+            return;
+        }
+
+        $this->size = $found['size'];
+        $this->spacing = $found['spacing'];
+        $this->save();
+        $this->fitted = trans_choice('{1} It fits on 1 page now, at :size pt with :spacing spacing.|[2,*] It fits on :count pages now, at :size pt with :spacing spacing.', $found['pages'], [
+            'size' => self::points($found['size']),
+            'spacing' => mb_strtolower(self::spacingNames()[$found['spacing']]),
+        ]);
+    }
+
+    /** @return array<string, string> */
+    public static function spacingNames(): array
+    {
+        return ['compact' => __('Compact'), 'normal' => __('Normal'), 'roomy' => __('Roomy')];
+    }
+
+    /** "10.5" or "11", in the reader's language: "10,5" in German. */
+    public static function points(int $tenths): string
+    {
+        return $tenths % 10 === 0 ? (string) ($tenths / 10) : number_format($tenths / 10, 1, app()->getLocale() === 'de' ? ',' : '.', '');
     }
 
     /** Shows or hides a section. */
@@ -140,6 +206,8 @@ final class Editor extends Component
             'font' => $this->font,
             'accent' => $this->accent,
             'pages' => $this->pages,
+            'size' => $this->size,
+            'spacing' => $this->spacing,
             'sections' => $this->sections,
             'hidden' => $this->hidden,
             'photo' => $this->photo,
@@ -150,7 +218,9 @@ final class Editor extends Component
             'template' => ['required', Rule::in(array_keys(Resume::TEMPLATES))],
             'font' => ['required', Rule::in(array_keys(Resume::FONTS))],
             'accent' => ['required', Rule::in(Resume::ACCENTS)],
-            'pages' => ['required', Rule::in([1, 2])],
+            'pages' => ['required', Rule::in(Resume::LENGTHS)],
+            'size' => ['required', Rule::in(Resume::SIZES)],
+            'spacing' => ['required', Rule::in(array_keys(Resume::SPACINGS))],
             'sections' => ['array'],
             'sections.*' => [Rule::in(Resume::SECTIONS)],
             'hidden' => ['array'],
@@ -178,6 +248,8 @@ final class Editor extends Component
                 'font' => $ok('font') ? $this->font : $look['font'],
                 'accent' => $ok('accent') ? $this->accent : $look['accent'],
                 'pages' => $ok('pages') ? $this->pages : $look['pages'],
+                'size' => $ok('size') ? $this->size : $look['size'],
+                'spacing' => $ok('spacing') ? $this->spacing : $look['spacing'],
                 'sections' => $ok('sections') ? $this->sections : $look['sections'],
                 'hidden' => $ok('hidden') ? $this->hidden : $look['hidden'],
                 'photo' => $this->photo,

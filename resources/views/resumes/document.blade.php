@@ -17,13 +17,13 @@
         @endforeach
     </style>
     <style>
-        /* A4, the same on screen and on paper. One page uses a smaller size and tighter spacing. */
+        /* A4, the same on screen and on paper, in the text size and spacing chosen. */
         @page { size: A4; margin: 16mm 18mm; }
         :root {
             --accent: {{ $look['accent'] }};
             --font: {!! \App\Models\Resume::FONTS[$look['font']] !!};
-            --size: {{ $look['pages'] === 1 ? '9.5pt' : '10.5pt' }};
-            --space: {{ $look['pages'] === 1 ? '3.4mm' : '5mm' }};
+            --size: {{ $look['size'] / 10 }}pt;
+            --space: {{ \App\Models\Resume::SPACINGS[$look['spacing']] }}mm;
         }
         * { box-sizing: border-box; }
         html { background: #fff; }
