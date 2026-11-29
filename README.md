@@ -365,13 +365,16 @@ Payments run on your own [Stripe](https://stripe.com) account. A Stripe account 
 4. **Settings → Billing → Customer portal:** save the settings, with invoice history and cancelling turned on.
 5. **Developers → API keys:** copy the secret key (`sk_test_…`).
 6. In `.env`, set `PLAN_LIMITS=true`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO` and `STRIPE_PRICE_LIFETIME`. Keep `.env` out of Git.
-7. **Webhooks:** Stripe has to reach `/stripe/webhook` to confirm payments. Locally, forward them with the [Stripe CLI](https://docs.stripe.com/stripe-cli), which also runs in Docker:
+7. **Webhooks:** Stripe has to reach `/stripe/webhook` to confirm payments. Locally, forward them with the [Stripe CLI](https://docs.stripe.com/stripe-cli), which also runs in Docker. Next to `docker compose up`, it joins the app's network and forwards the events CareerCraft uses:
 
    ```bash
-   docker run --rm -it -e STRIPE_API_KEY=sk_test_… stripe/stripe-cli listen --forward-to host.docker.internal:8000/stripe/webhook
+   docker run -d --name careercraft-stripe --network career-craft_default -e STRIPE_API_KEY=sk_test_… stripe/stripe-cli listen \
+     --events checkout.session.completed,checkout.session.async_payment_succeeded,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,customer.updated,customer.deleted,invoice.payment_action_required,invoice.payment_succeeded \
+     --forward-to http://app:8000/stripe/webhook
+   docker run --rm -e STRIPE_API_KEY=sk_test_… stripe/stripe-cli listen --print-secret
    ```
 
-   It prints a signing secret (`whsec_…`): set it as `STRIPE_WEBHOOK_SECRET`. On a server, `docker compose exec app php artisan cashier:webhook` creates the webhook in Stripe instead, and the Dashboard shows its secret.
+   The second command prints the signing secret (`whsec_…`): set it as `STRIPE_WEBHOOK_SECRET`. `docker logs careercraft-stripe` shows each event as it arrives, and `docker rm -f careercraft-stripe` stops it. On a server, `docker compose exec app php artisan cashier:webhook` creates the webhook in Stripe instead, and the Dashboard shows its secret.
 
    Paying only shows once the signing secret is set, and until then `/stripe/webhook` refuses every request, so nobody can post a made-up payment.
 
