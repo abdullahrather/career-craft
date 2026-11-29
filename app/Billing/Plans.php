@@ -24,10 +24,13 @@ final class Plans
         return (bool) config('plans.limits');
     }
 
-    /** Whether people can pay for a plan here: limits are on, and Stripe and both prices are set. */
+    /**
+     * Whether people can pay for a plan here: limits are on, and Stripe, its webhook signing
+     * secret (without which payments couldn't be confirmed) and both prices are set.
+     */
     public static function billing(): bool
     {
-        return self::enabled() && filled(config('cashier.secret')) && filled(self::price('pro')) && filled(self::price('lifetime'));
+        return self::enabled() && filled(config('cashier.secret')) && filled(config('cashier.webhook.secret')) && filled(self::price('pro')) && filled(self::price('lifetime'));
     }
 
     /** The Stripe price for Pro or Lifetime. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Billing\Plans;
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 
@@ -57,8 +58,18 @@ function lifetimeEvent(string $type = 'checkout.session.completed', string $stat
     return stripeEvent($type, ['id' => 'cs_test', 'object' => 'checkout.session', 'mode' => 'payment', 'payment_status' => $status, 'metadata' => $metadata]);
 }
 
+/** Posts a webhook signed the way Stripe signs it, with the given secret. */
+function stripeWebhook(array $payload, string $secret = 'whsec_test'): TestResponse
+{
+    $body = (string) json_encode($payload);
+    $time = time();
+    $signature = "t={$time},v1=".hash_hmac('sha256', "{$time}.{$body}", $secret);
+
+    return test()->call('POST', '/stripe/webhook', server: ['HTTP_STRIPE_SIGNATURE' => $signature, 'CONTENT_TYPE' => 'application/json'], content: $body);
+}
+
 beforeEach(function (): void {
-    config(['plans.limits' => true, 'cashier.secret' => 'sk_test_fake', 'cashier.webhook.secret' => null, 'plans.prices' => ['pro' => 'price_pro', 'lifetime' => 'price_lifetime']]);
+    config(['plans.limits' => true, 'cashier.secret' => 'sk_test_fake', 'cashier.webhook.secret' => 'whsec_test', 'plans.prices' => ['pro' => 'price_pro', 'lifetime' => 'price_lifetime']]);
     $this->stripe = new FakeStripeApi;
     ApiRequestor::setHttpClient($this->stripe);
 });
@@ -81,6 +92,7 @@ describe('Offering plans', function (): void {
         expect($this->stripe->requests)->toBe([]);
     })->with([
         'no Stripe key' => [['cashier.secret' => null]],
+        'no webhook signing secret' => [['cashier.webhook.secret' => null]],
         'no Lifetime price' => [['plans.prices.lifetime' => null]],
         'limits off' => [['plans.limits' => false]],
     ]);
@@ -124,7 +136,7 @@ describe('Paying', function (): void {
 
         $subscribed = User::factory()->create();
         $subscribed->forceFill(['stripe_id' => 'cus_test'])->save();
-        $this->postJson('/stripe/webhook', subscriptionEvent('customer.subscription.created'))->assertOk();
+        stripeWebhook(subscriptionEvent('customer.subscription.created'))->assertOk();
         $this->actingAs($subscribed)->post(route('billing.checkout', 'pro'))->assertSessionHas('error', 'You are on this plan already.');
         $this->post(route('billing.checkout', 'lifetime'))->assertSessionHas('error', 'Cancel Pro in billing first, then buy Lifetime.');
         $this->get(route('settings'))->assertDontSee('Buy Lifetime')->assertSee(['Billing and invoices', 'To switch to Lifetime, cancel Pro in billing first.']);
@@ -154,12 +166,12 @@ describe("Stripe's confirmations", function (): void {
         $user = candidate();
         $user->forceFill(['stripe_id' => 'cus_test'])->save();
 
-        $this->postJson('/stripe/webhook', subscriptionEvent('customer.subscription.created'))->assertOk();
+        stripeWebhook(subscriptionEvent('customer.subscription.created'))->assertOk();
         expect(Plans::of($user->refresh()))->toBe('pro')
             ->and(Plans::limits($user)['tailored_cvs'])->toBeNull()
             ->and($user->plan)->toBe('free');
 
-        $this->postJson('/stripe/webhook', subscriptionEvent('customer.subscription.deleted', 'canceled'))->assertOk();
+        stripeWebhook(subscriptionEvent('customer.subscription.deleted', 'canceled'))->assertOk();
         expect(Plans::of($user->refresh()))->toBe('free')->and(Plans::limits($user)['tailored_cvs'])->toBe(3);
     });
 
@@ -177,7 +189,7 @@ describe("Stripe's confirmations", function (): void {
         $user = candidate();
         $user->forceFill(['stripe_id' => 'cus_test'])->save();
 
-        $this->postJson('/stripe/webhook', lifetimeEvent($type))->assertOk();
+        stripeWebhook(lifetimeEvent($type))->assertOk();
 
         expect($user->refresh()->plan)->toBe('lifetime')->and(Plans::of($user))->toBe('lifetime');
     })->with(['card' => 'checkout.session.completed', 'a bank transfer that cleared later' => 'checkout.session.async_payment_succeeded']);
@@ -186,7 +198,7 @@ describe("Stripe's confirmations", function (): void {
         $user = candidate();
         $user->forceFill(['stripe_id' => 'cus_test'])->save();
 
-        $this->postJson('/stripe/webhook', $event)->assertOk();
+        stripeWebhook($event)->assertOk();
 
         expect($user->refresh()->plan)->toBe('free');
     })->with([
@@ -196,14 +208,25 @@ describe("Stripe's confirmations", function (): void {
         'an unknown customer' => fn () => [...lifetimeEvent(), 'data' => ['object' => [...lifetimeEvent()['data']['object'], 'customer' => 'cus_someone_else']]],
     ]);
 
-    it('turns away a webhook without Stripe\'s signature', function (): void {
-        config(['cashier.webhook.secret' => 'whsec_test']);
+    it("turns away a webhook without Stripe's signature", function (): void {
         $user = candidate();
         $user->forceFill(['stripe_id' => 'cus_test'])->save();
 
         $this->postJson('/stripe/webhook', lifetimeEvent())->assertForbidden();
+        stripeWebhook(lifetimeEvent(), secret: 'whsec_someone_else')->assertForbidden();
 
         expect($user->refresh()->plan)->toBe('free');
+    });
+
+    it('accepts no webhook at all until the signing secret is set', function (): void {
+        config(['cashier.webhook.secret' => null]);
+        $user = candidate();
+        $user->forceFill(['stripe_id' => 'cus_test'])->save();
+
+        $this->postJson('/stripe/webhook', lifetimeEvent())->assertForbidden();
+        $this->postJson('/stripe/webhook', subscriptionEvent('customer.subscription.created'))->assertForbidden();
+
+        expect($user->refresh()->plan)->toBe('free')->and(Plans::of($user))->toBe('free');
     });
 });
 

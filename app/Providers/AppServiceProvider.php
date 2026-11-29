@@ -24,6 +24,9 @@ final class AppServiceProvider extends ServiceProvider
     {
         // Employers' replies are read from the candidate's mailbox, over IMAP or through Gmail.
         $this->app->bind(MailReader::class, ProviderReader::class);
+
+        // The webhook route is the app's own (routes/web.php), so it can refuse unsigned requests.
+        Cashier::ignoreRoutes();
     }
 
     /**

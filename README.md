@@ -373,6 +373,8 @@ Payments run on your own [Stripe](https://stripe.com) account. A Stripe account 
 
    It prints a signing secret (`whsec_…`): set it as `STRIPE_WEBHOOK_SECRET`. On a server, `docker compose exec app php artisan cashier:webhook` creates the webhook in Stripe instead, and the Dashboard shows its secret.
 
+   Paying only shows once the signing secret is set, and until then `/stripe/webhook` refuses every request, so nobody can post a made-up payment.
+
 Pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
 
 ## Checks
