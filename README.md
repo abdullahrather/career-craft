@@ -218,7 +218,8 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 - **Rates:** applications sent, and how many got a reply, an interview and an offer, as a share of those sent. A reply is an email matched to the application, or a move to Interviewing, Offer or Rejected. An interview still counts when a rejection came after it, because the timeline remembers each move.
 - **Time to first reply:** the median number of days from applying to the first email back. An email from before the applied date isn't a reply.
 - **Applications per week:** a bar chart of the last 12 weeks, Monday to Sunday. Hover or tab to a bar for its number.
-- **Comparisons:** the same rates by where you found the job, job title, the CV you recorded as sent and the tone of the letter. Names that differ only in case or spaces count as one.
+- **CV versions:** the same rates for each CV version you recorded as sent. Versions sent at least 3 times are ranked by reply rate, and the top one is marked "Best so far" when it's ahead of the next. Versions sent fewer times are listed after them as "Too few to rank". "What changed" opens the line-by-line comparison of the best version with each other ranked one. A version deleted since keeps its name in the list. In the CV editor, each saved version shows how its applications went: "Sent with 4 applications · 3 replies · 1 interview".
+- **Comparisons:** the same rates by where you found the job, job title and the tone of the letter. Names that differ only in case or spaces count as one.
 
 ## Accounts
 

@@ -68,7 +68,7 @@ it('counts applications per week for the last 12 weeks', function (): void {
         ->and(array_column($weeks, 'applied'))->toBe([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2]);
 });
 
-it('compares sources, job titles, CVs and letter tones', function (): void {
+it('compares sources, job titles and letter tones', function (): void {
     $user = User::factory()->create();
     $warm = insightsLetter($user, 'warm');
     sentApplication($user, ['source' => 'LinkedIn', 'title' => 'Backend Developer', 'cv_name' => 'CV en v2', 'cover_letter_id' => $warm->id], ['interviewing']);
@@ -84,7 +84,7 @@ it('compares sources, job titles, CVs and letter tones', function (): void {
         ['label' => 'StepStone', 'applied' => 1, 'responses' => 1, 'interviews' => 0, 'offers' => 0],
     ])
         ->and(array_column($funnels['role'], 'applied', 'label'))->toBe(['Backend Developer' => 2, 'PHP Developer' => 2])
-        ->and(array_column($funnels['cv'], 'applied', 'label'))->toBe(['CV en v2' => 2, 'CV en v1' => 1, 'Not recorded' => 1])
+        ->and($funnels)->not->toHaveKey('cv')
         ->and(array_column($funnels['tone'], 'responses', 'label'))->toBe(['No letter recorded' => 0, 'Formal' => 1, 'Warm' => 1]);
 });
 
@@ -97,7 +97,7 @@ it('shows the page, with the rates, the weeks and the comparisons', function ():
         ->assertSeeInOrder(['Insights', 'Applications sent', '2', 'Replies', '50%', '1 of 2', 'Interviews', '50%', 'Offers', '0%', 'Time to first reply', '2 days', 'from 1 reply'])
         ->assertSee('With few applications, one more reply changes a rate a lot.')
         ->assertSee('Week of 23 Nov: 2 applications')
-        ->assertSeeInOrder(['By where you found the job', 'LinkedIn', 'StepStone', 'By job title', 'By CV sent', 'By letter tone']);
+        ->assertSeeInOrder(['By where you found the job', 'LinkedIn', 'StepStone', 'By job title', 'By letter tone']);
 });
 
 it('only uses the person\'s own applications, and says when there are none', function (): void {

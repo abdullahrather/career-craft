@@ -160,6 +160,16 @@
                                 @else
                                     <p class="mt-2 text-amber-800 dark:text-amber-300">{{ __(':missing of :count items did not read back as text: :items', ['missing' => count($version->missing), 'count' => $version->checked, 'items' => implode(', ', $version->missing)]) }}</p>
                                 @endif
+                                @php($result = $results[$version->id] ?? null)
+                                <p class="mt-2">
+                                    @if ($result === null)
+                                        <span class="muted">{{ __('Not recorded as sent yet.') }}</span>
+                                    @else
+                                        {{ trans_choice('{1} Sent with 1 application|[2,*] Sent with :count applications', $result['applied']) }}
+                                        · {{ trans_choice('{0} no replies|{1} 1 reply|[2,*] :count replies', $result['responses']) }}
+                                        · {{ trans_choice('{0} no interviews|{1} 1 interview|[2,*] :count interviews', $result['interviews']) }}
+                                    @endif
+                                </p>
                                 <p class="mt-2 flex flex-wrap gap-2">
                                     <a href="{{ route('resume-versions.download', ['id' => $version->id, 'format' => 'pdf']) }}" class="button button-small">PDF</a>
                                     <a href="{{ route('resume-versions.download', ['id' => $version->id, 'format' => 'docx']) }}" class="button button-small">Word</a>
