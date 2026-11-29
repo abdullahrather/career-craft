@@ -1092,5 +1092,13 @@
     "{0} Not opened yet|{1} Opened once|{2} Opened twice|[3,*] Opened :count times": "{0} Noch nicht geöffnet|{1} Einmal geöffnet|{2} Zweimal geöffnet|[3,*] :count-mal geöffnet",
     "last on :date": "zuletzt am :date",
     "Copy the link for :label": "Link für :label kopieren",
-    "Delete this link? Anyone who has it can no longer open the CV.": "Diesen Link löschen? Wer ihn hat, kann den Lebenslauf dann nicht mehr öffnen."
+    "Delete this link? Anyone who has it can no longer open the CV.": "Diesen Link löschen? Wer ihn hat, kann den Lebenslauf dann nicht mehr öffnen.",
+    "Visitors": "Besucher",
+    "Counted without cookies or stored addresses, and only while the page is published. Your own views, search engines and link previews don't count.": "Gezählt ohne Cookies und ohne gespeicherte Adressen, und nur solange die Seite veröffentlicht ist. Ihre eigenen Aufrufe, Suchmaschinen und Linkvorschauen zählen nicht.",
+    "Last 7 days": "Letzte 7 Tage",
+    "Last 30 days": "Letzte 30 Tage",
+    "{1} visitor|[0,*] visitors": "{1} Besucher|[0,*] Besucher",
+    "{1} 1 view|[0,*] :count views": "{1} 1 Aufruf|[0,*] :count Aufrufe",
+    "Where visitors came from": "Woher die Besucher kamen",
+    "{1} 1 visitor|[0,*] :count visitors": "{1} 1 Besucher|[0,*] :count Besucher"
 }

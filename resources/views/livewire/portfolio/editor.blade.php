@@ -74,4 +74,31 @@
             <p class="text-sm" role="status">{{ session('saved') }}</p>
         @endif
     </form>
+
+    @if ($visits !== null)
+        <section class="card" aria-labelledby="portfolio-visits">
+            <h2 id="portfolio-visits" class="card-title">{{ __('Visitors') }}</h2>
+            <p class="muted mt-1 text-sm">{{ __('Counted without cookies or stored addresses, and only while the page is published. Your own views, search engines and link previews don\'t count.') }}</p>
+            <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+                @foreach (['week' => __('Last 7 days'), 'month' => __('Last 30 days')] as $period => $label)
+                    <div class="rounded-xl border border-stone-200 p-3 dark:border-stone-800">
+                        <dt class="muted text-sm">{{ $label }}</dt>
+                        <dd class="mt-1">
+                            <span class="text-2xl font-semibold">{{ $visits[$period]['visitors'] }}</span>
+                            {{ trans_choice('{1} visitor|[0,*] visitors', $visits[$period]['visitors']) }}
+                            <span class="muted text-sm">· {{ trans_choice('{1} 1 view|[0,*] :count views', $visits[$period]['views']) }}</span>
+                        </dd>
+                    </div>
+                @endforeach
+            </dl>
+            @if ($visits['referrers'] !== [])
+                <h3 class="mt-4 text-sm font-semibold">{{ __('Where visitors came from') }}</h3>
+                <ul class="mt-2 flex flex-col gap-1 text-sm">
+                    @foreach ($visits['referrers'] as $site => $count)
+                        <li class="flex justify-between gap-3"><span class="min-w-0 break-all">{{ $site }}</span><span class="muted shrink-0">{{ trans_choice('{1} 1 visitor|[0,*] :count visitors', $count) }}</span></li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    @endif
 </div>

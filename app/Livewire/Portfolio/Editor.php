@@ -69,8 +69,11 @@ final class Editor extends Component
 
     public function render(): View
     {
+        $portfolio = $this->user()->portfolio()->first();
+
         return view('livewire.portfolio.editor', [
-            'portfolio' => $this->user()->portfolio()->first(),
+            'portfolio' => $portfolio,
+            'visits' => $portfolio !== null ? self::visits($portfolio) : null,
             'versions' => $this->versions()->with('resume')->latest('id')->get(),
             'themes' => [
                 'clean' => [__('Clean'), __('White cards on a light background.')],
@@ -97,6 +100,36 @@ final class Editor extends Component
             'certifications' => __('Certificates'),
             'links' => __('Links'),
         ];
+    }
+
+    /**
+     * Visitors and views in the last 7 and 30 days, today included, and the sites most
+     * of the last 30 days' visitors came from.
+     *
+     * @return array{week: array{visitors: int, views: int}, month: array{visitors: int, views: int}, referrers: array<string, int>}
+     */
+    private static function visits(Portfolio $portfolio): array
+    {
+        $totals = function (int $days) use ($portfolio): array {
+            $query = $portfolio->visits()->where('day', '>=', today()->subDays($days - 1)->toDateString());
+
+            return ['visitors' => $query->count(), 'views' => (int) $query->sum('views')];
+        };
+
+        /** @var array<string, int> $referrers */
+        $referrers = $portfolio->visits()
+            ->where('day', '>=', today()->subDays(29)->toDateString())
+            ->whereNotNull('referrer')
+            ->selectRaw('referrer, count(*) as visitors')
+            ->groupBy('referrer')
+            ->orderByDesc('visitors')
+            ->orderBy('referrer')
+            ->limit(5)
+            ->pluck('visitors', 'referrer')
+            ->map(fn (mixed $count): int => is_numeric($count) ? (int) $count : 0)
+            ->all();
+
+        return ['week' => $totals(7), 'month' => $totals(30), 'referrers' => $referrers];
     }
 
     /** An address made from the name that no one has yet, such as jonas-keller-2. */

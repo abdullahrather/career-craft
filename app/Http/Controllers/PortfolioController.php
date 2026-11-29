@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Portfolio;
+use App\Models\PortfolioVisit;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,9 +19,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class PortfolioController
 {
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         $portfolio = $this->find($slug);
+        // The owner's own views, and HEAD requests that only check the page is there, aren't visits.
+        if ($portfolio->published && Auth::id() !== $portfolio->user_id && ! $request->isMethod('HEAD')) {
+            PortfolioVisit::record($portfolio, $request);
+        }
         $profile = $portfolio->user->careerProfile();
         $profile->load(['experiences', 'educations', 'projects', 'skills', 'certifications', 'languages', 'links']);
 
