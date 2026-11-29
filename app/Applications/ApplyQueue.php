@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Applications;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
+use App\Billing\Plans;
 use App\Jobs\AnalyseJobPost;
 use App\Jobs\PrepareApplication;
 use App\Models\Application;
@@ -42,8 +42,9 @@ final readonly class ApplyQueue
         if ($user->applyQueueItems()->where('created_at', '>=', today())->count() >= ApplyQueueItem::DAILY) {
             return __('You can queue :count jobs a day. Review the ones prepared, and queue more tomorrow.', ['count' => ApplyQueueItem::DAILY]);
         }
-        if ($this->ai->remaining($user) === 0) {
-            return (new AiLimitReached)->getMessage();
+        // Each queued job gets a tailored CV, so it counts towards both plan limits.
+        if (($blocked = Plans::applyQueueReached($user) ?? Plans::tailoredCvsReached($user) ?? $this->ai->limitReached($user)) !== null) {
+            return $blocked;
         }
 
         $post = JobPost::fromListing($user, $listing);

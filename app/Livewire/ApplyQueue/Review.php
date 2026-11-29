@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\ApplyQueue;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Applications\ApplyQueue;
 use App\Jobs\WriteAnswers;
@@ -46,8 +45,8 @@ final class Review extends Component
     {
         $item = $this->item($this->itemId);
         abort_unless(in_array($item->state(), ['ready', 'approved'], true) && $item->answers_status !== 'writing', 404);
-        if ($ai->remaining($item->user) === 0) {
-            $this->addError('answers', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($item->user)) !== null) {
+            $this->addError('answers', $blocked);
 
             return;
         }

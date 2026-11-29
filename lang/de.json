@@ -1170,5 +1170,20 @@
     ":group got replies, and :others none.": ":group – Antworten erhalten, :others – keine.",
     "{2} :group got twice the replies of :others.|[3,*] :group got :count times the replies of :others.": "{2} :group – doppelt so viele Antworten wie :others.|[3,*] :group – :count-mal so viele Antworten wie :others.",
     ":group got more replies than :others.": ":group – mehr Antworten als :others.",
-    ":rate% of :count got a reply, against :other% of :otherCount.": ":rate % von :count bekamen eine Antwort, gegenüber :other % von :otherCount."
+    ":rate% of :count got a reply, against :other% of :otherCount.": ":rate % von :count bekamen eine Antwort, gegenüber :other % von :otherCount.",
+    "Plan": "Tarif",
+    "Free": "Kostenlos",
+    "Pro": "Pro",
+    "Lifetime": "Lebenslang",
+    "This installation has no plan limits.": "Diese Installation hat keine Tarifgrenzen.",
+    "AI credits this month": "KI-Guthaben diesen Monat",
+    "Tailored CVs this month": "Zugeschnittene Lebensläufe diesen Monat",
+    "Jobs in the apply queue": "Stellen in der Bewerbungswarteschlange",
+    ":used of :limit": ":used von :limit",
+    ":used, no limit": ":used, ohne Grenze",
+    "Every AI request uses one credit. Credits and tailored CVs start again on the 1st of each month.": "Jede KI-Anfrage verbraucht ein Guthaben. Guthaben und zugeschnittene Lebensläufe beginnen am 1. jedes Monats neu.",
+    "You have reached your AI limit. Settings shows when it starts again.": "Sie haben Ihre KI-Grenze erreicht. In den Einstellungen sehen Sie, wann sie neu beginnt.",
+    "You have used the :count AI credits in your plan this month. They start again on :date.": "Sie haben die :count KI-Guthaben Ihres Tarifs für diesen Monat verbraucht. Sie beginnen am :date neu.",
+    "{1} Your plan holds 1 job in the apply queue at a time. Approve or skip it first.|[2,*] Your plan holds :count jobs in the apply queue at a time. Approve or skip some first.": "{1} Ihr Tarif fasst 1 Stelle gleichzeitig in der Bewerbungswarteschlange. Geben Sie sie zuerst frei oder überspringen Sie sie.|[2,*] Ihr Tarif fasst :count Stellen gleichzeitig in der Bewerbungswarteschlange. Geben Sie zuerst einige frei oder überspringen Sie sie.",
+    "{1} Your plan includes 1 tailored CV a month, and you have made it. You can tailor more on :date.|[2,*] Your plan includes :count tailored CVs a month, and you have made them all. You can tailor more on :date.": "{1} Ihr Tarif enthält 1 zugeschnittenen Lebenslauf pro Monat, und Sie haben ihn erstellt. Ab dem :date können Sie wieder zuschneiden.|[2,*] Ihr Tarif enthält :count zugeschnittene Lebensläufe pro Monat, und Sie haben alle erstellt. Ab dem :date können Sie wieder zuschneiden."
 }

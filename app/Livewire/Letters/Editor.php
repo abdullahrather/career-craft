@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Letters;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Jobs\WriteCoverLetter;
 use App\Models\CoverLetter;
@@ -77,8 +76,8 @@ final class Editor extends Component
     {
         $letter = $this->letter();
         abort_unless($letter->status === CoverLetter::FAILED, 404);
-        if ($ai->remaining($letter->user) === 0) {
-            $this->addError('letter', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($letter->user)) !== null) {
+            $this->addError('letter', $blocked);
 
             return;
         }

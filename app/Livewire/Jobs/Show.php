@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire\Jobs;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
+use App\Billing\Plans;
 use App\Jobs\AnalyseJobPost;
 use App\Jobs\WriteCoverLetter;
 use App\JobSearch\JobMatch;
@@ -40,8 +40,8 @@ final class Show extends Component
     {
         $post = $this->post($this->postId);
         abort_unless($post->status === JobPost::FAILED, 404);
-        if ($ai->remaining($post->user) === 0) {
-            $this->addError('retry', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($post->user)) !== null) {
+            $this->addError('retry', $blocked);
 
             return;
         }
@@ -55,8 +55,8 @@ final class Show extends Component
         $post = $this->post($this->postId);
         abort_unless($post->status === JobPost::READY, 404);
         $base = $post->user->resumes()->findOrFail($resumeId);
-        if ($ai->remaining($post->user) === 0) {
-            $this->addError('tailor', (new AiLimitReached)->getMessage());
+        if (($blocked = Plans::tailoredCvsReached($post->user) ?? $ai->limitReached($post->user)) !== null) {
+            $this->addError('tailor', $blocked);
 
             return;
         }
@@ -71,8 +71,8 @@ final class Show extends Component
         abort_unless($post->status === JobPost::READY, 404);
         abort_unless(in_array($language, Resume::LANGUAGES, true) && in_array($tone, CoverLetter::TONES, true) && in_array($length, CoverLetter::LENGTHS, true), 404);
         $resume = $resumeId !== null ? $post->user->resumes()->findOrFail($resumeId) : null;
-        if ($ai->remaining($post->user) === 0) {
-            $this->addError('letter', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($post->user)) !== null) {
+            $this->addError('letter', $blocked);
 
             return;
         }

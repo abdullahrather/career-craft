@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai;
 
+use App\Billing\Plans;
 use App\Models\AiUsage;
 use App\Models\User;
 use Laravel\Ai\AiManager;
@@ -16,7 +17,7 @@ use Laravel\Ai\Streaming\Events\TextDelta;
 use Throwable;
 
 /**
- * Every AI request in the app goes through here: it checks the person's daily limit,
+ * Every AI request in the app goes through here: it checks the person's daily and plan limits,
  * uses the provider and model the admin chose, retries when the provider is briefly
  * unavailable, and records the tokens and cost.
  */
@@ -71,6 +72,16 @@ final class AiRunner
         return $limit > 0 ? max(0, $limit - AiUsage::tokensToday($user)) : null;
     }
 
+    /** Why the person can't use the AI now (today's tokens or the month's credits), or null when they can. */
+    public function limitReached(User $user): ?string
+    {
+        if ($this->remaining($user) === 0) {
+            return (new AiLimitReached)->getMessage();
+        }
+
+        return Plans::aiCreditsReached($user);
+    }
+
     /** US dollars for a request's tokens, at the prices set for its provider. */
     public static function cost(AiSettings $settings, int $inputTokens, int $outputTokens): float
     {
@@ -81,8 +92,9 @@ final class AiRunner
 
     private function prepare(?User $user): AiSettings
     {
-        if ($user !== null && $this->remaining($user) === 0) {
-            throw new AiLimitReached;
+        $reached = $user !== null ? $this->limitReached($user) : null;
+        if ($reached !== null) {
+            throw new AiLimitReached($reached);
         }
 
         $settings = AiSettings::current();

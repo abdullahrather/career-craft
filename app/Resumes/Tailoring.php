@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resumes;
 
+use App\Billing\Plans;
 use App\Jobs\TailorText;
 use App\Models\Experience;
 use App\Models\JobPost;
@@ -34,6 +35,7 @@ final class Tailoring
             ]);
             $resume->job_post_id = $post->id;
             $resume->save();
+            Plans::recordTailoredCv($base->user);
 
             // Only what the CV shows: a hidden section isn't reworded.
             $position = 0;
