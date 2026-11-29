@@ -108,7 +108,8 @@ describe('The public page', function (): void {
         $user->portfolio->update(['resume_version_id' => $cv->id]);
 
         $this->get('/p/jonas-keller')->assertSee(['Download CV (PDF)', route('portfolio.cv', ['slug' => 'jonas-keller'])]);
-        $this->get('/p/jonas-keller/photo')->assertOk();
+        // Browsers check back every time, so taking the page down takes the photo down at once.
+        expect($this->get('/p/jonas-keller/photo')->assertOk()->headers->get('Cache-Control'))->toContain('no-cache')->not->toContain('max-age');
         expect($this->get('/p/jonas-keller/cv.pdf')->assertOk()->assertDownload('jonas-keller-CV-v1.pdf')->streamedContent())->toBe('%PDF-1.7 cv');
 
         $cv->delete();

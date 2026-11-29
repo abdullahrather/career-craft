@@ -30,7 +30,8 @@ final class PortfolioController
         $path = $portfolio->user->careerProfile()->photo_path;
         abort_if(! $portfolio->shows('photo') || $path === null || ! Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'public, max-age=3600']);
+        // Checked again on every visit, so unpublishing or hiding the photo takes it down at once.
+        return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'public, no-cache']);
     }
 
     public function cv(string $slug): StreamedResponse
