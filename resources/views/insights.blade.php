@@ -10,6 +10,8 @@
             <p class="muted mt-1 text-sm">{{ __('How your search is going, from the applications you sent: those with an applied date on your board.') }}</p>
         </div>
 
+        <livewire:insights.goal />
+
         @if ($applied === 0)
             <section class="card">
                 <p>{{ __('No applications sent yet. Once you move one to Applied on your board, it shows here.') }}</p>

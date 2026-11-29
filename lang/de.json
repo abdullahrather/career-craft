@@ -1123,5 +1123,18 @@
     "By CV sent": "Nach gesendetem Lebenslauf",
     "By letter tone": "Nach Ton des Anschreibens",
     "Not recorded": "Nicht erfasst",
-    "No letter recorded": "Kein Anschreiben erfasst"
+    "No letter recorded": "Kein Anschreiben erfasst",
+    "Weekly goal": "Wochenziel",
+    "applications this week": "Bewerbungen diese Woche",
+    "Goal reached.": "Ziel erreicht.",
+    "{1} 1 more to go.|[2,*] :count more to go.": "{1} Noch 1.|[2,*] Noch :count.",
+    "Current streak": "Aktuelle Serie",
+    "Best streak": "Beste Serie",
+    "{0} No weeks yet|{1} 1 week|[2,*] :count weeks": "{0} Noch keine Woche|{1} 1 Woche|[2,*] :count Wochen",
+    "A streak counts weeks in a row, Monday to Sunday, that reached the goal. This week joins it once it does.": "Eine Serie zählt aufeinanderfolgende Wochen, Montag bis Sonntag, die das Ziel erreicht haben. Diese Woche kommt dazu, sobald sie es erreicht.",
+    "Set how many applications you want to send each week, to see how the week is going and keep a streak.": "Legen Sie fest, wie viele Bewerbungen Sie pro Woche senden möchten, um den Fortschritt der Woche zu sehen und eine Serie aufzubauen.",
+    "Applications a week": "Bewerbungen pro Woche",
+    "From 1 to 50. Leave it empty for no goal.": "Von 1 bis 50. Leer lassen für kein Ziel.",
+    "Goal saved.": "Ziel gespeichert.",
+    "Goal removed.": "Ziel entfernt."
 }

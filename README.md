@@ -214,6 +214,7 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 
 "Insights" in the menu shows how the search is going, from the applications you sent (those with an applied date on the board):
 
+- **Weekly goal:** set how many applications you want to send a week (1 to 50). The page shows how this week is going ("9 of 12, 3 more to go") and your current and best streaks: weeks in a row, Monday to Sunday, that reached the goal. This week joins the streak once it reaches the goal, and doesn't break it before the week is over. Changing the goal recounts past weeks against the new one.
 - **Rates:** applications sent, and how many got a reply, an interview and an offer, as a share of those sent. A reply is an email matched to the application, or a move to Interviewing, Offer or Rejected. An interview still counts when a rejection came after it, because the timeline remembers each move.
 - **Time to first reply:** the median number of days from applying to the first email back. An email from before the applied date isn't a reply.
 - **Applications per week:** a bar chart of the last 12 weeks, Monday to Sunday. Hover or tab to a bar for its number.
