@@ -1,6 +1,6 @@
 {{-- Compact: tight spacing and a one-line header, to fit a long career on fewer pages. --}}
 <style>
-    .compact { --space: calc({{ $doc->look['pages'] === 1 ? '3.4mm' : '5mm' }} * 0.7); }
+    .compact { --space: calc({{ \App\Models\Resume::SPACINGS[$doc->look['spacing']] }}mm * 0.7); }
     .compact header { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; padding-bottom: 2mm; border-bottom: 1.2pt solid var(--accent); }
     .compact h1 { font-size: 1.9em; }
     .compact .headline { margin-top: 0.5mm; color: var(--accent); font-weight: 600; }

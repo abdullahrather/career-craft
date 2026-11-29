@@ -80,11 +80,34 @@
                 </fieldset>
                 <fieldset class="field">
                     <legend class="mb-1.5">{{ __('Length') }}</legend>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <label class="{{ $choice }}"><input type="radio" wire:model.live="pages" value="1"> {{ __('One page') }}</label>
                         <label class="{{ $choice }}"><input type="radio" wire:model.live="pages" value="2"> {{ __('Two pages') }}</label>
+                        <label class="{{ $choice }}"><input type="radio" wire:model.live="pages" value="0"> {{ __('No limit') }}</label>
                     </div>
-                    <span class="field-hint">{{ __('One page uses smaller text and tighter spacing.') }}</span>
+                    <span class="field-hint">{{ __('Choosing a length sets a text size and spacing that suit it. When the CV runs longer, the preview offers to fit it.') }}</span>
+                    @error('fit')
+                        <span class="field-error" role="alert">{{ $message }}</span>
+                    @enderror
+                    @if ($fitted !== null)
+                        <span class="text-sm text-brand-800 dark:text-brand-300" role="status">✓ {{ $fitted }}</span>
+                    @endif
+                </fieldset>
+                <label class="field" for="cv-size">
+                    <span>{{ __('Text size') }}</span>
+                    <select id="cv-size" wire:model.live="size">
+                        @foreach (\App\Models\Resume::SIZES as $tenths)
+                            <option value="{{ $tenths }}">{{ __(':size pt', ['size' => \App\Livewire\Resumes\Editor::points($tenths)]) }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <fieldset class="field">
+                    <legend class="mb-1.5">{{ __('Spacing') }}</legend>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (\App\Livewire\Resumes\Editor::spacingNames() as $value => $label)
+                            <label class="{{ $choice }}"><input type="radio" wire:model.live="spacing" value="{{ $value }}"> {{ $label }}</label>
+                        @endforeach
+                    </div>
                 </fieldset>
             </section>
 
@@ -191,11 +214,16 @@
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="cv-preview" class="card-title">{{ __('Preview') }}</h2>
                 <p class="text-sm" role="status" x-show="pages" style="display: none">
-                    <span class="badge" :class="pages > target ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' : 'badge-brand'"
+                    {{-- A target of 0 means no limit, so the CV is never too long. --}}
+                    <span class="badge" :class="target && pages > target ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' : 'badge-brand'"
                         x-text="pages === 1 ? @js(__('1 page')) : @js(__(':count pages')).replace(':count', pages)"></span>
-                    <span x-show="pages > target" class="muted ml-2">{{ __('Longer than you chose. Hide a section or shorten some entries.') }}</span>
+                    <span x-show="target && pages > target" class="muted ml-2">{{ __('Longer than you chose.') }}</span>
                     <span x-show="loading" class="muted ml-2">{{ __('Updating…') }}</span>
                 </p>
+                <button type="button" x-show="target && pages > target && !loading" style="display: none" wire:click="fit" wire:loading.attr="disabled" wire:target="fit" class="button button-small">
+                    <span wire:loading.remove wire:target="fit" x-text="target === 1 ? @js(__('Fit to 1 page')) : @js(__('Fit to 2 pages'))"></span>
+                    <span wire:loading wire:target="fit">{{ __('Fitting…') }}</span>
+                </button>
             </div>
             <p class="alert mb-3" role="alert" x-show="error" x-text="error" style="display: none"></p>
             <div class="rounded-2xl border border-stone-200 bg-stone-200 p-3 shadow-sm dark:border-stone-800 dark:bg-stone-800" :class="loading && 'opacity-70'" role="group" aria-label="{{ __('Preview of :name', ['name' => $resume->name]) }}">
