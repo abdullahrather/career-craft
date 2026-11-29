@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
+use App\Http\Controllers\InsightsController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OutlookConnectController;
@@ -80,6 +81,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     })->whereNumber('id')->name('apply-queue.review');
 
     Route::view('/applications', 'applications.index')->name('applications');
+    Route::get('/insights', InsightsController::class)->name('insights');
     Route::get('/applications/{id}', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);
