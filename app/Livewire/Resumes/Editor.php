@@ -148,7 +148,7 @@ final class Editor extends Component
     /** Shows or hides a section. */
     public function toggle(string $section): void
     {
-        abort_unless(in_array($section, Resume::SECTIONS, true), 404);
+        abort_unless(in_array($section, Resume::HIDEABLE, true), 404);
         $this->hidden = in_array($section, $this->hidden, true)
             ? array_values(array_diff($this->hidden, [$section]))
             : [...$this->hidden, $section];
@@ -225,7 +225,7 @@ final class Editor extends Component
             'sections' => ['array'],
             'sections.*' => [Rule::in(Resume::SECTIONS)],
             'hidden' => ['array'],
-            'hidden.*' => [Rule::in(Resume::SECTIONS)],
+            'hidden.*' => [Rule::in(Resume::HIDEABLE)],
             'photo' => ['boolean'],
             'signature' => ['boolean'],
         ], attributes: ['name' => __('Name')]);

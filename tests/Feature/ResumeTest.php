@@ -207,8 +207,8 @@ describe('Templates for a field or career stage', function (): void {
     });
 
     it('start with the section order that suits them, and keep the usual one elsewhere', function (): void {
-        expect(Resume::defaults('developer')['sections'])->toBe(['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages', 'links'])
-            ->and(Resume::defaults('entry')['sections'])->toBe(['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages', 'links'])
+        expect(Resume::defaults('developer')['sections'])->toBe(['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages'])
+            ->and(Resume::defaults('entry')['sections'])->toBe(['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages'])
             ->and(Resume::defaults('academic')['sections'][1])->toBe('educations')
             ->and(Resume::defaults('classic')['sections'])->toBe(Resume::SECTIONS)
             ->and(Resume::defaults('lebenslauf')['sections'])->toBe(Resume::SECTIONS);
@@ -223,7 +223,7 @@ describe('Templates for a field or career stage', function (): void {
         $user = candidate();
         $resume = resumeFor($user, 'entry', settings: ['sections' => ['experiences']]);
 
-        expect($resume->look()['sections'])->toBe(['experiences', 'summary', 'educations', 'projects', 'skills', 'certifications', 'languages', 'links']);
+        expect($resume->look()['sections'])->toBe(['experiences', 'summary', 'educations', 'projects', 'skills', 'certifications', 'languages']);
     });
 
     it('bring their section order when picked in the editor, and keep what is hidden', function (): void {

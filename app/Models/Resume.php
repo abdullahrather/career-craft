@@ -34,10 +34,10 @@ final class Resume extends Model
         'classic' => ['font' => 'source-serif-4', 'accent' => '#1f2937'],
         'modern' => ['font' => 'instrument-sans', 'accent' => '#0f766e'],
         'compact' => ['font' => 'ibm-plex-sans', 'accent' => '#1e3a8a'],
-        'developer' => ['font' => 'ibm-plex-sans', 'accent' => '#166534', 'sections' => ['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages', 'links']],
-        'analyst' => ['font' => 'instrument-sans', 'accent' => '#1e3a8a', 'sections' => ['summary', 'skills', 'experiences', 'projects', 'educations', 'certifications', 'languages', 'links']],
-        'academic' => ['font' => 'lora', 'accent' => '#1f2937', 'sections' => ['summary', 'educations', 'experiences', 'projects', 'certifications', 'languages', 'skills', 'links']],
-        'entry' => ['font' => 'instrument-sans', 'accent' => '#9a3412', 'sections' => ['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages', 'links']],
+        'developer' => ['font' => 'ibm-plex-sans', 'accent' => '#166534', 'sections' => ['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages']],
+        'analyst' => ['font' => 'instrument-sans', 'accent' => '#1e3a8a', 'sections' => ['summary', 'skills', 'experiences', 'projects', 'educations', 'certifications', 'languages']],
+        'academic' => ['font' => 'lora', 'accent' => '#1f2937', 'sections' => ['summary', 'educations', 'experiences', 'projects', 'certifications', 'languages', 'skills']],
+        'entry' => ['font' => 'instrument-sans', 'accent' => '#9a3412', 'sections' => ['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages']],
         'lebenslauf' => ['font' => 'ibm-plex-sans', 'accent' => '#881337'],
     ];
 
@@ -61,7 +61,10 @@ final class Resume extends Model
     public const array ACCENTS = ['#1f2937', '#0f766e', '#1e3a8a', '#881337', '#166534', '#6b21a8', '#9a3412'];
 
     /** The profile sections a CV can show, in their usual order. */
-    public const array SECTIONS = ['summary', 'experiences', 'educations', 'skills', 'languages', 'projects', 'certifications', 'links'];
+    public const array SECTIONS = ['summary', 'experiences', 'educations', 'skills', 'languages', 'projects', 'certifications'];
+
+    /** What a CV can hide: its sections, and the links shown at the top next to the email. */
+    public const array HIDEABLE = [...self::SECTIONS, 'links'];
 
     public const array LANGUAGES = ['en', 'de'];
 
@@ -189,16 +192,19 @@ final class Resume extends Model
             'spacing' => is_string($saved['spacing'] ?? null) && array_key_exists($saved['spacing'], self::SPACINGS) ? $saved['spacing'] : self::spacingFor($pages),
             // Sections added to the app later go at the end, in the template's order.
             'sections' => [...$sections, ...array_values(array_diff($defaults['sections'], $sections))],
-            'hidden' => self::known($saved['hidden'] ?? null),
+            'hidden' => self::known($saved['hidden'] ?? null, self::HIDEABLE),
             'photo' => is_bool($saved['photo'] ?? null) ? $saved['photo'] : $defaults['photo'],
             'signature' => is_bool($saved['signature'] ?? null) ? $saved['signature'] : $defaults['signature'],
         ];
     }
 
-    /** @return list<string> The section names in a saved list that exist, each once. */
-    private static function known(mixed $list): array
+    /**
+     * @param  list<string>  $names
+     * @return list<string> The names in a saved list that are among $names (the sections by default), each once.
+     */
+    private static function known(mixed $list, array $names = self::SECTIONS): array
     {
-        return is_array($list) ? array_values(array_unique(array_filter($list, fn (mixed $name): bool => is_string($name) && in_array($name, self::SECTIONS, true)))) : [];
+        return is_array($list) ? array_values(array_unique(array_filter($list, fn (mixed $name): bool => is_string($name) && in_array($name, $names, true)))) : [];
     }
 
     /** @return array<string, string> */

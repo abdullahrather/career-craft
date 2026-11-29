@@ -9,7 +9,6 @@
         'languages' => __('Languages'),
         'projects' => __('Projects'),
         'certifications' => __('Certificates'),
-        'links' => __('Links'),
     ];
     $fontNames = Resume::FONT_NAMES;
     $accentNames = [
@@ -136,6 +135,10 @@
 
             <section class="card flex flex-col gap-3" aria-labelledby="cv-extras">
                 <h2 id="cv-extras" class="card-title">{{ __('Extras') }}</h2>
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" wire:click="toggle('links')" @checked(! in_array('links', $hidden, true)) class="rounded border-stone-300">
+                    {{ __('Show my links at the top, next to my email') }}
+                </label>
                 <label class="flex items-start gap-2 text-sm">
                     <input type="checkbox" wire:model.live="photo" class="mt-0.5 rounded border-stone-300" @disabled(! $hasPhoto)>
                     <span>

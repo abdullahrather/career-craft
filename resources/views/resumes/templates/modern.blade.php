@@ -16,9 +16,7 @@
                 <p class="headline">{{ $doc->profile->headline }}</p>
             @endif
             <p class="contact">
-                @foreach ($doc->contact() as $item)
-                    <span>{{ $item }}</span>
-                @endforeach
+                @include('resumes.partials.contact')
             </p>
         </div>
         @if ($photo)

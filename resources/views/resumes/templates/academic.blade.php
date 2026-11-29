@@ -15,7 +15,7 @@
             @if ($doc->profile->headline !== '')
                 <p class="headline">{{ $doc->profile->headline }}</p>
             @endif
-            <p class="contact">{{ implode(' · ', $doc->contact()) }}</p>
+            <p class="contact">@include('resumes.partials.contact', ['separator' => ' · '])</p>
         </div>
         @if ($photo)
             <img class="photo" src="{{ $photo }}" alt="">

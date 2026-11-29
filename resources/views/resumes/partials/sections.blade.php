@@ -94,17 +94,10 @@
                     </div>
                 @endforeach
                 @break
-            @case('certifications')
+            @default
                 <ul>
                     @foreach ($section['content'] as $certificate)
                         <li>{{ implode(', ', array_filter([$certificate->name, $certificate->issuer, $doc->month($certificate->issued_on)])) }}</li>
-                    @endforeach
-                </ul>
-                @break
-            @default
-                <ul>
-                    @foreach ($section['content'] as $link)
-                        <li>{{ $link->label }}: <a href="{{ $link->url }}">{{ $link->url }}</a></li>
                     @endforeach
                 </ul>
         @endswitch
