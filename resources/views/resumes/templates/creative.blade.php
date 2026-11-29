@@ -2,7 +2,14 @@
     Creative: two columns, with skills, languages and certificates in a coloured sidebar. Contact details and links stay at the top.
     The main column comes first in the page's text, so a reader that ignores columns still gets the work experience before the sidebar.
 --}}
-@php($side = ['skills', 'languages', 'certifications'])
+@php
+    $side = ['skills', 'languages', 'certifications'];
+    $main = array_values(array_diff(\App\Models\Resume::SECTIONS, $side));
+    // Sections that are hidden or empty leave a column with nothing in it; then the other one takes the full width.
+    $shown = array_column($doc->sections(), 'key');
+    $hasMain = array_intersect($main, $shown) !== [];
+    $hasSide = $photo !== null || array_intersect($side, $shown) !== [];
+@endphp
 <style>
     .creative header { padding-bottom: calc(var(--space) * 0.8); }
     .creative h1 { font-size: 2.5em; color: var(--accent); letter-spacing: -0.01em; }
@@ -27,15 +34,19 @@
         @endif
         <p class="contact">@include('resumes.partials.contact')</p>
     </header>
-    <div class="columns">
-        <div class="main">
-            @include('resumes.partials.sections', ['only' => array_values(array_diff(\App\Models\Resume::SECTIONS, $side))])
-        </div>
-        <aside>
-            @if ($photo)
-                <img class="photo" src="{{ $photo }}" alt="">
-            @endif
-            @include('resumes.partials.sections', ['only' => $side, 'skills' => 'tags'])
-        </aside>
+    <div @class(['columns' => $hasMain && $hasSide])>
+        @if ($hasMain)
+            <div class="main">
+                @include('resumes.partials.sections', ['only' => $main])
+            </div>
+        @endif
+        @if ($hasSide)
+            <aside>
+                @if ($photo)
+                    <img class="photo" src="{{ $photo }}" alt="">
+                @endif
+                @include('resumes.partials.sections', ['only' => $side, 'skills' => 'tags'])
+            </aside>
+        @endif
     </div>
 </div>

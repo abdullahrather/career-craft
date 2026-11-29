@@ -308,3 +308,12 @@ describe('Visual templates', function (): void {
         expect($html)->not->toContain('Figma')->not->toContain('Senior product designer')->toContain('German');
     });
 });
+
+it('gives the creative CV one full-width column when the other would be empty', function (): void {
+    $user = candidate();
+    $noSidebar = cvPage($user, resumeFor($user, 'creative', settings: ['hidden' => ['skills', 'languages', 'certifications']])->id)->getContent();
+    $noMain = cvPage($user, resumeFor($user, 'creative', settings: ['hidden' => ['summary', 'experiences', 'educations', 'projects']])->id)->getContent();
+
+    expect($noSidebar)->not->toContain('<aside>')->not->toContain('class="columns"')->toContain('Senior product designer')
+        ->and($noMain)->not->toContain('class="main"')->not->toContain('class="columns"')->toContain('Figma');
+});
