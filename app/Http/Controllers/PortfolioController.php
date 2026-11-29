@@ -6,12 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Portfolio;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * The public portfolio pages, for anyone with the address. A page that isn't published,
- * and a photo or CV it doesn't show, aren't found.
+ * and a photo or CV it doesn't show, aren't found, except by the signed-in owner, who can
+ * look at the page before publishing it.
  */
 final class PortfolioController
 {
@@ -31,7 +33,8 @@ final class PortfolioController
         abort_if(! $portfolio->shows('photo') || $path === null || ! Storage::disk('local')->exists($path), 404);
 
         // Checked again on every visit, so unpublishing or hiding the photo takes it down at once.
-        return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'public, no-cache']);
+        // Before publishing, only the owner's browser may keep it.
+        return Storage::disk('local')->response($path, headers: ['Cache-Control' => ($portfolio->published ? 'public' : 'private').', no-cache']);
     }
 
     public function cv(string $slug): StreamedResponse
@@ -44,6 +47,9 @@ final class PortfolioController
 
     private function find(string $slug): Portfolio
     {
-        return Portfolio::query()->where('slug', $slug)->where('published', true)->firstOrFail();
+        $portfolio = Portfolio::query()->where('slug', $slug)->firstOrFail();
+        abort_unless($portfolio->published || Auth::id() === $portfolio->user_id, 404);
+
+        return $portfolio;
     }
 }

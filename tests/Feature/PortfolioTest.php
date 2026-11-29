@@ -81,6 +81,36 @@ describe('Setting up the portfolio', function (): void {
         Livewire::actingAs($owner)->test(Editor::class)->set('published', false)->call('save')->assertHasNoErrors();
         expect($owner->portfolio->fresh()->slug)->toBe('jonas-keller');
     });
+
+    it('saves a theme, and the page wears it', function (): void {
+        $user = portfolioOwner();
+
+        Livewire::actingAs($user)->test(Editor::class)
+            ->assertSet('theme', 'clean')
+            ->assertSee(['Theme', 'Clean', 'Bold', 'Minimal'])
+            ->set('theme', 'gaudy')->call('save')->assertHasErrors('theme')
+            ->set('theme', 'bold')->call('save')->assertHasNoErrors();
+
+        expect($user->portfolio()->first()->theme)->toBe('bold');
+        $this->get('/p/jonas-keller')->assertSee('<body class="portfolio-bold ', escape: false);
+    });
+});
+
+describe('Before publishing', function (): void {
+    it('lets the owner preview the page, its photo and CV, and no one else', function (): void {
+        $user = portfolioOwner(['published' => false]);
+        $user->portfolio->update(['resume_version_id' => portfolioCv($user)->id]);
+
+        Livewire::actingAs($user)->test(Editor::class)->assertSee(['Preview your page', route('portfolio.show', ['slug' => 'jonas-keller'])]);
+        $this->actingAs($user)->get('/p/jonas-keller')->assertOk()
+            ->assertSee(['Only you can see this page until you publish it.', '<meta name="robots" content="noindex">', 'Jonas Keller'], escape: false);
+        // Only the owner's browser may keep the photo before publishing.
+        expect($this->actingAs($user)->get('/p/jonas-keller/photo')->assertOk()->headers->get('Cache-Control'))->toContain('private')->toContain('no-cache');
+        $this->actingAs($user)->get('/p/jonas-keller/cv.pdf')->assertOk();
+
+        $this->actingAs(User::factory()->create())->get('/p/jonas-keller')->assertNotFound();
+        $this->actingAs(User::factory()->create())->get('/p/jonas-keller/photo')->assertNotFound();
+    });
 });
 
 describe('The public page', function (): void {

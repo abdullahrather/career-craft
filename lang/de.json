@@ -1071,5 +1071,15 @@
     "Download CV (PDF)": "Lebenslauf herunterladen (PDF)",
     "About me": "Über mich",
     "Made with": "Erstellt mit",
-    "Your page will be at :address followed by this.": "Ihre Seite liegt unter :address, gefolgt von dieser Angabe."
+    "Your page will be at :address followed by this.": "Ihre Seite liegt unter :address, gefolgt von dieser Angabe.",
+    "Theme": "Design",
+    "Clean": "Klar",
+    "White cards on a light background.": "Weiße Karten auf hellem Hintergrund.",
+    "Bold": "Kräftig",
+    "A coloured band behind your name, and coloured section titles.": "Ein farbiges Band hinter Ihrem Namen und farbige Abschnittstitel.",
+    "Minimal": "Schlicht",
+    "Plain text with thin lines between sections, like a printed page.": "Schlichter Text mit dünnen Linien zwischen den Abschnitten, wie eine gedruckte Seite.",
+    "Preview your page": "Vorschau Ihrer Seite",
+    "Only you can see this page until you publish it.": "Nur Sie sehen diese Seite, bis Sie sie veröffentlichen.",
+    "Portfolio settings": "Portfolio-Einstellungen"
 }

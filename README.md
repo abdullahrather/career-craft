@@ -189,7 +189,8 @@ A board of every job you are going for: Saved, Applied, Interviewing, Offer and 
 - **You choose what's public:** tick the sections to show, including your photo, email address and phone number. The phone number is off at first. Your salary expectation, notice period and other application details are never on the page.
 - **Its address:** suggested from your name, such as `jonas-keller`, or `jonas-keller-2` when that's taken. Lowercase letters, digits and hyphens.
 - **CV to download:** pick one of your saved CV versions, and visitors get its PDF.
-- **Published or not:** the page, its photo and its CV can only be seen while the page is published. Until then, the address isn't found.
+- **Themes:** Clean (white cards on a light background), Bold (a coloured band behind your name and coloured section titles) or Minimal (plain text with thin lines between sections, like a printed page). Each works in light and dark mode.
+- **Published or not:** the page, its photo and its CV can only be seen while the page is published. Until then, the address isn't found, except by you when you're signed in: "Preview your page" shows it with a note that only you can see it, so you can choose a theme before going public.
 - **Safe to show:** only web addresses (`http` and `https`) in your projects, certificates and links become links, and everything else on the page is shown as plain text.
 
 ## Accounts

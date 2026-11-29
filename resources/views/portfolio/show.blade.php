@@ -15,13 +15,19 @@
 <html lang="{{ app()->getLocale() }}">
 <head>
     <x-layouts.head :title="$name" />
+    @if (! $portfolio->published)
+        <meta name="robots" content="noindex">
+    @endif
     @if ($portfolio->shows('summary') && filled($profile->summary))
         <meta name="description" content="{{ Str::limit((string) $profile->summary, 160) }}">
     @endif
 </head>
-<body class="min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
-    <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
-        <header class="flex flex-col gap-5 sm:flex-row sm:items-center">
+<body class="portfolio-{{ $portfolio->theme }} min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+    <main class="portfolio-main mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
+        @if (! $portfolio->published)
+            <p class="notice" role="status">{{ __('Only you can see this page until you publish it.') }} <a href="{{ route('portfolio') }}" class="link">{{ __('Portfolio settings') }}</a></p>
+        @endif
+        <header class="portfolio-header flex flex-col gap-5 sm:flex-row sm:items-center">
             @if ($photo)
                 <img src="{{ route('portfolio.photo', ['slug' => $portfolio->slug, 'v' => substr(md5((string) $profile->photo_path), 0, 8)]) }}" alt="{{ $name }}" class="size-28 shrink-0 rounded-full object-cover">
             @endif

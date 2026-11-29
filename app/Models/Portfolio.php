@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A person's public portfolio page at /p/{slug}, made from their career profile. Only a
- * published page can be seen, and only the sections not hidden are on it.
+ * published page can be seen, except by its owner, and only the sections not hidden are on it.
  *
  * @property int $id
  * @property int $user_id
@@ -18,12 +18,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $published
  * @property list<string> $hidden_sections
  * @property int|null $resume_version_id
+ * @property string $theme
  * @property-read User $user
  * @property-read ResumeVersion|null $resumeVersion
  */
-#[Fillable(['slug', 'published', 'hidden_sections', 'resume_version_id'])]
+#[Fillable(['slug', 'published', 'hidden_sections', 'resume_version_id', 'theme'])]
 final class Portfolio extends Model
 {
+    /** The looks a page can have; the first is the default. */
+    public const array THEMES = ['clean', 'bold', 'minimal'];
+
+    /** The database default, so a new page has it before it is saved. */
+    protected $attributes = ['theme' => 'clean'];
+
     /** The sections a page can show, in their order on it. */
     public const array SECTIONS = ['photo', 'summary', 'email', 'phone', 'experience', 'projects', 'education', 'skills', 'languages', 'certifications', 'links'];
 
