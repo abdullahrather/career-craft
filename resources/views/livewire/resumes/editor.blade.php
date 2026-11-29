@@ -49,11 +49,15 @@
 
             <section class="card flex flex-col gap-3" aria-labelledby="cv-template">
                 <h2 id="cv-template" class="card-title">{{ __('Template') }}</h2>
-                @foreach (Resume::templateOptions() as $key => $option)
-                    <label class="{{ $choice }} items-start">
-                        <input type="radio" wire:model.live="template" value="{{ $key }}" class="mt-1">
-                        <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block">{{ $option['description'] }}</span></span>
-                    </label>
+                <p class="muted text-sm">{{ __('A new template also brings the section order that suits it. You can change it again below.') }}</p>
+                @foreach (Resume::templateGroups() as $group => $options)
+                    <p class="muted mt-1 text-xs font-semibold tracking-wide uppercase">{{ $group }}</p>
+                    @foreach ($options as $key => $option)
+                        <label class="{{ $choice }} items-start">
+                            <input type="radio" wire:model.live="template" value="{{ $key }}" class="mt-1">
+                            <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block">{{ $option['description'] }}</span></span>
+                        </label>
+                    @endforeach
                 @endforeach
             </section>
 

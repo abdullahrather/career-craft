@@ -79,11 +79,12 @@ final class Editor extends Component
 
     public function updated(string $property): void
     {
-        // A new template brings its own font, colour, photo and signature; the person can change them again.
+        // A new template brings its own font, colour, section order, photo and signature; the person can change them again.
         if ($property === 'template' && array_key_exists($this->template, Resume::TEMPLATES)) {
             $defaults = Resume::defaults($this->template);
             $this->font = $defaults['font'];
             $this->accent = $defaults['accent'];
+            $this->sections = $defaults['sections'];
             $this->photo = $defaults['photo'];
             $this->signature = $defaults['signature'];
         }

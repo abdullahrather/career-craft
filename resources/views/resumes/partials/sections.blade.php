@@ -1,4 +1,12 @@
-{{-- The sections of the single-column templates. Plain text in reading order, so applicant tracking systems read it as written. --}}
+{{--
+    The sections of the single-column templates. Plain text in reading order, so applicant tracking systems read it as written.
+    $skills: 'list' (one line), 'tags' (one tag each) or 'levels' (a line per level, best first).
+    $figures: true puts the figures in work achievements in bold.
+--}}
+@php
+    $skills ??= 'list';
+    $figures ??= false;
+@endphp
 @foreach ($doc->sections() as $section)
     <section class="section section-{{ $section['key'] }}">
         <h2>{{ $section['title'] }}</h2>
@@ -20,7 +28,7 @@
                         @if ($job->achievements !== [])
                             <ul>
                                 @foreach ($job->achievements as $achievement)
-                                    <li>{{ $achievement }}</li>
+                                    <li>{!! $figures ? \App\Resumes\ResumeDocument::boldFigures($achievement) : e($achievement) !!}</li>
                                 @endforeach
                             </ul>
                         @endif
@@ -45,7 +53,20 @@
                 @endforeach
                 @break
             @case('skills')
-                <p>{{ $section['content']->pluck('name')->implode(', ') }}</p>
+                @if ($skills === 'tags')
+                    {{-- A hidden comma after each tag, so the text still reads as a list when copied or parsed. --}}
+                    <p class="tags">
+                        @foreach ($section['content'] as $skill)
+                            <span class="tag">{{ $skill->name }}</span>@unless ($loop->last)<span class="comma">, </span>@endunless
+                        @endforeach
+                    </p>
+                @elseif ($skills === 'levels')
+                    @foreach ($section['content']->sortByDesc('level')->groupBy('level') as $level => $group)
+                        <p class="row level"><span class="level-name">{{ \App\Livewire\Profile\Skills::levels()[$level] ?? '' }}:</span> {{ $group->pluck('name')->implode(', ') }}</p>
+                    @endforeach
+                @else
+                    <p>{{ $section['content']->pluck('name')->implode(', ') }}</p>
+                @endif
                 @break
             @case('languages')
                 <p>{{ $section['content']->map(fn ($language) => $language->name.' ('.($language->level === 'native' ? __('Native speaker') : $language->level).')')->implode(', ') }}</p>

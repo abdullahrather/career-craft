@@ -59,6 +59,20 @@ final class ResumeDocument
         return $this->inLanguage(fn (): string => view('resumes.document', ['doc' => $this])->render());
     }
 
+    /** Figures that measure a result: percentages, amounts of money, multiples and counts like 10k or 50+. Bare numbers such as years aren't. */
+    private const string FIGURE = '/([€$£]\s?\d(?:[\d.,]*\d)?(?:\s?(?:Mio\.|Mrd\.|(?:k|m|bn)(?!\p{L})))?|\d(?:[\d.,]*\d)?\s?(?:%|×|€|Mio\.|Mrd\.|(?:x|k|m|bn|EUR|USD)(?!\p{L}))|\d(?:[\d.,]*\d)?\+)/iu';
+
+    /** The text as HTML, with the figures in bold and everything else escaped. */
+    public static function boldFigures(string $text): string
+    {
+        $html = '';
+        foreach ((array) preg_split(self::FIGURE, $text, -1, PREG_SPLIT_DELIM_CAPTURE) as $index => $part) {
+            $html .= $index % 2 === 1 ? '<strong>'.e((string) $part).'</strong>' : e((string) $part);
+        }
+
+        return $html;
+    }
+
     /**
      * Runs something in the CV's language, then switches back.
      *

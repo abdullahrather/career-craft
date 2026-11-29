@@ -43,7 +43,13 @@ The check combines rules and the AI: numbers and, in English, names are compared
 ## CV builder
 
 - Several CVs from the same profile, each with its own name, template and settings. A change in the profile shows up in all of them.
-- Four templates: Classic, Modern and Compact, all single-column with plain text in reading order so applicant tracking systems read them as written, and a German tabular Lebenslauf with personal details, photo and a signature line with place and date.
+- Eight templates, grouped in the picker:
+  - **For any role:** Classic, Modern and Compact.
+  - **For a field:** Developer (skills as tags first, then projects with their links), Analyst (skills grouped by level, figures in results such as 25% or €1.2m in bold) and Academic (education first, plain and formal).
+  - **For a career stage:** Entry level (education and projects before work experience).
+  - **For a country:** a German tabular Lebenslauf with personal details, photo and a signature line with place and date.
+- All but the Lebenslauf are single-column with plain text in reading order, so applicant tracking systems read them as written.
+- Each template starts with the section order that suits it. Picking another template brings its order, which can be changed again.
 - Headings and dates follow the CV's language, so one profile gives an English CV ("Mar 2021 – Present") and a German one ("03/2021 – heute").
 - A live preview that is the PDF itself: Gotenberg makes it after every change and pdf.js draws it page by page, so its pages and page breaks are exactly the download's. Choose the font and colour, and which sections to show in which order. Empty sections are left out by themselves.
 - Length, text size and spacing: aim for one page, two pages or no limit, and set the text size (9 to 12 pt) and spacing (compact, normal or roomy). Choosing a length sets a size and spacing that suit it, which can be changed again. When the CV runs longer than chosen, **Fit to 1 page** or **Fit to 2 pages** finds the largest text size and roomiest spacing at which it fits, by making the real PDF (about six tries at most). If even 9 pt with compact spacing is too long, it says so and changes nothing. The Word file follows the text size, rounded to whole points.
