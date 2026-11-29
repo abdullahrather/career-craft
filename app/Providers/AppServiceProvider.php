@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Cashier\Cashier;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +37,9 @@ final class AppServiceProvider extends ServiceProvider
         // Applications sent through a candidate's Gmail or Outlook, with their permission.
         Mail::extend('gmail', fn (array $config): GmailTransport => new GmailTransport(self::account($config)));
         Mail::extend('outlook', fn (array $config): OutlookTransport => new OutlookTransport(self::account($config)));
+
+        // Stripe works out VAT on each payment, and asks businesses for their VAT number.
+        Cashier::calculateTaxes();
     }
 
     /** @param  array<array-key, mixed>  $config */

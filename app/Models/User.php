@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Laravel\Cashier\Billable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -31,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int|null $apply_resume_id The CV the apply queue tailors from.
  * @property string $apply_tone The tone of the apply queue's letters.
  * @property int|null $weekly_goal How many applications a week the person aims for.
- * @property string $plan free, pro or lifetime: see config/plans.php.
+ * @property string $plan free, pro or lifetime: see config/plans.php. A Pro subscription paid through Stripe is on top of this (see Plans::of).
  * @property bool $is_admin Not fillable: set with `php artisan careercraft:admin`.
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
@@ -39,7 +40,7 @@ use Laravel\Sanctum\HasApiTokens;
 final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use Billable, HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /** The database default, so a new account has it before it is saved and reloaded. */
     protected $attributes = [

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
 use App\Http\Controllers\InsightsController;
@@ -42,6 +43,10 @@ Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
+    // Paying for a plan through Stripe; Cashier answers Stripe's webhooks at /stripe/webhook.
+    Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->whereIn('plan', ['pro', 'lifetime'])->name('billing.checkout');
+    Route::get('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
+    Route::get('/billing/done', [BillingController::class, 'done'])->name('billing.done');
     // Sending applications through the candidate's Gmail or Outlook, with their permission.
     Route::get('/settings/mail/gmail', [GmailConnectController::class, 'redirect'])->name('mail.gmail');
     Route::get('/settings/mail/gmail/callback', [GmailConnectController::class, 'callback'])->name('mail.gmail.callback');

@@ -246,6 +246,15 @@ CareerCraft has three plans, Free, Pro and Lifetime, for running it as a service
 - Credits and tailored CVs start again on the 1st of each month. When a limit is reached, the page says which one and when it starts again, and the settings show what's used.
 - The limits are in `config/plans.php`. To put an account on a plan by hand: `docker compose exec app php artisan careercraft:plan email@example.com pro`.
 
+### Paying (optional)
+
+With Stripe set up (see [Paying with Stripe](#paying-with-stripe-optional)), the plan card in the settings offers **Upgrade to Pro** (monthly) and **Buy Lifetime** (one payment), both through Stripe Checkout:
+
+- **The plan changes when Stripe confirms the payment**, by webhook, not when the person comes back from Checkout. Pro lasts while the subscription is active, including the rest of a cancelled month ("Cancelled: Pro until 11 December 2026"). Lifetime is granted when its payment is confirmed paid, including a bank payment that clears days later.
+- **VAT:** Stripe Tax works out VAT from the billing address, which Checkout asks for, and businesses can enter their VAT number.
+- **Invoices:** Stripe makes one for every payment. **Billing and invoices** opens Stripe's billing page, where people download invoices, change their card or cancel Pro.
+- Someone on Pro cancels it before buying Lifetime, so they're never charged for both.
+
 ## Stack
 
 | Part | Choice |
@@ -345,6 +354,26 @@ Register a free app in the [Microsoft Entra admin center](https://entra.microsof
 4. Certificates & secrets: a new client secret.
 
 Then set `MICROSOFT_CLIENT_ID` (the application ID) and `MICROSOFT_CLIENT_SECRET` (the secret's value) in `.env`. `MICROSOFT_TENANT` defaults to `common`, for personal and work accounts alike.
+
+### Paying with Stripe (optional)
+
+Payments run on your own [Stripe](https://stripe.com) account. A Stripe account is free, and in test mode no money moves. Without these settings, paying is hidden.
+
+1. In the Stripe Dashboard, stay in **test mode**.
+2. **Product catalog:** add a product for Pro with a recurring monthly price, and one for Lifetime with a one-off price. Copy each price's ID (`price_…`).
+3. **Settings → Tax:** add your business address and turn on automatic tax, so Checkout adds VAT. Stripe only charges tax where you add a tax registration, such as Germany.
+4. **Settings → Billing → Customer portal:** save the settings, with invoice history and cancelling turned on.
+5. **Developers → API keys:** copy the secret key (`sk_test_…`).
+6. In `.env`, set `PLAN_LIMITS=true`, `STRIPE_SECRET`, `STRIPE_PRICE_PRO` and `STRIPE_PRICE_LIFETIME`. Keep `.env` out of Git.
+7. **Webhooks:** Stripe has to reach `/stripe/webhook` to confirm payments. Locally, forward them with the [Stripe CLI](https://docs.stripe.com/stripe-cli), which also runs in Docker:
+
+   ```bash
+   docker run --rm -it -e STRIPE_API_KEY=sk_test_… stripe/stripe-cli listen --forward-to host.docker.internal:8000/stripe/webhook
+   ```
+
+   It prints a signing secret (`whsec_…`): set it as `STRIPE_WEBHOOK_SECRET`. On a server, `docker compose exec app php artisan cashier:webhook` creates the webhook in Stripe instead, and the Dashboard shows its secret.
+
+Pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
 
 ## Checks
 

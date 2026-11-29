@@ -24,6 +24,33 @@ final class Plans
         return (bool) config('plans.limits');
     }
 
+    /** Whether people can pay for a plan here: limits are on, and Stripe and both prices are set. */
+    public static function billing(): bool
+    {
+        return self::enabled() && filled(config('cashier.secret')) && filled(self::price('pro')) && filled(self::price('lifetime'));
+    }
+
+    /** The Stripe price for Pro or Lifetime. */
+    public static function price(string $plan): ?string
+    {
+        $price = config("plans.prices.{$plan}");
+
+        return is_string($price) && $price !== '' ? $price : null;
+    }
+
+    /**
+     * The plan the person is on now: Lifetime once bought, Pro while a subscription is
+     * active (including the rest of a cancelled month), or the plan set on the account.
+     */
+    public static function of(User $user): string
+    {
+        if ($user->plan === 'lifetime') {
+            return 'lifetime';
+        }
+
+        return $user->subscribed() ? 'pro' : $user->plan;
+    }
+
     /** @return array<string, string> */
     public static function names(): array
     {
@@ -41,7 +68,7 @@ final class Plans
             return ['ai_credits' => null, 'tailored_cvs' => null, 'apply_queue' => null];
         }
         $plans = (array) config('plans.plans');
-        $plan = (array) ($plans[$user->plan] ?? $plans['free'] ?? []);
+        $plan = (array) ($plans[self::of($user)] ?? $plans['free'] ?? []);
         $limit = fn (string $key): ?int => is_numeric($plan[$key] ?? null) ? (int) $plan[$key] : null;
 
         return ['ai_credits' => $limit('ai_credits'), 'tailored_cvs' => $limit('tailored_cvs'), 'apply_queue' => $limit('apply_queue')];

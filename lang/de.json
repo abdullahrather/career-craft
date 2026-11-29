@@ -1185,5 +1185,16 @@
     "You have reached your AI limit. Settings shows when it starts again.": "Sie haben Ihre KI-Grenze erreicht. In den Einstellungen sehen Sie, wann sie neu beginnt.",
     "You have used the :count AI credits in your plan this month. They start again on :date.": "Sie haben die :count KI-Guthaben Ihres Tarifs für diesen Monat verbraucht. Sie beginnen am :date neu.",
     "{1} Your plan holds 1 job in the apply queue at a time. Approve or skip it first.|[2,*] Your plan holds :count jobs in the apply queue at a time. Approve or skip some first.": "{1} Ihr Tarif fasst 1 Stelle gleichzeitig in der Bewerbungswarteschlange. Geben Sie sie zuerst frei oder überspringen Sie sie.|[2,*] Ihr Tarif fasst :count Stellen gleichzeitig in der Bewerbungswarteschlange. Geben Sie zuerst einige frei oder überspringen Sie sie.",
-    "{1} Your plan includes 1 tailored CV a month, and you have made it. You can tailor more on :date.|[2,*] Your plan includes :count tailored CVs a month, and you have made them all. You can tailor more on :date.": "{1} Ihr Tarif enthält 1 zugeschnittenen Lebenslauf pro Monat, und Sie haben ihn erstellt. Ab dem :date können Sie wieder zuschneiden.|[2,*] Ihr Tarif enthält :count zugeschnittene Lebensläufe pro Monat, und Sie haben alle erstellt. Ab dem :date können Sie wieder zuschneiden."
+    "{1} Your plan includes 1 tailored CV a month, and you have made it. You can tailor more on :date.|[2,*] Your plan includes :count tailored CVs a month, and you have made them all. You can tailor more on :date.": "{1} Ihr Tarif enthält 1 zugeschnittenen Lebenslauf pro Monat, und Sie haben ihn erstellt. Ab dem :date können Sie wieder zuschneiden.|[2,*] Ihr Tarif enthält :count zugeschnittene Lebensläufe pro Monat, und Sie haben alle erstellt. Ab dem :date können Sie wieder zuschneiden.",
+    "Upgrade to Pro": "Auf Pro wechseln",
+    "Buy Lifetime": "Lebenslang kaufen",
+    "Billing and invoices": "Zahlung und Rechnungen",
+    "Cancelled: Pro until :date": "Gekündigt: Pro bis :date",
+    "To switch to Lifetime, cancel Pro in billing first.": "Um zu Lebenslang zu wechseln, kündigen Sie Pro zuerst unter Zahlung.",
+    "Pro is paid monthly and can be cancelled at any time; Lifetime is paid once. Stripe handles the payment, adds VAT where it applies and sends the invoice.": "Pro wird monatlich bezahlt und ist jederzeit kündbar; Lebenslang wird einmal bezahlt. Stripe wickelt die Zahlung ab, berechnet die Umsatzsteuer, wo sie anfällt, und schickt die Rechnung.",
+    "You are on this plan already.": "Sie haben diesen Tarif schon.",
+    "Cancel Pro in billing first, then buy Lifetime.": "Kündigen Sie Pro zuerst unter Zahlung, und kaufen Sie dann Lebenslang.",
+    "The payment could not be started. Try again in a moment.": "Die Zahlung konnte nicht gestartet werden. Versuchen Sie es gleich noch einmal.",
+    "The billing page could not be opened. Try again in a moment.": "Die Zahlungsseite konnte nicht geöffnet werden. Versuchen Sie es gleich noch einmal.",
+    "Thank you. Your plan changes as soon as Stripe confirms the payment, usually within seconds.": "Danke. Ihr Tarif ändert sich, sobald Stripe die Zahlung bestätigt, meist innerhalb von Sekunden."
 }
