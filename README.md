@@ -210,6 +210,15 @@ CareerCraft has to run somewhere others can reach for anyone to see the page. On
 
 Visitors end up on the CareerCraft address, so links, the photo and the CV work as they do there. Keep the address in the settings the same, or update the redirect when you change it.
 
+## Insights
+
+"Insights" in the menu shows how the search is going, from the applications you sent (those with an applied date on the board):
+
+- **Rates:** applications sent, and how many got a reply, an interview and an offer, as a share of those sent. A reply is an email matched to the application, or a move to Interviewing, Offer or Rejected. An interview still counts when a rejection came after it, because the timeline remembers each move.
+- **Time to first reply:** the median number of days from applying to the first email back. An email from before the applied date isn't a reply.
+- **Applications per week:** a bar chart of the last 12 weeks, Monday to Sunday. Hover or tab to a bar for its number.
+- **Comparisons:** the same rates by where you found the job, job title, the CV you recorded as sent and the tone of the letter. Names that differ only in case or spaces count as one.
+
 ## Accounts
 
 - Sign up with email confirmation, sign in, and reset a forgotten password. The reset form answers the same whether or not an account exists, so it can't be used to find out who has one.

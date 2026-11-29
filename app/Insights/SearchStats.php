@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Insights;
+
+use App\Models\Application;
+use App\Models\ApplicationEvent;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+/**
+ * How a person's job search is going, from the applications they sent: how many a week,
+ * how many got a reply, an interview or an offer, how long replies took, and which
+ * sources, roles, CVs and letter tones did best.
+ *
+ * @phpstan-type Row array{label: string, applied: int, responses: int, interviews: int, offers: int}
+ */
+final readonly class SearchStats
+{
+    /** How many weeks the chart shows, this week included. */
+    public const int WEEKS = 12;
+
+    /** @param Collection<int, Application> $applied */
+    private function __construct(private Collection $applied) {}
+
+    public static function for(User $user): self
+    {
+        return new self($user->applications()
+            ->whereNotNull('applied_on')
+            ->with(['coverLetter', 'events' => fn (HasMany $query) => $query->where('type', 'status')])
+            ->withMin('receivedEmails', 'received_at')
+            ->get());
+    }
+
+    public function applied(): int
+    {
+        return $this->applied->count();
+    }
+
+    /** @return array{responses: int, interviews: int, offers: int} */
+    public function totals(): array
+    {
+        return self::row('', $this->applied->all());
+    }
+
+    /**
+     * The middle number of days from applying to the first email back, with how many
+     * applications it's from, or null when no email came back yet.
+     *
+     * @return array{days: int, from: int}|null
+     */
+    public function daysToFirstReply(): ?array
+    {
+        $days = $this->applied
+            ->map(fn (Application $application): ?int => self::replyDays($application))
+            ->filter(fn (?int $days): bool => $days !== null)
+            ->sort()
+            ->values();
+        if ($days->isEmpty()) {
+            return null;
+        }
+
+        return ['days' => (int) round((float) $days->median()), 'from' => $days->count()];
+    }
+
+    /**
+     * Applications sent in each of the last weeks, oldest first, weeks starting on Monday.
+     *
+     * @return list<array{week: Carbon, applied: int}>
+     */
+    public function weeks(): array
+    {
+        $first = today()->startOfWeek()->subWeeks(self::WEEKS - 1);
+        $counts = $this->applied
+            ->filter(fn (Application $application): bool => $application->applied_on !== null && $application->applied_on->gte($first))
+            ->countBy(fn (Application $application): string => $application->applied_on?->copy()->startOfWeek()->toDateString() ?? '');
+
+        $weeks = [];
+        for ($index = 0; $index < self::WEEKS; $index++) {
+            $week = $first->copy()->addWeeks($index);
+            $weeks[] = ['week' => $week, 'applied' => (int) ($counts[$week->toDateString()] ?? 0)];
+        }
+
+        return $weeks;
+    }
+
+    /**
+     * Applications grouped by where the job was found, the job title, the CV and the
+     * letter's tone, with the most applications first.
+     *
+     * @return array<string, list<Row>>
+     */
+    public function funnels(): array
+    {
+        $tones = ['formal' => __('Formal'), 'warm' => __('Warm'), 'confident' => __('Confident')];
+
+        return [
+            'source' => $this->funnel(fn (Application $application): string => $application->source !== '' ? $application->source : __('Not recorded')),
+            'role' => $this->funnel(fn (Application $application): string => $application->title),
+            'cv' => $this->funnel(fn (Application $application): string => $application->cv_name ?? __('Not recorded')),
+            'tone' => $this->funnel(fn (Application $application): string => $application->coverLetter !== null ? ($tones[$application->coverLetter->tone] ?? $application->coverLetter->tone) : __('No letter recorded')),
+        ];
+    }
+
+    /**
+     * @param  callable(Application): string  $label
+     * @return list<Row>
+     */
+    private function funnel(callable $label): array
+    {
+        // Grouped regardless of case and spacing, and named as first written.
+        $groups = $this->applied->groupBy(fn (Application $application): string => Str::lower(Str::squish($label($application))));
+        $rows = $groups->map(fn (Collection $group): array => self::row(Str::squish($label($group->firstOrFail())), $group->all()))->values()->all();
+        usort($rows, fn (array $a, array $b): int => [$b['applied'], $a['label']] <=> [$a['applied'], $b['label']]);
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<int, Application>  $applications
+     * @return Row
+     */
+    private static function row(string $label, array $applications): array
+    {
+        $count = fn (callable $test): int => count(array_filter($applications, $test));
+
+        return [
+            'label' => $label,
+            'applied' => count($applications),
+            'responses' => $count(fn (Application $application): bool => self::responded($application)),
+            'interviews' => $count(fn (Application $application): bool => self::reached($application, ['interviewing', 'offer'])),
+            'offers' => $count(fn (Application $application): bool => self::reached($application, ['offer'])),
+        ];
+    }
+
+    /** An email came back, or the application moved on to an interview, an offer or a rejection. */
+    private static function responded(Application $application): bool
+    {
+        return $application->getAttribute('received_emails_min_received_at') !== null
+            || self::reached($application, ['interviewing', 'offer', 'rejected']);
+    }
+
+    /**
+     * Whether the application is in, or was ever moved to, one of the statuses. A rejection
+     * after an interview still counts as an interview.
+     *
+     * @param  list<string>  $statuses
+     */
+    private static function reached(Application $application, array $statuses): bool
+    {
+        return in_array($application->status, $statuses, true)
+            || $application->events->contains(fn (ApplicationEvent $event): bool => in_array($event->data['to'] ?? null, $statuses, true));
+    }
+
+    private static function replyDays(Application $application): ?int
+    {
+        $first = $application->getAttribute('received_emails_min_received_at');
+        if (! is_string($first) || $application->applied_on === null) {
+            return null;
+        }
+        $days = (int) $application->applied_on->diffInDays(Carbon::parse($first)->startOfDay(), false);
+
+        // An email from before applying (say, from a recruiter) isn't a reply.
+        return $days >= 0 ? $days : null;
+    }
+}
