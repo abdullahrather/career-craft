@@ -192,6 +192,7 @@ A board of every job you are going for: Saved, Applied, Interviewing, Offer and 
 - **Themes:** Clean (white cards on a light background), Bold (a coloured band behind your name and coloured section titles) or Minimal (plain text with thin lines between sections, like a printed page). Each works in light and dark mode.
 - **Published or not:** the page, its photo and its CV can only be seen while the page is published. Until then, the address isn't found, except by you when you're signed in: "Preview your page" shows it with a note that only you can see it, so you can choose a theme before going public.
 - **Safe to show:** only web addresses (`http` and `https`) in your projects, certificates and links become links, and everything else on the page is shown as plain text.
+- **Share links:** in the CV editor, make a private link to a saved version for each person you send it to, such as "Recruiter at Nordwind". The link (`/cv/…`, with a part no one can guess) opens the PDF in the browser, and the list shows how often each one was opened and when last, such as "Opened twice". Your own opens while signed in don't count, and neither do link checks that only ask whether the link exists. An email scanner that opens links before the recipient does counts as an open. Deleting a link stops it working.
 
 ## Accounts
 

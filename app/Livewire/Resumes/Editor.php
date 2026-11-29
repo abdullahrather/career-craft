@@ -107,6 +107,7 @@ final class Editor extends Component
     {
         try {
             ResumeVersion::saveFrom($this->resume());
+            $this->dispatch('version-saved');
         } catch (ConnectionException|RequestException $exception) {
             report($exception);
             $this->addError('version', __('The PDF could not be made. Check that the PDF service is running: docker compose up -d gotenberg'));

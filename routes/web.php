@@ -11,6 +11,7 @@ use App\Http\Controllers\OutlookMailboxController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\SetPasswordController;
+use App\Http\Controllers\ShareLinkController;
 use App\Http\Controllers\SocialLoginController;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -33,6 +34,9 @@ Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback
 Route::get('/p/{slug}', [PortfolioController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('portfolio.show');
 Route::get('/p/{slug}/photo', [PortfolioController::class, 'photo'])->where('slug', '[a-z0-9-]+')->name('portfolio.photo');
 Route::get('/p/{slug}/cv.pdf', [PortfolioController::class, 'cv'])->where('slug', '[a-z0-9-]+')->name('portfolio.cv');
+
+// A CV shared through a private link; each open is counted for its owner.
+Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->name('share-links.show');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
