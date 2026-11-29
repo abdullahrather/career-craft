@@ -18,4 +18,11 @@ return [
         'pro' => ['ai_credits' => 2000, 'tailored_cvs' => null, 'apply_queue' => 50],
         'lifetime' => ['ai_credits' => 2000, 'tailored_cvs' => null, 'apply_queue' => 50],
     ],
+
+    // The Stripe prices people pay with: Pro as a monthly subscription, Lifetime once.
+    // Paying is offered when these and STRIPE_SECRET are set, and limits are on.
+    'prices' => [
+        'pro' => env('STRIPE_PRICE_PRO'),
+        'lifetime' => env('STRIPE_PRICE_LIFETIME'),
+    ],
 ];

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
 use App\Http\Controllers\InsightsController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\SetPasswordController;
 use App\Http\Controllers\ShareLinkController;
 use App\Http\Controllers\SocialLoginController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -39,9 +41,16 @@ Route::get('/p/{slug}/cv.pdf', [PortfolioController::class, 'cv'])->where('slug'
 // A CV shared through a private link; each open is counted for its owner.
 Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->name('share-links.show');
 
+// Stripe confirms payments and subscription changes here, signed with STRIPE_WEBHOOK_SECRET.
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('cashier.webhook');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
+    // Paying for a plan through Stripe.
+    Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->whereIn('plan', ['pro', 'lifetime'])->name('billing.checkout');
+    Route::get('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
+    Route::get('/billing/done', [BillingController::class, 'done'])->name('billing.done');
     // Sending applications through the candidate's Gmail or Outlook, with their permission.
     Route::get('/settings/mail/gmail', [GmailConnectController::class, 'redirect'])->name('mail.gmail');
     Route::get('/settings/mail/gmail/callback', [GmailConnectController::class, 'callback'])->name('mail.gmail.callback');

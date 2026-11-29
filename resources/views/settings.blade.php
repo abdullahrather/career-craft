@@ -163,7 +163,14 @@
             @else
                 @php($limits = \App\Billing\Plans::limits($user))
                 @php($used = \App\Billing\Plans::used($user))
-                <p class="mt-2"><span class="badge badge-brand">{{ \App\Billing\Plans::names()[$user->plan] ?? $user->plan }}</span></p>
+                @php($plan = \App\Billing\Plans::of($user))
+                @php($subscription = $user->subscription())
+                <p class="mt-2">
+                    <span class="badge badge-brand">{{ \App\Billing\Plans::names()[$plan] ?? $plan }}</span>
+                    @if ($plan === 'pro' && $subscription?->onGracePeriod())
+                        <span class="muted ml-1 text-sm">{{ __('Cancelled: Pro until :date', ['date' => $subscription->ends_at?->translatedFormat('j F Y')]) }}</span>
+                    @endif
+                </p>
                 <dl class="mt-4 flex flex-col gap-2 text-sm">
                     @foreach (['ai_credits' => __('AI credits this month'), 'tailored_cvs' => __('Tailored CVs this month'), 'apply_queue' => __('Jobs in the apply queue')] as $key => $label)
                         <div class="flex flex-wrap justify-between gap-2">
@@ -173,6 +180,31 @@
                     @endforeach
                 </dl>
                 <p class="muted mt-3 text-sm">{{ __('Every AI request uses one credit. Credits and tailored CVs start again on the 1st of each month.') }}</p>
+
+                @if (\App\Billing\Plans::billing())
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        @if ($plan !== 'lifetime' && ! \App\Billing\Plans::renewing($user))
+                            @if ($plan !== 'pro')
+                                <form method="POST" action="{{ route('billing.checkout', 'pro') }}">
+                                    @csrf
+                                    <button type="submit" class="button button-primary">{{ __('Upgrade to Pro') }}</button>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('billing.checkout', 'lifetime') }}">
+                                @csrf
+                                <button type="submit" class="button">{{ __('Buy Lifetime') }}</button>
+                            </form>
+                        @endif
+                        @if ($user->hasStripeId())
+                            <a href="{{ route('billing.portal') }}" class="button">{{ __('Billing and invoices') }}</a>
+                        @endif
+                    </div>
+                    @if (\App\Billing\Plans::renewing($user) && $plan !== 'lifetime')
+                        <p class="muted mt-2 text-sm">{{ __('To switch to Lifetime, cancel Pro in billing first.') }}</p>
+                    @elseif ($plan !== 'lifetime')
+                        <p class="muted mt-2 text-sm">{{ __('Pro is paid monthly and can be cancelled at any time; Lifetime is paid once. Stripe handles the payment, adds VAT where it applies and sends the invoice.') }}</p>
+                    @endif
+                @endif
             @endif
         </section>
     </div>

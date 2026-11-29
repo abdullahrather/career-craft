@@ -29,5 +29,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Plans and payments as in a fresh install, whatever the local .env says; tests turn them on themselves. -->
+        <env name="PLAN_LIMITS" value="false" force="true"/>
+        <env name="STRIPE_SECRET" value="" force="true"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value="" force="true"/>
+        <env name="STRIPE_PRICE_PRO" value="" force="true"/>
+        <env name="STRIPE_PRICE_LIFETIME" value="" force="true"/>
     </php>
 </phpunit>
