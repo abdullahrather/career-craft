@@ -39,8 +39,8 @@ final class PortfolioVisit extends Model
         }
 
         $day = today()->toDateString();
-        // Kept only until the day after, then gone, so yesterday's hashes can't be made again.
-        $salt = Cache::remember("portfolio-visit-salt:{$day}", now()->addDays(2), fn (): string => Str::random(32));
+        // Gone when the day ends, so its hashes can't be made again.
+        $salt = Cache::remember("portfolio-visit-salt:{$day}", today()->addDay(), fn (): string => Str::random(32));
         $now = now();
 
         // One query, so two views at the same moment both count.

@@ -6,6 +6,7 @@ use App\Livewire\Portfolio\Editor;
 use App\Models\Portfolio;
 use App\Models\PortfolioVisit;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 
 const BROWSER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 Edg/140.0';
@@ -46,7 +47,10 @@ describe('Counting visits', function (): void {
 
         $this->travelTo('2026-12-01 23:50');
         $visit();
+        expect(Cache::has('portfolio-visit-salt:2026-12-01'))->toBeTrue();
         $this->travelTo('2026-12-02 00:10');
+        // The day's salt is gone as soon as the day ends.
+        expect(Cache::has('portfolio-visit-salt:2026-12-01'))->toBeFalse();
         $visit();
 
         $visitors = $portfolio->visits()->orderBy('day')->pluck('visitor');
