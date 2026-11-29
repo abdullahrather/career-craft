@@ -77,17 +77,59 @@ final readonly class SearchStats
     public function weeks(): array
     {
         $first = today()->startOfWeek()->subWeeks(self::WEEKS - 1);
-        $counts = $this->applied
-            ->filter(fn (Application $application): bool => $application->applied_on !== null && $application->applied_on->gte($first))
-            ->countBy(fn (Application $application): string => $application->applied_on?->copy()->startOfWeek()->toDateString() ?? '');
+        $counts = $this->countsByWeek();
 
         $weeks = [];
         for ($index = 0; $index < self::WEEKS; $index++) {
             $week = $first->copy()->addWeeks($index);
-            $weeks[] = ['week' => $week, 'applied' => (int) ($counts[$week->toDateString()] ?? 0)];
+            $weeks[] = ['week' => $week, 'applied' => $counts[$week->toDateString()] ?? 0];
         }
 
         return $weeks;
+    }
+
+    /** Applications sent this week, from Monday. */
+    public function thisWeek(): int
+    {
+        return $this->countsByWeek()[today()->startOfWeek()->toDateString()] ?? 0;
+    }
+
+    /**
+     * Weeks in a row that reached the goal, up to now, and the most ever. This week joins
+     * the streak once it reaches the goal, and doesn't break it before it ends.
+     *
+     * @return array{current: int, best: int}
+     */
+    public function streaks(int $goal): array
+    {
+        $counts = $this->countsByWeek();
+        $reached = fn (Carbon $week): bool => ($counts[$week->toDateString()] ?? 0) >= $goal;
+        $thisWeek = today()->startOfWeek();
+
+        $current = 0;
+        $week = $reached($thisWeek) ? $thisWeek->copy() : $thisWeek->copy()->subWeek();
+        while ($reached($week)) {
+            $current++;
+            $week->subWeek();
+        }
+
+        $best = $current;
+        $run = 0;
+        $week = $counts !== [] ? Carbon::parse((string) min(array_keys($counts))) : $thisWeek->copy();
+        for (; $week->lte($thisWeek); $week->addWeek()) {
+            $run = $reached($week) ? $run + 1 : 0;
+            $best = max($best, $run);
+        }
+
+        return ['current' => $current, 'best' => $best];
+    }
+
+    /** @return array<array-key, int> Monday's date => applications sent that week. */
+    private function countsByWeek(): array
+    {
+        return $this->applied
+            ->countBy(fn (Application $application): string => $application->applied_on?->copy()->startOfWeek()->toDateString() ?? '')
+            ->all();
     }
 
     /**
