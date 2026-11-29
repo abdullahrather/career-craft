@@ -80,6 +80,19 @@ it('compares tailored CVs with general ones', function (): void {
     expect(array_column(SearchStats::for($this->user)->suggestions()->all(), 'text'))->toContain('General CVs got replies, and tailored CVs none.');
 });
 
+it('still counts a CV as tailored after its job post is deleted', function (): void {
+    $post = $this->user->jobPosts()->forceCreate(['user_id' => $this->user->id, 'title' => 'Backend Developer', 'company' => 'Nordwind', 'status' => 'ready']);
+    $tailored = suggestionVersion($this->user, 1, $post->id);
+    $tailored->resume->changes()->create(['position' => 1, 'original' => 'Built APIs', 'suggestion' => 'Built REST APIs in Laravel', 'flags' => [], 'status' => 'ready']);
+    $post->delete();
+    expect($tailored->resume->refresh()->job_post_id)->toBeNull();
+
+    suggestionApps($this->user, sent: 3, replied: 3, version: $tailored);
+    suggestionApps($this->user, sent: 3, replied: 1, version: suggestionVersion($this->user, 2));
+
+    expect(array_column(SearchStats::for($this->user)->suggestions()->all(), 'text'))->toContain('CVs tailored to the job got 3 times the replies of general CVs.');
+});
+
 it('names the source that works best against the others', function (): void {
     // No source recorded: left out of the comparison.
     suggestionApps($this->user, sent: 5, replied: 0);

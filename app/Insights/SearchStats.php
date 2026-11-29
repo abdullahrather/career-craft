@@ -9,6 +9,7 @@ use App\Models\ApplicationEvent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -35,7 +36,7 @@ final readonly class SearchStats
     {
         return new self($user->applications()
             ->whereNotNull('applied_on')
-            ->with(['coverLetter', 'resumeVersion.resume', 'events' => fn (HasMany $query) => $query->where('type', 'status')])
+            ->with(['coverLetter', 'resumeVersion.resume' => fn (BelongsTo $query) => $query->withExists('changes'), 'events' => fn (HasMany $query) => $query->where('type', 'status')])
             // The first email back from the applied day on; one from before (say, from a recruiter) isn't a reply.
             ->withMin(['receivedEmails as first_reply_at' => fn (Builder $query) => $query->whereColumn('received_emails.received_at', '>=', 'applications.applied_on')], 'received_at')
             ->get());

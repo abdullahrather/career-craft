@@ -103,7 +103,9 @@ final readonly class Suggestions
     private function tailoring(): ?array
     {
         $withCv = $this->applied->filter(fn (Application $application): bool => $application->resumeVersion !== null);
-        $tailored = $withCv->filter(fn (Application $application): bool => $application->resumeVersion?->resume->job_post_id !== null);
+        // Tailored for a job post, or holding tailored changes, which stay when the post is deleted.
+        $tailored = $withCv->filter(fn (Application $application): bool => $application->resumeVersion !== null
+            && ($application->resumeVersion->resume->job_post_id !== null || (bool) $application->resumeVersion->resume->getAttribute('changes_exists')));
 
         return self::compare(
             [...self::counts($tailored), __('CVs tailored to the job'), __('general CVs')],
