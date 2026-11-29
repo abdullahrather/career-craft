@@ -31,6 +31,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property int|null $apply_resume_id The CV the apply queue tailors from.
  * @property string $apply_tone The tone of the apply queue's letters.
  * @property int|null $weekly_goal How many applications a week the person aims for.
+ * @property string $plan free, pro or lifetime: see config/plans.php.
  * @property bool $is_admin Not fillable: set with `php artisan careercraft:admin`.
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
@@ -46,6 +47,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
         'follow_up_days' => 7,
         'reminder_emails' => true,
         'apply_tone' => 'formal',
+        'plan' => 'free',
     ];
 
     /** @return HasMany<SocialAccount, $this> */

@@ -6,7 +6,7 @@
         'not-a-page' => __('The address is not a web page. Paste the post instead.'),
         'too-large' => __('The page is too large to read. Paste the post instead.'),
         'no-text' => __('The page has no text we can read; some job boards build it in the browser. Paste the post instead.'),
-        'limit' => __('You have used today\'s AI allowance. It starts again at midnight.'),
+        'limit' => __('You have reached your AI limit. Settings shows when it starts again.'),
         'ai' => __('The AI could not read the post. Try again in a moment.'),
     ];
     $modes = ['onsite' => __('On site'), 'hybrid' => __('Hybrid'), 'remote' => __('Remote')];

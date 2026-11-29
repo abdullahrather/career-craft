@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Applications\DailyReminders;
+use App\Billing\Plans;
 use App\Jobs\CheckMailbox;
 use App\Jobs\ImportCompanyBoard;
 use App\Jobs\ImportJobListings;
@@ -34,6 +35,26 @@ Artisan::command('careercraft:admin {email} {--remove : Take admin rights away}'
 
     return 0;
 })->purpose('Make an account an admin, or take admin rights away');
+
+// Puts an account on a plan by hand, such as a Pro plan given for free.
+Artisan::command('careercraft:plan {email} {plan : free, pro or lifetime}', function (string $email, string $plan): int {
+    $user = User::query()->where('email', $email)->first();
+    if ($user === null) {
+        $this->error("There is no account for {$email}.");
+
+        return 1;
+    }
+    if (! in_array($plan, Plans::NAMES, true)) {
+        $this->error('The plan must be one of: '.implode(', ', Plans::NAMES).'.');
+
+        return 1;
+    }
+
+    $user->forceFill(['plan' => $plan])->save();
+    $this->info("{$email} is now on the {$plan} plan.");
+
+    return 0;
+})->purpose('Put an account on a plan');
 
 // Every day: each followed company board and each saved search is fetched again, and jobs
 // no source has shown for a month are deleted. The scheduler service in compose.yaml runs it.

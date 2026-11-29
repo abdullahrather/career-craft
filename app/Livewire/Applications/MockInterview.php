@@ -161,8 +161,8 @@ final class MockInterview extends Component
         if ($interview->answers() === []) {
             return;
         }
-        if (app(AiRunner::class)->remaining($this->user()) === 0) {
-            $this->addError('feedback', (new AiLimitReached)->getMessage());
+        if (($blocked = app(AiRunner::class)->limitReached($this->user())) !== null) {
+            $this->addError('feedback', $blocked);
 
             return;
         }

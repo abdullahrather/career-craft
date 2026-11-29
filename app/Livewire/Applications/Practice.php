@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Applications;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Interviews\QuestionBank;
 use App\Jobs\WriteQuestions;
@@ -34,8 +33,8 @@ final class Practice extends Component
     {
         $application = $this->application($this->applicationId);
         abort_unless($application->jobPost?->status === JobPost::READY && $application->questions_status !== 'writing', 404);
-        if ($ai->remaining($application->user) === 0) {
-            $this->addError('questions', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($application->user)) !== null) {
+            $this->addError('questions', $blocked);
 
             return;
         }

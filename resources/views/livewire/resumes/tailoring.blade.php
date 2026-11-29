@@ -52,7 +52,7 @@
 
         @if ($failed->isNotEmpty())
             <p class="alert mt-4">
-                {{ $failed->contains('error', 'limit') ? __('You have used today\'s AI allowance. It starts again at midnight.') : __('Some suggestions could not be written. Tailor the CV again later.') }}
+                {{ $failed->contains('error', 'limit') ? __('You have reached your AI limit. Settings shows when it starts again.') : __('Some suggestions could not be written. Tailor the CV again later.') }}
             </p>
         @endif
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Applications;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Jobs\WriteBrief;
 use App\JobSearch\JobMatch;
@@ -35,8 +34,8 @@ final class Brief extends Component
     {
         $application = $this->application($this->applicationId);
         abort_unless($application->jobPost?->status === JobPost::READY && $application->brief_status !== 'writing', 404);
-        if ($ai->remaining($application->user) === 0) {
-            $this->addError('brief', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($application->user)) !== null) {
+            $this->addError('brief', $blocked);
 
             return;
         }

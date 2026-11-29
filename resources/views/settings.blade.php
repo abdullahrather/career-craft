@@ -155,5 +155,25 @@
                 @endif
             </p>
         </section>
+
+        <section class="card" aria-labelledby="plan-title">
+            <h2 id="plan-title" class="card-title">{{ __('Plan') }}</h2>
+            @if (! \App\Billing\Plans::enabled())
+                <p class="muted mt-2 text-sm">{{ __('This installation has no plan limits.') }}</p>
+            @else
+                @php($limits = \App\Billing\Plans::limits($user))
+                @php($used = \App\Billing\Plans::used($user))
+                <p class="mt-2"><span class="badge badge-brand">{{ \App\Billing\Plans::names()[$user->plan] ?? $user->plan }}</span></p>
+                <dl class="mt-4 flex flex-col gap-2 text-sm">
+                    @foreach (['ai_credits' => __('AI credits this month'), 'tailored_cvs' => __('Tailored CVs this month'), 'apply_queue' => __('Jobs in the apply queue')] as $key => $label)
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <dt>{{ $label }}</dt>
+                            <dd class="tabular-nums">{{ $limits[$key] === null ? __(':used, no limit', ['used' => $used[$key]]) : __(':used of :limit', ['used' => $used[$key], 'limit' => $limits[$key]]) }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <p class="muted mt-3 text-sm">{{ __('Every AI request uses one credit. Credits and tailored CVs start again on the 1st of each month.') }}</p>
+            @endif
+        </section>
     </div>
 </x-layouts.app>

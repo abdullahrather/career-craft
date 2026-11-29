@@ -1,7 +1,7 @@
 @php
     $open = $letter->openFlags();
     $failures = [
-        'limit' => __('You have used today\'s AI allowance. It starts again at midnight.'),
+        'limit' => __('You have reached your AI limit. Settings shows when it starts again.'),
         'ai' => __('The AI could not write the letter. Try again in a moment.'),
     ];
 @endphp

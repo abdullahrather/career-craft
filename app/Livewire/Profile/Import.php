@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Profile;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Import\CvText;
 use App\Import\LinkedInExport;
@@ -69,8 +68,8 @@ final class Import extends Component
             return;
         }
         $user = $this->profile()->user;
-        if (app(AiRunner::class)->remaining($user) === 0) {
-            $this->addError('cv', (new AiLimitReached)->getMessage());
+        if (($blocked = app(AiRunner::class)->limitReached($user)) !== null) {
+            $this->addError('cv', $blocked);
 
             return;
         }

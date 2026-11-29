@@ -230,6 +230,22 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 - A list of signed-in devices, and signing out all the others.
 - Emails go out in the language the person uses the site in.
 
+## Plans
+
+CareerCraft has three plans, Free, Pro and Lifetime, for running it as a service for others. Limits are **off by default**, so an installation for yourself has none. Set `PLAN_LIMITS=true` in `.env` to turn them on.
+
+| | Free | Pro | Lifetime |
+|---|---|---|---|
+| AI credits a month | 150 | 2,000 | 2,000 |
+| CVs tailored to a job a month | 3 | No limit | No limit |
+| Jobs waiting in the apply queue | 5 | 50 | 50 |
+
+- **AI credits:** every AI request uses one. They work alongside the daily token limit an admin can set, and whichever is reached first stops the AI until it starts again.
+- **Tailored CVs:** each CV tailored from a job page or the apply queue counts, and deleting one doesn't give it back. A queued job counts from the moment it's queued, because its CV is made in the background; it stops counting if it's skipped or its job post can't be read.
+- **Apply queue:** jobs that are queued but not yet approved or skipped.
+- Credits and tailored CVs start again on the 1st of each month. When a limit is reached, the page says which one and when it starts again, and the settings show what's used.
+- The limits are in `config/plans.php`. To put an account on a plan by hand: `docker compose exec app php artisan careercraft:plan email@example.com pro`.
+
 ## Stack
 
 | Part | Choice |

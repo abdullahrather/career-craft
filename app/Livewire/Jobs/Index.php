@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Livewire\Jobs;
 
-use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
 use App\Jobs\AnalyseJobPost;
 use App\JobSearch\JobMatch;
@@ -35,8 +34,8 @@ final class Index extends Component
         ], ['url' => __('Web address'), 'text' => __('Job post')]);
 
         $user = $this->user();
-        if ($ai->remaining($user) === 0) {
-            $this->addError('text', (new AiLimitReached)->getMessage());
+        if (($blocked = $ai->limitReached($user)) !== null) {
+            $this->addError('text', $blocked);
 
             return;
         }
