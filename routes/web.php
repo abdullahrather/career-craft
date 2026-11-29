@@ -8,6 +8,7 @@ use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OutlookConnectController;
 use App\Http\Controllers\OutlookMailboxController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ResumeController;
 use App\Http\Controllers\SetPasswordController;
 use App\Http\Controllers\SocialLoginController;
@@ -28,6 +29,11 @@ Route::post('/locale', LocaleController::class)->name('locale');
 Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])->name('social.redirect');
 Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])->name('social.callback');
 
+// Public portfolio pages, for anyone with the address.
+Route::get('/p/{slug}', [PortfolioController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('portfolio.show');
+Route::get('/p/{slug}/photo', [PortfolioController::class, 'photo'])->where('slug', '[a-z0-9-]+')->name('portfolio.photo');
+Route::get('/p/{slug}/cv.pdf', [PortfolioController::class, 'cv'])->where('slug', '[a-z0-9-]+')->name('portfolio.cv');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
@@ -43,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/settings/mailbox/outlook/callback', [OutlookMailboxController::class, 'callback'])->name('mailbox.outlook.callback');
     Route::view('/profile', 'profile')->name('profile');
     Route::view('/profile/import', 'profile-import')->name('profile.import');
+    Route::view('/portfolio', 'portfolio.edit')->name('portfolio');
 
     Route::view('/resumes', 'resumes.index')->name('resumes');
     Route::get('/resumes/{id}', [ResumeController::class, 'edit'])->whereNumber('id')->name('resumes.edit');

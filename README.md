@@ -181,6 +181,17 @@ A board of every job you are going for: Saved, Applied, Interviewing, Offer and 
 - **Spoken answers:** "Speak your answer" under the answer box turns what you say into text, added after anything you typed, so you can correct it before sending. By default the browser does this as you speak, in the interview's language. Chrome and Edge send the audio to Google or Microsoft for it, and the page says so; browsers without speech recognition, such as Firefox, don't show the button. With a [local Whisper server](#spoken-answers-with-whisper-optional) set up, the browser records instead, and the app has your recording turned into text when you stop, so the audio stays on your machine. With the small Whisper model on the processor, a ten-second answer took about 6 seconds.
 - **Company brief:** "Company brief" on an application's page or the practice page is one page to read before the interview, with a Print button that leaves out the menu. It shows the next interview you entered, the contacts recorded for the application, and which of the post's required skills your profile shows, so you have an example ready, and which it doesn't, so you can prepare an honest answer. For an analysed job post, "Write the brief" has the AI write, in the post's language, what the company does, the role, what they look for, and three to five questions to ask them. The AI gets only the post and is told to add nothing it knows or guesses about the company; a sentence or item with a number the post doesn't contain, such as a founding year, is left out. CareerCraft doesn't search the web, so the page suggests the company's own website too. With the local model it took 6 to 20 seconds, in the background.
 
+## Portfolio
+
+"Portfolio" in the menu turns your career profile into a public page at `/p/your-name`, to link from applications and LinkedIn.
+
+- **Made from the profile:** the page shows your name, headline and place, then your summary, experience, projects, education, skills, languages, certificates and links, as they are in your profile now. Changing the profile changes the page; there's nothing to write twice.
+- **You choose what's public:** tick the sections to show, including your photo, email address and phone number. The phone number is off at first. Your salary expectation, notice period and other application details are never on the page.
+- **Its address:** suggested from your name, such as `jonas-keller`, or `jonas-keller-2` when that's taken. Lowercase letters, digits and hyphens.
+- **CV to download:** pick one of your saved CV versions, and visitors get its PDF.
+- **Published or not:** the page, its photo and its CV can only be seen while the page is published. Until then, the address isn't found.
+- **Safe to show:** only web addresses (`http` and `https`) in your projects, certificates and links become links, and everything else on the page is shown as plain text.
+
 ## Accounts
 
 - Sign up with email confirmation, sign in, and reset a forgotten password. The reset form answers the same whether or not an account exists, so it can't be used to find out who has one.
