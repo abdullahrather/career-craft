@@ -54,6 +54,12 @@ final class Plans
         return $user->subscribed() ? 'pro' : $user->plan;
     }
 
+    /** Whether the person's Pro subscription will charge again: subscribed, and not cancelled. */
+    public static function renewing(User $user): bool
+    {
+        return $user->subscribed() && $user->subscription()?->onGracePeriod() !== true;
+    }
+
     /** @return array<string, string> */
     public static function names(): array
     {

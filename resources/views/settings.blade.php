@@ -183,7 +183,7 @@
 
                 @if (\App\Billing\Plans::billing())
                     <div class="mt-4 flex flex-wrap gap-3">
-                        @if ($plan !== 'lifetime' && ! $user->subscribed())
+                        @if ($plan !== 'lifetime' && ! \App\Billing\Plans::renewing($user))
                             @if ($plan !== 'pro')
                                 <form method="POST" action="{{ route('billing.checkout', 'pro') }}">
                                     @csrf
@@ -199,7 +199,7 @@
                             <a href="{{ route('billing.portal') }}" class="button">{{ __('Billing and invoices') }}</a>
                         @endif
                     </div>
-                    @if ($user->subscribed() && $plan !== 'lifetime')
+                    @if (\App\Billing\Plans::renewing($user) && $plan !== 'lifetime')
                         <p class="muted mt-2 text-sm">{{ __('To switch to Lifetime, cancel Pro in billing first.') }}</p>
                     @elseif ($plan !== 'lifetime')
                         <p class="muted mt-2 text-sm">{{ __('Pro is paid monthly and can be cancelled at any time; Lifetime is paid once. Stripe handles the payment, adds VAT where it applies and sends the invoice.') }}</p>

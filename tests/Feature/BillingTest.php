@@ -25,7 +25,8 @@ final class FakeStripeApi implements ClientInterface
         }
 
         return match ($path) {
-            '/v1/customers' => [json_encode(['id' => 'cus_test', 'object' => 'customer']), 200, []],
+            // Made for a new customer, and fetched for one who has paid before.
+            '/v1/customers', '/v1/customers/cus_test' => [json_encode(['id' => 'cus_test', 'object' => 'customer']), 200, []],
             '/v1/checkout/sessions' => [json_encode(['id' => 'cs_test', 'object' => 'checkout.session', 'url' => 'https://checkout.stripe.com/c/pay/cs_test']), 200, []],
             '/v1/billing_portal/sessions' => [json_encode(['id' => 'bps_test', 'object' => 'billing_portal.session', 'url' => 'https://billing.stripe.com/p/session/test']), 200, []],
             default => [json_encode(['error' => ['type' => 'invalid_request_error', 'message' => "Unexpected {$method} {$path}"]]), 404, []],
@@ -175,14 +176,19 @@ describe("Stripe's confirmations", function (): void {
         expect(Plans::of($user->refresh()))->toBe('free')->and(Plans::limits($user)['tailored_cvs'])->toBe(3);
     });
 
-    it('shows when a cancelled Pro subscription ends', function (): void {
+    it('shows when a cancelled Pro subscription ends, and sells Lifetime before then', function (): void {
+        $this->travelTo('2026-11-29 12:00');
         $user = candidate();
         $user->forceFill(['stripe_id' => 'cus_test'])->save();
-        $user->subscriptions()->create(['type' => 'default', 'stripe_id' => 'sub_test', 'stripe_status' => 'active', 'stripe_price' => 'price_pro', 'ends_at' => now()->addDays(12)]);
-        $this->travelTo('2026-11-29 12:00');
-        $user->subscriptions()->update(['ends_at' => '2026-12-11 12:00']);
+        $user->subscriptions()->create(['type' => 'default', 'stripe_id' => 'sub_test', 'stripe_status' => 'active', 'stripe_price' => 'price_pro', 'ends_at' => '2026-12-11 12:00']);
 
-        $this->actingAs($user)->get(route('settings'))->assertSeeInOrder(['Pro', 'Cancelled: Pro until 11 December 2026']);
+        // Cancelled, so it won't charge again: buying Lifetime now can't charge twice.
+        $this->actingAs($user)->get(route('settings'))
+            ->assertSeeInOrder(['Pro', 'Cancelled: Pro until 11 December 2026', 'Buy Lifetime', 'Billing and invoices'])
+            ->assertDontSee('Upgrade to Pro')
+            ->assertDontSee('To switch to Lifetime, cancel Pro in billing first.');
+        $this->post(route('billing.checkout', 'lifetime'))->assertRedirect('https://checkout.stripe.com/c/pay/cs_test');
+        expect($this->stripe->session()['metadata'])->toBe(['plan' => 'lifetime']);
     });
 
     it('makes a person Lifetime once their payment is confirmed', function (string $type): void {

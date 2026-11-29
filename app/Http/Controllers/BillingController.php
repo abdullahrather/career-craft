@@ -24,7 +24,8 @@ final class BillingController
         if ($current === 'lifetime' || $current === $plan) {
             return to_route('settings')->with('error', __('You are on this plan already.'));
         }
-        if ($user->subscribed()) {
+        // A cancelled Pro won't charge again, so Lifetime can be bought before its month ends.
+        if (Plans::renewing($user)) {
             return to_route('settings')->with('error', __('Cancel Pro in billing first, then buy Lifetime.'));
         }
 
