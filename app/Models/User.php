@@ -125,6 +125,12 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
         return $this->profile()->firstOrCreate([], ['email' => $this->email]);
     }
 
+    /** @return HasOne<Portfolio, $this> */
+    public function portfolio(): HasOne
+    {
+        return $this->hasOne(Portfolio::class);
+    }
+
     /** Emails and other notifications go out in the person's language. */
     public function preferredLocale(): string
     {

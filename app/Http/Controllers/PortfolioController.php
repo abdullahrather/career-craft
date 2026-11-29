@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\Portfolio;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * The public portfolio pages, for anyone with the address. A page that isn't published,
+ * and a photo or CV it doesn't show, aren't found.
+ */
+final class PortfolioController
+{
+    public function show(string $slug): View
+    {
+        $portfolio = $this->find($slug);
+        $profile = $portfolio->user->careerProfile();
+        $profile->load(['experiences', 'educations', 'projects', 'skills', 'certifications', 'languages', 'links']);
+
+        return view('portfolio.show', ['portfolio' => $portfolio, 'profile' => $profile, 'name' => $portfolio->user->name]);
+    }
+
+    public function photo(string $slug): StreamedResponse
+    {
+        $portfolio = $this->find($slug);
+        $path = $portfolio->user->careerProfile()->photo_path;
+        abort_if(! $portfolio->shows('photo') || $path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'public, max-age=3600']);
+    }
+
+    public function cv(string $slug): StreamedResponse
+    {
+        $version = $this->find($slug)->resumeVersion;
+        abort_if($version === null || ! Storage::disk('local')->exists($version->pdf_path), 404);
+
+        return Storage::disk('local')->download($version->pdf_path, $version->filename('pdf'));
+    }
+
+    private function find(string $slug): Portfolio
+    {
+        return Portfolio::query()->where('slug', $slug)->where('published', true)->firstOrFail();
+    }
+}
