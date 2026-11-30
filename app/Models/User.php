@@ -67,6 +67,12 @@ final class User extends Authenticatable implements FilamentUser, HasLocalePrefe
         return $this->isStaff();
     }
 
+    /** @return HasMany<SupportTicket, $this> */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
+
     /** @return HasMany<AiUsage, $this> */
     public function aiUsages(): HasMany
     {

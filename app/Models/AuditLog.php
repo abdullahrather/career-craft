@@ -39,6 +39,10 @@ final class AuditLog extends Model
 
     public const string FLAG_CHANGED = 'flag.changed';
 
+    public const string TICKET_ASSIGNED = 'ticket.assigned';
+
+    public const string TICKET_STATUS_CHANGED = 'ticket.status_changed';
+
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
@@ -73,6 +77,8 @@ final class AuditLog extends Model
             self::ROLE_SAVED => __('Saved a role'),
             self::ROLE_DELETED => __('Deleted a role'),
             self::FLAG_CHANGED => __('Switched a part of the app'),
+            self::TICKET_ASSIGNED => __('Gave a support ticket to someone'),
+            self::TICKET_STATUS_CHANGED => __('Changed a support ticket\'s status'),
         ];
     }
 

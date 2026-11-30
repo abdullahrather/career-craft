@@ -287,14 +287,18 @@ docker compose exec app php artisan careercraft:code-batches
 - **A Lifetime code** grants Lifetime at once. A Pro subscription that would charge again is cancelled, so it ends with the month already paid. Someone already on Lifetime keeps the code to pass on.
 - **A discount code** needs payments through Stripe. It takes its percentage (1 to 99) off the next payment, either Pro's first month or Lifetime, with one Stripe coupon per batch, shown to the customer as "Discount code". It is used up once Stripe confirms that payment, so an abandoned checkout leaves it for the next one. A person can hold one discount at a time.
 
+## Support
+
+**Support** in the sidebar is where people ask the team a question. They see their questions with their status, read the answers and reply there, and get each answer by email too. They can close a question, and replying opens it again. The team answers in the [admin panel](#admin-panel).
+
 ## Admin panel
 
 People on the team get an **Admin panel** link in the sidebar, which opens a [Filament](https://filamentphp.com) panel at `/admin`. It uses the normal sign-in, including two-factor login, and only people with a role get in. The first admin is made from the command line: `php artisan careercraft:admin you@example.com` (`--remove` takes it away).
 
 - **Roles:** each part of the panel needs a permission, and a role is a set of them.
   - **Admin** may do everything, including anything added later, and can't be changed or deleted.
-  - **Support** starts with seeing users, signing in as them and reading the audit log.
-  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, switch parts of the app on and off, and see the platform's figures.
+  - **Support** starts with seeing users, signing in as them, reading the audit log and handling support tickets.
+  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, switch parts of the app on and off, see the platform's figures, and handle support tickets.
 - **Dashboard figures:**
   - Sign-ups today, in the last 7 and 30 days and in all.
   - People active today and in the last 7 days.
@@ -311,6 +315,10 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
 - **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), roles, AI credits this month and when they signed up.
   - Search by name or email, and filter by plan or role.
   - Whoever may change plans and roles can do so for others, never for their own roles. Only admins hand out or take away Admin.
+- **Support tickets:** the questions people sent from **Support**, those waiting for the team first, filterable by status and by who has them (me or nobody).
+  - A ticket's page shows the messages. From there the team replies, gives the ticket to someone on the team, and closes it or opens it again.
+  - A ticket waits for the team until someone answers, then for the person, and each new message moves it back. The person gets the answer by email, and a new message from them goes to whoever has the ticket, or to the whole team while nobody does. Someone given a ticket by a colleague is told by email.
+  - Giving a ticket to someone and changing its status go into the audit log.
 - **AI usage:** requests, tokens in and out, and cost per person, provider and model, for this month, last month or all time. Costs use the token prices set in AI settings when each request was made.
 - **Sign in as:** a team member can sign in as someone to see what they see and help them.
   - They confirm their password first, and the link only works from the panel and for 10 minutes.
