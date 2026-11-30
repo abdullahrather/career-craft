@@ -1230,5 +1230,18 @@
     "For graphic, UX and product designers. A bold colour header, projects first and skills as tags.": "Für Grafik-, UX- und Produktdesign. Ein kräftiger farbiger Kopf, Projekte zuerst und Kenntnisse als Schlagwörter.",
     "For marketing, media and content roles. Two columns, with skills and languages in a coloured sidebar.": "Für Marketing, Medien und Content. Zwei Spalten, mit Kenntnissen und Sprachen in einer farbigen Seitenleiste.",
     "For managers, leads and directors. A large name, your profile in a box, and plenty of room.": "Für Führungskräfte, Leitungen und Geschäftsführung. Ein großer Name, Ihr Profil in einem Kasten und viel Raum.",
-    "Two columns: best sent straight to a person. Job portals can mix up the columns.": "Zwei Spalten: am besten direkt an eine Person senden. Bewerbungsportale können die Spalten durcheinanderbringen."
+    "Two columns: best sent straight to a person. Job portals can mix up the columns.": "Zwei Spalten: am besten direkt an eine Person senden. Bewerbungsportale können die Spalten durcheinanderbringen.",
+    "Content in :language": "Inhalt auf :language",
+    "The headings follow the CV's language by themselves. The AI can translate your own texts too: each suggestion is yours to accept, edit or reject. Translations show on this CV only; your profile stays as it is.": "Die Überschriften folgen der Sprache des Lebenslaufs von selbst. Die KI kann auch Ihre eigenen Texte übersetzen: Jeden Vorschlag können Sie übernehmen, bearbeiten oder ablehnen. Übersetzungen erscheinen nur in diesem Lebenslauf; Ihr Profil bleibt, wie es ist.",
+    "{1} Translating and checking one more text…|[2,*] Translating and checking :count more texts…": "{1} Ein weiterer Text wird übersetzt und geprüft …|[2,*] :count weitere Texte werden übersetzt und geprüft …",
+    "{1} One text on this CV is not in :language yet.|[2,*] :count texts on this CV are not in :language yet.": "{1} Ein Text in diesem Lebenslauf ist noch nicht auf :language.|[2,*] :count Texte in diesem Lebenslauf sind noch nicht auf :language.",
+    "Translate to :language": "Auf :language übersetzen",
+    "Some texts could not be translated. Translate again to retry them.": "Einige Texte konnten nicht übersetzt werden. Übersetzen Sie erneut, um es noch einmal zu versuchen.",
+    "Your translation": "Ihre Übersetzung",
+    "Save and accept": "Speichern und übernehmen",
+    "Write the translation, in at most 5,000 characters.": "Schreiben Sie die Übersetzung, mit höchstens 5.000 Zeichen.",
+    "{1} One text was kept as it was|[2,*] :count texts were kept as they were": "{1} Ein Text wurde beibehalten|[2,*] :count Texte wurden beibehalten",
+    "The AI found these already fit a CV in :language. Edit any that should change.": "Laut KI passen diese schon in einen Lebenslauf auf :language. Bearbeiten Sie alle, die sich ändern sollen.",
+    "All texts on this CV are in :language.": "Alle Texte in diesem Lebenslauf sind auf :language.",
+    "{1} One translation accepted|[2,*] :count translations accepted": "{1} Eine Übersetzung übernommen|[2,*] :count Übersetzungen übernommen"
 }

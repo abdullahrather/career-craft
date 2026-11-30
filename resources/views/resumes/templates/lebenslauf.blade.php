@@ -22,8 +22,8 @@
         <div>
             <p class="doc-title">{{ __('Curriculum vitae') }}</p>
             <h1>{{ $doc->name() }}</h1>
-            @if ($doc->profile->headline !== '')
-                <p class="headline">{{ $doc->profile->headline }}</p>
+            @if ($doc->headline() !== '')
+                <p class="headline">{{ $doc->headline() }}</p>
             @endif
         </div>
         @if ($photo)

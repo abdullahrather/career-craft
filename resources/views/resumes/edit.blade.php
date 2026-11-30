@@ -5,6 +5,7 @@
         @if ($resume->job_post_id !== null || $resume->changes()->exists())
             <livewire:resumes.tailoring :resume-id="$resume->id" />
         @endif
+        <livewire:resumes.translation :resume-id="$resume->id" />
         <livewire:resumes.editor :resume-id="$resume->id" />
     </div>
 </x-layouts.app>
