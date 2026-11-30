@@ -302,6 +302,13 @@ For career coaches, agencies and university career services. Anyone can start a 
   - An address that already has an account gets an **invitation** by email instead, saying plainly that the coaches will be able to open the account. They join only by accepting it, signed in with that address. Invitations run out after 7 days, can be withdrawn, and each coach can send 10 an hour.
   - A candidate sees under **Settings** which workspace looks after their account and who its coaches are, and can leave it at any time. A coach can also take a candidate out. Either way the account stays; it just can't be opened from the workspace any more.
 - **Coaches:** the person who starts a workspace owns it and invites colleagues as coaches by email, up to its **seats** (3 by default, set per workspace in the admin panel). Invitations not yet answered take a seat. Coaches can do everything with candidates; only the owner invites and removes coaches, and a coach can leave.
+- **Coaching notes:** working in a candidate's account, a coach leaves notes on a CV or cover letter, in a panel at the top of its page.
+  - A **comment** is about the whole document or one of its texts: the headline, the summary, a job title, a bullet point, or a paragraph of a letter.
+  - A **suggestion** is new wording for one text, starting from the current wording. A CV's texts are the profile's, as the CV shows them before tailoring or translation.
+  - In their own account, the candidate sees the open notes on the dashboard and on each document. They mark comments done, and accept or reject suggestions.
+  - Accepting rewrites the text where it lives: in the career profile, so every CV shows it, or in the letter. A text changed since the suggestion is left alone, and the suggestion stays open.
+  - A coach can take back a note that hasn't been answered yet.
+- **Trying it out:** `php artisan careercraft:demo-workspace you@example.com` fills your workspace (starting one if needed) with ten fictional candidates, each with a profile, a job, skills and a CV to review. Their addresses use example.com.
 - **One workspace each:** a person coaches in one workspace or is a candidate in one. Accounts on the CareerCraft team can't be candidates, and are never opened from a workspace, since they would bring the admin panel with them.
 - **Progress:** the workspace page lists the candidates with their headline and how many CVs and applications each has.
 - **Working in an account:** **Open** switches into the candidate's account to work in their profile, CVs, letters and applications. A banner says whose account it is, with **Back to the workspace**.

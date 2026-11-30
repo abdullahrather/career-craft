@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -93,5 +94,17 @@ final class CoverLetter extends Model
     protected function casts(): array
     {
         return ['flags' => 'array', 'confirmed' => 'array', 'checked' => 'boolean'];
+    }
+
+    /** A coach's notes go with it: they point at it without a foreign key. */
+    protected static function booted(): void
+    {
+        self::deleting(fn (self $document) => $document->reviewNotes()->delete());
+    }
+
+    /** @return MorphMany<ReviewNote, $this> A coach's notes on it. */
+    public function reviewNotes(): MorphMany
+    {
+        return $this->morphMany(ReviewNote::class, 'reviewable');
     }
 }

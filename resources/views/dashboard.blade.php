@@ -4,6 +4,24 @@
     <h1 class="text-3xl font-semibold sm:text-4xl">{{ __('Welcome, :name', ['name' => auth()->user()?->name]) }}</h1>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        {{-- Notes a coach left on the candidate's CVs and letters, until they are answered. --}}
+        @unless (\App\Workspaces\Coaching::active())
+            @php($openNotes = \App\Models\ReviewNote::query()->where('user_id', auth()->id())->where('status', \App\Models\ReviewNote::OPEN)->with('reviewable')->get()->filter(fn ($note) => $note->reviewable !== null)->groupBy(fn ($note) => $note->reviewable_type.'#'.$note->reviewable_id))
+            @if ($openNotes->isNotEmpty())
+                <section class="card lg:col-span-2" aria-labelledby="coach-notes">
+                    <h2 id="coach-notes" class="card-title">{{ __('Notes from your coach') }}</h2>
+                    <ul class="mt-3 flex flex-col gap-2 text-sm">
+                        @foreach ($openNotes as $notes)
+                            @php($document = $notes->first()->reviewable)
+                            <li>
+                                <a href="{{ $document instanceof \App\Models\Resume ? route('resumes.edit', ['id' => $document->id]) : route('letters.edit', ['id' => $document->id]) }}" class="link">{{ $document instanceof \App\Models\Resume ? $document->name : __('Cover letter: :subject', ['subject' => $document->subject]) }}</a>
+                                <span class="muted">· {{ trans_choice('{1} 1 open note|[2,*] :count open notes', $notes->count(), ['count' => $notes->count()]) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        @endunless
         @php($follow = new \App\Applications\FollowThrough(auth()->user(), now()))
         @php($dueTasks = $follow->dueTasks())
         @php($interviews = $follow->interviews(7))
