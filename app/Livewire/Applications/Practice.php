@@ -10,6 +10,7 @@ use App\Jobs\WriteQuestions;
 use App\Models\Application;
 use App\Models\JobPost;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
@@ -51,6 +52,7 @@ final class Practice extends Component
             'analysed' => $application->jobPost?->status === JobPost::READY,
             'bank' => QuestionBank::for($application),
             'locale' => QuestionBank::locale($application),
+            'coachQuestions' => Workspace::lookingAfter($application->user)?->questions()->oldest('id')->pluck('question')->all() ?? [],
         ]);
     }
 

@@ -5,6 +5,9 @@
         @if (\App\Workspaces\Coaching::active() || $resume->reviewNotes()->exists())
             <livewire:review.notes type="resume" :document-id="$resume->id" />
         @endif
+        @if (\App\Workspaces\Coaching::active())
+            <livewire:coaching.cv-templates :resume-id="$resume->id" />
+        @endif
         @if ($resume->job_post_id !== null || $resume->changes()->exists())
             <livewire:resumes.tailoring :resume-id="$resume->id" />
         @endif

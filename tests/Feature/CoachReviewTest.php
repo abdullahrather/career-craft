@@ -69,13 +69,13 @@ describe('A coach reviewing a CV', function (): void {
         coaching($coach, $lena);
 
         $panel = Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])
-            ->set('body', 'Strong start. Add numbers where you can.')
+            ->set('wording', 'Strong start. Add numbers where you can.')
             ->call('add')
             ->assertHasNoErrors()
             ->set('kind', ReviewNote::SUGGESTION)
             ->set('target', textKey($resume, 'Made the queue faster'))
-            ->assertSet('body', 'Made the queue faster')
-            ->set('body', 'Cut order processing time by 40% with a new queue design')
+            ->assertSet('wording', 'Made the queue faster')
+            ->set('wording', 'Cut order processing time by 40% with a new queue design')
             ->call('add')
             ->assertHasNoErrors()
             ->assertSee('Cut order processing time by 40%');
@@ -91,8 +91,8 @@ describe('A coach reviewing a CV', function (): void {
             ->and($notes[1]->field)->toBe('achievements')
             ->and($notes[1]->original)->toBe('Made the queue faster');
 
-        $panel->set('kind', ReviewNote::SUGGESTION)->set('target', '')->set('body', 'Something')->call('add')->assertHasErrors('body');
-        $panel->set('target', textKey($resume, 'I write PHP.'))->set('body', 'I write PHP.')->call('add')->assertHasErrors('body');
+        $panel->set('kind', ReviewNote::SUGGESTION)->set('target', '')->set('wording', 'Something')->call('add')->assertHasErrors('wording');
+        $panel->set('target', textKey($resume, 'I write PHP.'))->set('wording', 'I write PHP.')->call('add')->assertHasErrors('wording');
     });
 
     it('starts a suggestion from the newly chosen text when the coach switches texts before editing', function (): void {
@@ -102,18 +102,18 @@ describe('A coach reviewing a CV', function (): void {
         $panel = Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])
             ->set('kind', ReviewNote::SUGGESTION)
             ->set('target', textKey($resume, 'Made the queue faster'))
-            ->assertSet('body', 'Made the queue faster')
+            ->assertSet('wording', 'Made the queue faster')
             ->set('target', textKey($resume, 'Moved four services to Laravel'))
-            ->assertSet('body', 'Moved four services to Laravel');
+            ->assertSet('wording', 'Moved four services to Laravel');
 
         // Wording the coach wrote is kept when they switch.
-        $panel->set('body', 'My own wording')->set('target', textKey($resume, 'I write PHP.'))->assertSet('body', 'My own wording');
+        $panel->set('wording', 'My own wording')->set('target', textKey($resume, 'I write PHP.'))->assertSet('wording', 'My own wording');
     });
 
     it('lets the coach take back their open notes only', function (): void {
         [$coach, $lena, , $resume] = reviewSetup();
         coaching($coach, $lena);
-        $panel = Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])->set('body', 'A note')->call('add');
+        $panel = Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])->set('wording', 'A note')->call('add');
         $note = ReviewNote::query()->sole();
         $note->update(['status' => ReviewNote::DONE]);
 
@@ -129,7 +129,7 @@ describe('A coach reviewing a CV', function (): void {
         [$coach, $lena, , $resume] = reviewSetup();
         $note = $resume->reviewNotes()->create(['user_id' => $lena->id, 'author_id' => $coach->id, 'kind' => ReviewNote::COMMENT, 'body' => 'Hi', 'status' => ReviewNote::OPEN]);
 
-        Livewire::actingAs($lena)->test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])->set('body', 'My own note')->call('add')->assertForbidden();
+        Livewire::actingAs($lena)->test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])->set('wording', 'My own note')->call('add')->assertForbidden();
         coaching($coach, $lena);
         Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])->call('done', $note->id)->assertForbidden();
         expect($note->fresh()?->status)->toBe(ReviewNote::OPEN);
@@ -143,7 +143,7 @@ describe('The candidate answering', function (): void {
         Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])
             ->set('kind', ReviewNote::SUGGESTION)
             ->set('target', textKey($resume, 'Made the queue faster'))
-            ->set('body', 'Cut order processing time by 40% with a new queue design')
+            ->set('wording', 'Cut order processing time by 40% with a new queue design')
             ->call('add');
         session()->forget(Coaching::SESSION_KEY);
 
@@ -231,6 +231,15 @@ describe('The candidate answering', function (): void {
 });
 
 describe('Cover letters', function (): void {
+    it('keeps the notes field apart from the letter\'s own text field on the letter page', function (): void {
+        [$coach, $lena] = reviewSetup();
+        $letter = readyLetter($lena);
+        coaching($coach, $lena);
+
+        $html = $this->get(route('letters.edit', ['id' => $letter->id]))->assertOk()->assertSee('Coaching notes')->getContent();
+        expect(substr_count((string) $html, 'id="body"'))->toBe(1);
+    });
+
     it('rewords one paragraph of a letter when the candidate accepts', function (): void {
         [$coach, $lena] = reviewSetup();
         $letter = readyLetter($lena, ['subject' => 'Application as backend developer', 'body' => "Dear Ms Berg,\n\nI am writing to apply.\n\nKind regards"]);
@@ -239,7 +248,7 @@ describe('Cover letters', function (): void {
         Livewire::test(Notes::class, ['type' => 'letter', 'documentId' => $letter->id])
             ->set('kind', ReviewNote::SUGGESTION)
             ->set('target', textKey($letter, 'I am writing to apply.'))
-            ->set('body', 'Your queue platform is exactly the work I want to do next.')
+            ->set('wording', 'Your queue platform is exactly the work I want to do next.')
             ->call('add')
             ->assertHasNoErrors();
         session()->forget(Coaching::SESSION_KEY);

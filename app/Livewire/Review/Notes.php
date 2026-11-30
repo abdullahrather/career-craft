@@ -35,7 +35,8 @@ final class Notes extends Component
 
     public string $kind = ReviewNote::COMMENT;
 
-    public string $body = '';
+    /** The note, or the new wording. Not "body": the letter editor on the same page has a field of that name. */
+    public string $wording = '';
 
     /** The wording last put in the box from a chosen text, so switching texts replaces it unless the coach changed it. */
     public string $prefilled = '';
@@ -52,9 +53,9 @@ final class Notes extends Component
     public function updatedTarget(): void
     {
         $text = $this->text();
-        $untouched = trim($this->body) === '' || $this->body === $this->prefilled;
+        $untouched = trim($this->wording) === '' || $this->wording === $this->prefilled;
         if ($this->kind === ReviewNote::SUGGESTION && $text !== null && $untouched) {
-            $this->body = $this->prefilled = $text['text'];
+            $this->wording = $this->prefilled = $text['text'];
         }
     }
 
@@ -66,11 +67,11 @@ final class Notes extends Component
     public function add(): void
     {
         $coach = $this->coach();
-        $this->body = trim($this->body);
+        $this->wording = trim($this->wording);
         $this->validate([
             'kind' => ['required', Rule::in([ReviewNote::COMMENT, ReviewNote::SUGGESTION])],
-            'body' => ['required', 'string', 'max:'.ReviewNote::BODY_MAX],
-        ], attributes: ['body' => __('Note')]);
+            'wording' => ['required', 'string', 'max:'.ReviewNote::BODY_MAX],
+        ], attributes: ['wording' => __('Note')]);
 
         $text = $this->text();
         if ($this->target !== '' && $text === null) {
@@ -78,8 +79,8 @@ final class Notes extends Component
 
             return;
         }
-        if ($this->kind === ReviewNote::SUGGESTION && ($text === null || $text['text'] === $this->body)) {
-            $this->addError('body', $text === null ? __('Choose the text to reword.') : __('Change the wording to suggest something new.'));
+        if ($this->kind === ReviewNote::SUGGESTION && ($text === null || $text['text'] === $this->wording)) {
+            $this->addError('wording', $text === null ? __('Choose the text to reword.') : __('Change the wording to suggest something new.'));
 
             return;
         }
@@ -93,10 +94,10 @@ final class Notes extends Component
             'field' => $text['field'] ?? null,
             'label' => $text !== null ? mb_substr($text['label'], 0, 300) : null,
             'original' => $text['text'] ?? null,
-            'body' => $this->body,
+            'body' => $this->wording,
             'status' => ReviewNote::OPEN,
         ]);
-        $this->reset('target', 'body', 'prefilled');
+        $this->reset('target', 'wording', 'prefilled');
     }
 
     /** A coach takes back one of their notes the candidate hasn't answered yet. */

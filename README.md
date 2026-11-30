@@ -308,6 +308,9 @@ For career coaches, agencies and university career services. Anyone can start a 
   - In their own account, the candidate sees the open notes on the dashboard and on each document. They mark comments done, and accept or reject suggestions.
   - Accepting rewrites the text where it lives: in the career profile, so every CV shows it, or in the letter. A text changed since the suggestion is left alone, and the suggestion stays open.
   - A coach can take back a note that hasn't been answered yet.
+- **Shared with the workspace:**
+  - **Question bank:** coaches keep up to 100 interview questions on the workspace page. Every candidate of the workspace sees them under **From your coaches** on each application's practice page.
+  - **CV templates:** working in a candidate's account, a coach saves a CV's look (template, font, colour, length, text size, spacing, section order and what is hidden) as a workspace template, and gives another candidate's CV that look in one click. Only the look changes, never the content. The workspace page lists the templates, where coaches remove them.
 - **Trying it out:** `php artisan careercraft:demo-workspace you@example.com` fills your workspace (starting one if needed) with ten fictional candidates, each with a profile, a job, skills and a CV to review. Their addresses use example.com.
 - **One workspace each:** a person coaches in one workspace or is a candidate in one. Accounts on the CareerCraft team can't be candidates, and are never opened from a workspace, since they would bring the admin panel with them.
 - **Progress:** the workspace page lists the candidates with their headline and how many CVs and applications each has.
