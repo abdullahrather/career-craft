@@ -260,7 +260,7 @@ describe('Roles and permissions', function (): void {
 
     it('lets only admins hand out or take away Admin', function (): void {
         $role = Role::create(['name' => 'manager', 'guard_name' => 'web']);
-        $role->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS]);
+        $role->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS, Access::IMPERSONATE, Access::AUDIT]);
         signedInAs('manager');
         $user = candidate();
         $admin = User::factory()->create();
@@ -281,6 +281,31 @@ describe('Roles and permissions', function (): void {
 
         expect($user->refresh()->getRoleNames()->all())->toBe([Access::SUPPORT])
             ->and($admin->refresh()->getRoleNames()->all())->toBe([Access::ADMIN]);
+    });
+
+    it('lets no one hand on a role with more rights than they have, to a person or in a role', function (): void {
+        $manager = Role::create(['name' => 'manager', 'guard_name' => 'web']);
+        $manager->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS, Access::ROLES]);
+        $ops = Role::create(['name' => 'ops', 'guard_name' => 'web']);
+        $ops->givePermissionTo([Access::VIEW_USERS, Access::SETTINGS]);
+        $viewer = Role::create(['name' => 'viewer', 'guard_name' => 'web']);
+        $viewer->givePermissionTo(Access::VIEW_USERS);
+        signedInAs('manager');
+        $user = candidate();
+        $user->assignRole('ops');
+
+        // Ops may change the AI settings, which the manager may not: it is neither given nor taken away.
+        Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+            ->fillForm(['roles' => ['viewer']])
+            ->call('save');
+        expect($user->refresh()->getRoleNames()->sort()->values()->all())->toBe(['ops', 'viewer']);
+
+        // The manager can't add the AI settings to their own role either.
+        Livewire::test(EditRole::class, ['record' => $manager->getRouteKey()])
+            ->fillForm(['permissions' => [Access::VIEW_USERS, Access::MANAGE_USERS, Access::ROLES, Access::SETTINGS]])
+            ->call('save');
+        expect($manager->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe([Access::ROLES, Access::MANAGE_USERS, Access::VIEW_USERS])
+            ->and($ops->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe([Access::SETTINGS, Access::VIEW_USERS]);
     });
 
     it('makes, changes and deletes roles, keeps Admin as it is, and logs each step', function (): void {

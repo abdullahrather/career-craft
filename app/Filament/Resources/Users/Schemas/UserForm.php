@@ -34,8 +34,12 @@ final class UserForm
                         CheckboxList::make('roles')
                             ->label(__('Roles'))
                             ->options(fn (): array => collect(Access::names(Role::query()->orderBy('id')->pluck('name')))->mapWithKeys(fn (string $name): array => [$name => Access::roleLabel($name)])->all())
-                            // Only admins hand out or take away Admin, so no one can make themselves one through someone else.
-                            ->disableOptionWhen(fn (string $value): bool => $value === Access::ADMIN && ! (auth()->user()?->hasRole(Access::ADMIN) ?? false))
+                            // No one hands on more than they may do themselves (Access::canGrant), so no one can raise their own rights through someone else.
+                            ->disableOptionWhen(function (string $value): bool {
+                                $role = Role::query()->with('permissions')->where('name', $value)->first();
+
+                                return ! $role instanceof Role || ! Access::canGrant(auth()->user() instanceof User ? auth()->user() : null, $role);
+                            })
                             ->helperText(__('A role opens this panel; each one allows what is set under Roles. You can\'t change your own roles.'))
                             ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
                     ])

@@ -9,6 +9,7 @@ use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Models\AuditLog;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -75,6 +76,8 @@ final class RoleResource extends Resource
                 CheckboxList::make('permissions')
                     ->label(__('What this role may do'))
                     ->options(Access::permissions())
+                    // Only what the signed-in person may do themselves, so no one adds rights to a role they have.
+                    ->disableOptionWhen(fn (string $value): bool => ! in_array($value, Access::grantable(auth()->user() instanceof User ? auth()->user() : null), true))
                     ->columns(2),
             ]),
         ]);
@@ -124,7 +127,11 @@ final class RoleResource extends Resource
         $role->name = is_string($data['name'] ?? null) ? $data['name'] : $role->name;
         $role->guard_name = 'web';
         $role->save();
-        $permissions = array_values(array_intersect(array_keys(Access::permissions()), Access::names(is_array($data['permissions'] ?? null) ? $data['permissions'] : [])));
+        // What the person may hand on is set as asked; any other permission stays as the role had it.
+        $grantable = Access::grantable(auth()->user() instanceof User ? auth()->user() : null);
+        $wanted = Access::names(is_array($data['permissions'] ?? null) ? $data['permissions'] : []);
+        $had = $role->exists ? Access::names($role->permissions->pluck('name')) : [];
+        $permissions = array_values(array_filter(array_keys(Access::permissions()), fn (string $permission): bool => in_array($permission, in_array($permission, $grantable, true) ? $wanted : $had, true)));
         $role->syncPermissions($permissions);
         AuditLog::record(AuditLog::ROLE_SAVED, $role, ['name' => $role->name, 'permissions' => $permissions]);
 

@@ -63,27 +63,28 @@ final class EditUser extends EditRecord
     }
 
     /**
-     * The roles to give: existing ones only, none changed on one's own account, and Admin
-     * kept as it was unless an admin changes it.
+     * The roles to give: existing ones only, none changed on one's own account, and each
+     * role the signed-in person may not hand on (Access::canGrant) kept as it was.
      *
      * @param  list<string>  $before
      * @return list<string>
      */
     private function roles(User $record, mixed $wanted, array $before): array
     {
-        if ($record->is(auth()->user()) || ! is_array($wanted)) {
+        $actor = auth()->user();
+        if ($record->is($actor) || ! is_array($wanted) || ! $actor instanceof User) {
             return $before;
         }
-        $roles = Access::names(Role::query()->whereIn('name', Access::names($wanted))->pluck('name'));
-        if (! (auth()->user()?->hasRole(Access::ADMIN) ?? false)) {
-            $roles = array_diff($roles, [Access::ADMIN]);
-            if (in_array(Access::ADMIN, $before, true)) {
-                $roles[] = Access::ADMIN;
+        $wanted = Access::names($wanted);
+        $roles = [];
+        foreach (Role::query()->with('permissions')->get() as $role) {
+            if (in_array($role->name, Access::canGrant($actor, $role) ? $wanted : $before, true)) {
+                $roles[] = $role->name;
             }
         }
         sort($roles);
 
-        return array_values(array_unique($roles));
+        return $roles;
     }
 
     private function user(): User

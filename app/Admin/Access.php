@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Models\User;
+use Spatie\Permission\Models\Role;
+
 /**
  * Who on the team may do what. Each permission guards one part of the admin panel; a role
  * is a set of them. Admin has every permission, including ones added later, and support
@@ -62,6 +65,31 @@ final class Access
         }
 
         return $names;
+    }
+
+    /**
+     * The permissions someone may hand on, in a role or to a person: all of them for an
+     * admin, otherwise only those they hold, so no one passes on more than they have.
+     *
+     * @return list<string>
+     */
+    public static function grantable(?User $actor): array
+    {
+        if ($actor === null) {
+            return [];
+        }
+
+        return $actor->hasRole(self::ADMIN) ? array_keys(self::permissions()) : self::names($actor->getAllPermissions()->pluck('name'));
+    }
+
+    /** Whether someone may give a role to a person, or take it away: Admin only by an admin, others if they hold all of its permissions. */
+    public static function canGrant(?User $actor, Role $role): bool
+    {
+        if ($role->name === self::ADMIN) {
+            return $actor?->hasRole(self::ADMIN) ?? false;
+        }
+
+        return array_diff(self::names($role->permissions->pluck('name')), self::grantable($actor)) === [];
     }
 
     /** A role's name to show: the two built in are translated, others are as their creator named them. */
