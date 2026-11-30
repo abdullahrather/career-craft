@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Admin\Access;
+use App\Admin\Flags;
 use App\Inbox\MailReader;
 use App\Inbox\ProviderReader;
 use App\Mail\GmailTransport;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
+use Laravel\Pennant\Feature;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -38,6 +41,12 @@ final class AppServiceProvider extends ServiceProvider
         // Admins may do everything, including what later permissions allow (see App\Admin\Access).
         // Accounts become admins with `php artisan careercraft:admin`, or in the admin panel.
         Gate::before(fn (User $user): ?bool => $user->hasRole(Access::ADMIN) ? true : null);
+
+        // Parts of the app the team can switch off (see App\Admin\Flags). A part that is off answers "not found".
+        foreach (array_keys(Flags::features()) as $feature) {
+            Feature::define($feature, fn (?User $user): bool => Flags::allows($feature, $user));
+        }
+        EnsureFeaturesAreActive::whenInactive(fn (): never => abort(404));
 
         // Applications sent through a candidate's Gmail or Outlook, with their permission.
         Mail::extend('gmail', fn (array $config): GmailTransport => new GmailTransport(self::account($config)));

@@ -139,7 +139,9 @@
 
         <livewire:settings.mailbox />
 
-        <livewire:settings.extension />
+        @feature(\App\Admin\Flags::EXTENSION)
+            <livewire:settings.extension />
+        @endfeature
 
         <livewire:settings.devices />
 

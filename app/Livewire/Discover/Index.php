@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Discover;
 
+use App\Admin\Flags;
 use App\Ai\AiRunner;
 use App\Applications\ApplyQueue;
 use App\Jobs\AnalyseJobPost;
@@ -21,6 +22,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
+use Laravel\Pennant\Feature;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -197,6 +199,7 @@ final class Index extends Component
     /** Adds a job to the apply queue, to be prepared for review. */
     public function queue(ApplyQueue $queue, int $listingId): void
     {
+        abort_unless(Feature::active(Flags::APPLY_QUEUE), 404);
         $result = $queue->add($this->user(), JobListing::query()->with('sources')->findOrFail($listingId));
         if (is_string($result)) {
             $this->addError('queue', $result);

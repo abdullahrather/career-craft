@@ -37,6 +37,8 @@ final class AuditLog extends Model
 
     public const string ROLE_DELETED = 'role.deleted';
 
+    public const string FLAG_CHANGED = 'flag.changed';
+
     public const UPDATED_AT = null;
 
     protected $guarded = ['id'];
@@ -70,6 +72,7 @@ final class AuditLog extends Model
             self::ROLES_CHANGED => __('Changed someone\'s roles'),
             self::ROLE_SAVED => __('Saved a role'),
             self::ROLE_DELETED => __('Deleted a role'),
+            self::FLAG_CHANGED => __('Switched a part of the app'),
         ];
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Admin\Flags;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
@@ -25,6 +26,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 Route::view('/', 'home')->name('home');
@@ -35,10 +37,12 @@ Route::post('/locale', LocaleController::class)->name('locale');
 Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])->name('social.redirect');
 Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])->name('social.callback');
 
-// Public portfolio pages, for anyone with the address.
-Route::get('/p/{slug}', [PortfolioController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('portfolio.show');
-Route::get('/p/{slug}/photo', [PortfolioController::class, 'photo'])->where('slug', '[a-z0-9-]+')->name('portfolio.photo');
-Route::get('/p/{slug}/cv.pdf', [PortfolioController::class, 'cv'])->where('slug', '[a-z0-9-]+')->name('portfolio.cv');
+// Public portfolio pages, for anyone with the address, while portfolios are switched on.
+Route::middleware(EnsureFeaturesAreActive::using(Flags::PORTFOLIO))->group(function (): void {
+    Route::get('/p/{slug}', [PortfolioController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('portfolio.show');
+    Route::get('/p/{slug}/photo', [PortfolioController::class, 'photo'])->where('slug', '[a-z0-9-]+')->name('portfolio.photo');
+    Route::get('/p/{slug}/cv.pdf', [PortfolioController::class, 'cv'])->where('slug', '[a-z0-9-]+')->name('portfolio.cv');
+});
 
 // A CV shared through a private link; each open is counted for its owner.
 Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->name('share-links.show');
@@ -71,7 +75,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/settings/mailbox/outlook/callback', [OutlookMailboxController::class, 'callback'])->name('mailbox.outlook.callback');
     Route::view('/profile', 'profile')->name('profile');
     Route::view('/profile/import', 'profile-import')->name('profile.import');
-    Route::view('/portfolio', 'portfolio.edit')->name('portfolio');
+    Route::view('/portfolio', 'portfolio.edit')->middleware(EnsureFeaturesAreActive::using(Flags::PORTFOLIO))->name('portfolio');
 
     Route::view('/resumes', 'resumes.index')->name('resumes');
     Route::get('/resumes/{id}', [ResumeController::class, 'edit'])->whereNumber('id')->name('resumes.edit');
@@ -87,18 +91,18 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         return view('jobs.show', ['post' => $user->jobPosts()->findOrFail($id)]);
     })->whereNumber('id')->name('jobs.show');
 
-    Route::view('/discover', 'discover')->name('discover');
+    Route::view('/discover', 'discover')->middleware(EnsureFeaturesAreActive::using(Flags::DISCOVER))->name('discover');
 
-    Route::view('/apply-queue', 'apply-queue.index')->name('apply-queue');
+    Route::view('/apply-queue', 'apply-queue.index')->middleware(EnsureFeaturesAreActive::using(Flags::APPLY_QUEUE))->name('apply-queue');
     Route::get('/apply-queue/{id}', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);
 
         return view('apply-queue.review', ['item' => $user->applyQueueItems()->findOrFail($id)]);
-    })->whereNumber('id')->name('apply-queue.review');
+    })->whereNumber('id')->middleware(EnsureFeaturesAreActive::using(Flags::APPLY_QUEUE))->name('apply-queue.review');
 
     Route::view('/applications', 'applications.index')->name('applications');
-    Route::get('/insights', InsightsController::class)->name('insights');
+    Route::get('/insights', InsightsController::class)->middleware(EnsureFeaturesAreActive::using(Flags::INSIGHTS))->name('insights');
     Route::get('/applications/{id}', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);
@@ -110,13 +114,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         abort_unless($user instanceof User, 403);
 
         return view('applications.practice', ['application' => $user->applications()->findOrFail($id)]);
-    })->whereNumber('id')->name('applications.practice');
+    })->whereNumber('id')->middleware(EnsureFeaturesAreActive::using(Flags::INTERVIEW_PREP))->name('applications.practice');
     Route::get('/applications/{id}/mock-interview', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);
 
         return view('applications.mock-interview', ['application' => $user->applications()->findOrFail($id)]);
-    })->whereNumber('id')->name('applications.mock-interview');
+    })->whereNumber('id')->middleware(EnsureFeaturesAreActive::using(Flags::INTERVIEW_PREP))->name('applications.mock-interview');
     Route::get('/applications/{id}/brief', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);

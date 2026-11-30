@@ -294,7 +294,7 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
 - **Roles:** each part of the panel needs a permission, and a role is a set of them.
   - **Admin** may do everything, including anything added later, and can't be changed or deleted.
   - **Support** starts with seeing users, signing in as them and reading the audit log.
-  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, and manage roles.
+  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, and switch parts of the app on and off.
 - **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), roles, AI credits this month and when they signed up.
   - Search by name or email, and filter by plan or role.
   - Whoever may change plans and roles can do so for others, never for their own roles. Only admins hand out or take away Admin.
@@ -303,7 +303,12 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - They confirm their password first, and the link only works from the panel and for 10 minutes.
   - A banner shows whose account it is, with **Back to my account**, even on the email confirmation page.
   - No one on the team can be signed in as, and the confirmed password doesn't carry over to the other account.
-- **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, and saved or deleted role. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
+- **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, saved or deleted role, and switched feature flag. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
+- **Feature flags:** parts of the app can be switched for **everyone**, **the team only** (so everyone with a role can try them first) or **nobody**.
+  - The parts are Find jobs (with saved searches and their alert emails), the apply queue, portfolios (the editor and the public pages), interview prep, insights and the browser extension (its API and settings card).
+  - A part that is off leaves the menu and the links to it, its pages and the extension's API answer "not found", and job alerts wait until it is back on.
+  - Each switch applies at once and goes into the audit log.
+  - The flags use [Laravel Pennant](https://laravel.com/docs/pennant): `Feature::active('insights')`, `@feature('insights')` and its route middleware.
 
 ## Stack
 

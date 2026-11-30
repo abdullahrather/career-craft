@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\JobSearch;
 
+use App\Admin\Flags;
 use App\Models\JobListing;
 use App\Models\SavedSearch;
 use App\Models\User;
@@ -23,6 +24,10 @@ final class JobAlerts
         $sent = 0;
         $users = User::query()->whereNotNull('email_verified_at')->whereHas('savedSearches')->with('savedSearches')->lazyById(100);
         foreach ($users as $user) {
+            // Their searches wait while job search is switched off for them; nothing is skipped meanwhile.
+            if (! Flags::allows(Flags::DISCOVER, $user)) {
+                continue;
+            }
             $ranker = null;
             foreach ($user->savedSearches->filter(fn (SavedSearch $search): bool => $search->due($now)) as $search) {
                 $filters = $search->filters();
