@@ -9,6 +9,7 @@ use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InsightsController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OutlookConnectController;
@@ -129,6 +130,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/support', 'support.index')->name('support');
     Route::view('/workspace', 'workspace')->name('workspace');
     Route::post('/workspace/candidates/{candidate}/open', [CoachingController::class, 'open'])->whereNumber('candidate')->name('coaching.open');
+    Route::get('/invitations/{token}', [InvitationController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('invitations.show');
+    Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{40}')->name('invitations.accept');
+    Route::post('/invitations/{token}/decline', [InvitationController::class, 'decline'])->where('token', '[A-Za-z0-9]{40}')->name('invitations.decline');
     Route::get('/support/{id}', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);

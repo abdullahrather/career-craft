@@ -86,16 +86,6 @@ describe('Adding candidates', function (): void {
         Mail::assertNothingOutgoing();
     });
 
-    it('turns away an address that already has an account', function (): void {
-        $existing = candidate();
-        coachWithWorkspace();
-
-        Livewire::test(Manage::class)->set('name', 'Someone')->set('email', $existing->email)->call('add')
-            ->assertHasErrors('email')
-            ->assertSee('This address already has a CareerCraft account.');
-        expect(Coaching::workspaceOf(auth()->user())?->candidates()->count())->toBe(0);
-    });
-
     it('lists the candidates with how far each one is', function (): void {
         $coach = coachWithWorkspace();
         $lena = candidateOf($coach);

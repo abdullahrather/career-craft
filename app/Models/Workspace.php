@@ -4,24 +4,33 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Notifications\WorkspaceInvited;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 /**
- * A career coach's, agency's or career service's workspace: the people who run it and the
- * candidates it looks after. A member opens a candidate's account to work in it.
+ * A career coach's, agency's or career service's workspace: the coaches who run it, up to
+ * its seats, and the candidates it looks after. A coach opens a candidate's account to work
+ * in it. People with an account join only by accepting an invitation.
  *
  * @property int $id
  * @property string $name
+ * @property int $seats
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'seats'])]
 final class Workspace extends Model
 {
     public const string OWNER = 'owner';
+
+    public const string COACH = 'coach';
+
+    public const string CANDIDATE = 'candidate';
 
     /** Starts a workspace run by $owner. */
     public static function start(User $owner, string $name): self
@@ -49,6 +58,69 @@ final class Workspace extends Model
         });
     }
 
+    /** Coach seats in use: the coaches, and colleagues invited who haven't answered yet. */
+    public function seatsTaken(): int
+    {
+        return $this->members()->count() + $this->invitations()->where('role', self::COACH)->where('expires_at', '>', now())->count();
+    }
+
+    /**
+     * Sends an invitation by email, replacing any earlier one to the same address. The link
+     * holds a random token, of which only a hash is kept.
+     */
+    public function invite(User $by, string $email, string $role): WorkspaceInvitation
+    {
+        $token = Str::random(40);
+        $invitation = DB::transaction(function () use ($by, $email, $role, $token): WorkspaceInvitation {
+            $this->invitations()->where('email', $email)->delete();
+
+            return $this->invitations()->create([
+                'email' => $email,
+                'role' => $role,
+                'token_hash' => hash('sha256', $token),
+                'invited_by' => $by->id,
+                'expires_at' => now()->addDays(WorkspaceInvitation::DAYS),
+            ]);
+        });
+
+        $account = User::query()->where('email', $email)->first();
+        Notification::route('mail', $email)->notify((new WorkspaceInvited($this->name, $by->name, $role, $token))->locale($account->locale ?? app()->getLocale()));
+
+        return $invitation;
+    }
+
+    /**
+     * Why $user can't take up $invitation, or null when they can: it must be their address, a
+     * person belongs to one workspace, and the team's accounts can't be opened by coaches.
+     */
+    public static function refusal(WorkspaceInvitation $invitation, User $user): ?string
+    {
+        $inWorkspace = DB::table('workspace_members')->where('user_id', $user->id)->exists() || DB::table('workspace_candidates')->where('user_id', $user->id)->exists();
+
+        if (mb_strtolower($user->email) !== $invitation->email) {
+            return __('This invitation is for :email. Sign in with that account to answer it.', ['email' => $invitation->email]);
+        }
+        if ($inWorkspace) {
+            return __('Your account already belongs to a workspace. Leave it first, under Settings.');
+        }
+        if ($invitation->role === self::CANDIDATE && $user->isStaff()) {
+            return __('Accounts on the CareerCraft team can\'t be candidates in a workspace.');
+        }
+
+        return null;
+    }
+
+    /** $user takes up $invitation: as a coach, or as a candidate whose account the coaches may open. */
+    public static function accept(WorkspaceInvitation $invitation, User $user): void
+    {
+        abort_if(self::refusal($invitation, $user) !== null, 403);
+        DB::transaction(function () use ($invitation, $user): void {
+            $relation = $invitation->role === self::COACH ? $invitation->workspace->members() : $invitation->workspace->candidates();
+            $relation->attach($user->id, array_filter(['role' => $invitation->role === self::COACH ? self::COACH : null, 'created_at' => now()]));
+            $invitation->delete();
+        });
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function members(): BelongsToMany
     {
@@ -59,5 +131,11 @@ final class Workspace extends Model
     public function candidates(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'workspace_candidates');
+    }
+
+    /** @return HasMany<WorkspaceInvitation, $this> */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(WorkspaceInvitation::class);
     }
 }
