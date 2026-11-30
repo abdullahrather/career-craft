@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Notifications\WorkspaceInvited;
+use App\Workspaces\Coaching;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -22,6 +23,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $name
  * @property int $seats
+ * @property string|null $logo_path
  */
 #[Fillable(['name', 'seats'])]
 final class Workspace extends Model
@@ -143,6 +145,14 @@ final class Workspace extends Model
     public function questions(): HasMany
     {
         return $this->hasMany(WorkspaceQuestion::class);
+    }
+
+    /** The workspace whose logo $user sees instead of CareerCraft's: the one they coach in or the one that looks after them, if it has a logo. */
+    public static function brandFor(User $user): ?self
+    {
+        $workspace = Coaching::workspaceOf($user) ?? self::lookingAfter($user);
+
+        return $workspace?->logo_path !== null ? $workspace : null;
     }
 
     /** The workspace that looks after $candidate, if one does. */

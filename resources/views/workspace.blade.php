@@ -7,5 +7,6 @@
     <div class="mt-6">
         <livewire:workspace.manage />
         <livewire:workspace.shared />
+        <livewire:workspace.branding />
     </div>
 </x-layouts.app>
