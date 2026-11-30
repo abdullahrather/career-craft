@@ -156,7 +156,7 @@
             </p>
         </section>
 
-        <section class="card" aria-labelledby="plan-title">
+        <section id="plan" class="card scroll-mt-6" aria-labelledby="plan-title">
             <h2 id="plan-title" class="card-title">{{ __('Plan') }}</h2>
             @if (! \App\Billing\Plans::enabled())
                 <p class="muted mt-2 text-sm">{{ __('This installation has no plan limits.') }}</p>
@@ -204,6 +204,9 @@
                     @elseif ($plan !== 'lifetime')
                         <p class="muted mt-2 text-sm">{{ __('Pro is paid monthly and can be cancelled at any time; Lifetime is paid once. Stripe handles the payment, adds VAT where it applies and sends the invoice.') }}</p>
                     @endif
+                @endif
+                @if ($plan !== 'lifetime')
+                    <livewire:settings.redeem-code />
                 @endif
             @endif
         </section>

@@ -269,6 +269,24 @@ With Stripe set up (see [Paying with Stripe](#paying-with-stripe-optional)), the
 - **Invoices:** Stripe makes one for every payment. **Billing and invoices** opens Stripe's billing page, where people download invoices, change their card or cancel Pro.
 - Someone on Pro cancels it before buying Lifetime, so they're never charged for both.
 
+### Codes
+
+Codes give the Lifetime plan or a discount, for example for a deal on a software marketplace or a newsletter. They come in batches. Each code can be used a set number of times, once per person, and a batch can expire.
+
+```bash
+# 500 single-use Lifetime codes that work until the end of 31 January 2027
+docker compose exec app php artisan careercraft:codes marketplace-2026 500 --lifetime --expires=2027-01-31
+# 20 codes for 20% off the next payment, each usable 50 times
+docker compose exec app php artisan careercraft:codes newsletter 20 --percent=20 --uses=50
+# Each batch, and how often its codes were redeemed
+docker compose exec app php artisan careercraft:code-batches
+```
+
+- **The codes** look like `ABCD-EFGH-JKLM`, with no letters or digits that can be mistaken for one another. Each batch is written to `storage/app/private/codes/<batch>.csv`, ready to upload to a marketplace.
+- **Redeeming:** people enter a code under **Have a code?** on the plan card, in any mix of case, spaces or dashes. A link such as `https://your-site/redeem?code=ABCD-EFGH-JKLM` fills it in, and it waits there through signing up or in. Ten tries an hour per person, so codes can't be guessed.
+- **A Lifetime code** grants Lifetime at once. A Pro subscription that would charge again is cancelled, so it ends with the month already paid. Someone already on Lifetime keeps the code to pass on.
+- **A discount code** needs payments through Stripe. It takes its percentage (1 to 99) off the next payment, either Pro's first month or Lifetime, with one Stripe coupon per batch, shown to the customer as "Discount code". It is used up once Stripe confirms that payment, so an abandoned checkout leaves it for the next one. A person can hold one discount at a time.
+
 ## Stack
 
 | Part | Choice |

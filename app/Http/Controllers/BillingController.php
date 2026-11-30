@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Billing\Codes;
 use App\Billing\Plans;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -35,11 +36,15 @@ final class BillingController
             // VAT is worked out from the address, so Stripe keeps the one entered in Checkout.
             'customer_update' => ['address' => 'auto'],
         ];
+        // A redeemed discount code takes its percentage off this payment; the webhook marks it used once paid.
+        $discount = Codes::openDiscount($user);
+        $metadata = $discount !== null ? ['code_redemption' => (string) $discount->id] : [];
         try {
+            $coupon = $discount !== null ? Codes::coupon($discount) : null;
             $checkout = $plan === 'pro'
-                ? $user->newSubscription('default', (string) Plans::price('pro'))->checkout($options)
+                ? $user->newSubscription('default', (string) Plans::price('pro'))->withCoupon($coupon)->checkout($metadata !== [] ? [...$options, 'metadata' => $metadata] : $options)
                 // Lifetime is paid once; the webhook looks for this metadata.
-                : $user->checkout([(string) Plans::price('lifetime') => 1], [...$options, 'invoice_creation' => ['enabled' => true], 'metadata' => ['plan' => 'lifetime']]);
+                : $user->withCoupon($coupon)->checkout([(string) Plans::price('lifetime') => 1], [...$options, 'invoice_creation' => ['enabled' => true], 'metadata' => ['plan' => 'lifetime', ...$metadata]]);
         } catch (ApiErrorException $exception) {
             report($exception);
 
