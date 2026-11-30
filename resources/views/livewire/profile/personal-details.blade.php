@@ -6,6 +6,8 @@
         <div class="sm:col-span-2">
             <x-wire.input model="headline" :label="__('Headline')" :hint="__('The role you do or want, such as “Backend developer, PHP and Laravel”.')" />
         </div>
+        <x-wire.select model="industry" :label="__('Industry')" :options="$industries" :placeholder="__('Choose an industry')" />
+        <div class="hidden sm:block"></div>
         <div class="sm:col-span-2">
             <x-wire.textarea model="summary" :label="__('Summary')" :hint="__('Two to four sentences: what you do, what you are good at, and what you want next.')" rows="4" />
             <livewire:profile.writing-tools wire:model="summary" :tools="['rewrite', 'tone', 'translate']" />

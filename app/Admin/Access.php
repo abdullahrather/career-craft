@@ -34,6 +34,8 @@ final class Access
 
     public const string FLAGS = 'flags.manage';
 
+    public const string METRICS = 'metrics.view';
+
     /** What support may do from the start. */
     public const array SUPPORT_PERMISSIONS = [self::VIEW_USERS, self::IMPERSONATE, self::AUDIT];
 
@@ -49,6 +51,7 @@ final class Access
             self::AUDIT => __('See the audit log'),
             self::ROLES => __('Manage roles'),
             self::FLAGS => __('Switch parts of the app on and off'),
+            self::METRICS => __('See the platform\'s figures'),
         ];
     }
 
