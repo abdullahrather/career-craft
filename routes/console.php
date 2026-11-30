@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Admin\Access;
 use App\Applications\DailyReminders;
 use App\Billing\Codes;
 use App\Billing\Plans;
@@ -36,8 +37,8 @@ Artisan::command('careercraft:admin {email} {--remove : Take admin rights away}'
         return 1;
     }
 
-    $user->forceFill(['is_admin' => ! $this->option('remove')])->save();
-    $this->info($user->is_admin ? "{$email} is now an admin." : "{$email} is no longer an admin.");
+    $this->option('remove') ? $user->removeRole(Access::ADMIN) : $user->assignRole(Access::ADMIN);
+    $this->info($user->hasRole(Access::ADMIN) ? "{$email} is now an admin." : "{$email} is no longer an admin.");
 
     return 0;
 })->purpose('Make an account an admin, or take admin rights away');

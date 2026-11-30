@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin;
 
+use App\Admin\Access;
 use App\Ai\Agents\ProviderCheck;
 use App\Ai\AiLimitReached;
 use App\Ai\AiRunner;
@@ -52,7 +53,7 @@ final class AiSettings extends Component
 
     public function mount(): void
     {
-        Gate::authorize('admin');
+        Gate::authorize(Access::SETTINGS);
         $this->ollamaModels = $this->ollamaModels();
         $settings = Settings::current();
         $this->provider = $settings->provider;
@@ -69,7 +70,7 @@ final class AiSettings extends Component
 
     public function save(): void
     {
-        Gate::authorize('admin');
+        Gate::authorize(Access::SETTINGS);
         $this->validate([
             'provider' => ['required', Rule::in(Settings::PROVIDERS)],
             'models.*' => ['nullable', 'string', 'max:100'],
@@ -103,7 +104,7 @@ final class AiSettings extends Component
     /** Asks the saved provider for one sentence, shown word by word as it arrives. */
     public function test(AiRunner $ai): void
     {
-        Gate::authorize('admin');
+        Gate::authorize(Access::SETTINGS);
         $this->answer = '';
         $user = Auth::user();
 

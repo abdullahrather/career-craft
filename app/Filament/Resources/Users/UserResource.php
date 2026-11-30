@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Users;
 
+use App\Admin\Access;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Schemas\UserForm;
@@ -14,11 +15,12 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 
 /**
- * The people with an account: their plan, AI use and admin rights, and signing in as
- * them to help. Accounts are made by signing up, so there is no "create", and deleting
+ * The people with an account: their plan, AI use and roles, and signing in as them to
+ * help. Accounts are made by signing up, so there is no "create", and deleting
  * one belongs with the privacy tools.
  */
 final class UserResource extends Resource
@@ -41,6 +43,16 @@ final class UserResource extends Resource
         return __('Users');
     }
 
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can(Access::VIEW_USERS) ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->can(Access::MANAGE_USERS) ?? false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return UserForm::configure($schema);
@@ -60,12 +72,12 @@ final class UserResource extends Resource
     }
 
     /**
-     * Whether the signed-in admin may sign in as this person: never as themselves or as
-     * another admin, whose rights they would borrow.
+     * Whether the signed-in team member may sign in as this person: with the permission, and
+     * never as themselves or as anyone on the team, whose rights they would borrow.
      */
     public static function canImpersonate(User $user): bool
     {
-        return ! $user->is_admin && $user->isNot(auth()->user());
+        return (auth()->user()?->can(Access::IMPERSONATE) ?? false) && ! $user->isStaff() && $user->isNot(auth()->user());
     }
 
     /** The link that starts signing in as the person: signed, so only the panel can make it, and short-lived. */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Admin\Access;
 use App\Models\AiUsage;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -30,6 +31,11 @@ final class AiUsageReport extends Page implements HasTable
     protected static ?string $slug = 'ai-usage';
 
     protected string $view = 'filament.pages.ai-usage-report';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->can(Access::AI_USAGE) ?? false;
+    }
 
     public static function getNavigationLabel(): string
     {

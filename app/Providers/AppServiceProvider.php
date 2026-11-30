@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Admin\Access;
 use App\Inbox\MailReader;
 use App\Inbox\ProviderReader;
 use App\Mail\GmailTransport;
@@ -34,8 +35,9 @@ final class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Platform settings, such as the AI provider. Accounts become admins with `php artisan careercraft:admin`.
-        Gate::define('admin', fn (User $user): bool => $user->is_admin);
+        // Admins may do everything, including what later permissions allow (see App\Admin\Access).
+        // Accounts become admins with `php artisan careercraft:admin`, or in the admin panel.
+        Gate::before(fn (User $user): ?bool => $user->hasRole(Access::ADMIN) ? true : null);
 
         // Applications sent through a candidate's Gmail or Outlook, with their permission.
         Mail::extend('gmail', fn (array $config): GmailTransport => new GmailTransport(self::account($config)));

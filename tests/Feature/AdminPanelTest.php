@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Admin\Access;
 use App\Filament\Pages\AiUsageReport;
+use App\Filament\Resources\AuditLogs\AuditLogResource;
+use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
+use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
+use App\Filament\Resources\Roles\Pages\ListRoles;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
@@ -11,13 +17,15 @@ use App\Models\AiUsage;
 use App\Models\AuditLog;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 /** A fictional admin, signed in to the panel. */
 function signedInAdmin(): User
 {
     $admin = User::factory()->create(['name' => 'Mara Admin', 'email' => 'mara.admin@example.com']);
-    $admin->forceFill(['is_admin' => true])->save();
+    $admin->assignRole(Access::ADMIN);
     test()->actingAs($admin);
     Filament::setCurrentPanel('admin');
 
@@ -89,31 +97,32 @@ describe('Users', function (): void {
             ->assertCanNotSeeTableRecords([$free, $subscriber]);
     });
 
-    it('changes a plan and admin rights, and logs each change', function (): void {
+    it('changes a plan and roles, and logs each change', function (): void {
         $admin = signedInAdmin();
         $user = candidate();
 
         Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
-            ->fillForm(['plan' => 'pro', 'is_admin' => true])
+            ->fillForm(['plan' => 'pro', 'roles' => [Access::ADMIN, Access::SUPPORT]])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        expect($user->refresh()->only('plan', 'is_admin'))->toBe(['plan' => 'pro', 'is_admin' => true])
+        expect($user->refresh()->plan)->toBe('pro')
+            ->and($user->getRoleNames()->sort()->values()->all())->toBe([Access::ADMIN, Access::SUPPORT])
             ->and(AuditLog::query()->orderBy('id')->get()->map->only('actor_id', 'action', 'subject_id', 'details')->all())->toBe([
                 ['actor_id' => $admin->id, 'action' => AuditLog::PLAN_CHANGED, 'subject_id' => $user->id, 'details' => ['from' => 'free', 'to' => 'pro']],
-                ['actor_id' => $admin->id, 'action' => AuditLog::ADMIN_GRANTED, 'subject_id' => $user->id, 'details' => []],
+                ['actor_id' => $admin->id, 'action' => AuditLog::ROLES_CHANGED, 'subject_id' => $user->id, 'details' => ['from' => [], 'to' => [Access::ADMIN, Access::SUPPORT]]],
             ]);
     });
 
-    it('doesn\'t let an admin take away their own admin rights', function (): void {
+    it("doesn't let anyone change their own roles", function (): void {
         $admin = signedInAdmin();
 
         Livewire::test(EditUser::class, ['record' => $admin->getRouteKey()])
-            ->assertFormFieldIsDisabled('is_admin')
-            ->set('data.is_admin', false)
+            ->assertFormFieldIsDisabled('roles')
+            ->set('data.roles', [])
             ->call('save');
 
-        expect($admin->refresh()->is_admin)->toBeTrue()
+        expect($admin->refresh()->hasRole(Access::ADMIN))->toBeTrue()
             ->and(AuditLog::query()->count())->toBe(0);
     });
 });
@@ -175,10 +184,10 @@ describe('Signing in as someone', function (): void {
             ]);
     });
 
-    it('never signs in as another admin or as oneself, and isn\'t offered for them', function (): void {
+    it("never signs in as anyone on the team or as oneself, and isn't offered for them", function (): void {
         $admin = signedInAdmin();
         $other = User::factory()->create();
-        $other->forceFill(['is_admin' => true])->save();
+        $other->assignRole(Access::SUPPORT);
         $this->withSession(['auth.password_confirmed_at' => time()]);
 
         $this->get(UserResource::impersonationUrl($other))->assertForbidden();
@@ -205,5 +214,171 @@ describe('Signing in as someone', function (): void {
 
     it('only goes back for someone who was signed in as by an admin', function (): void {
         $this->actingAs(candidate())->post(route('impersonation.stop'))->assertForbidden();
+    });
+});
+
+/** A team member with the given role, signed in to the panel. */
+function signedInAs(string $role): User
+{
+    $member = User::factory()->create();
+    $member->assignRole($role);
+    test()->actingAs($member);
+    Filament::setCurrentPanel('admin');
+
+    return $member;
+}
+
+describe('Roles and permissions', function (): void {
+    it('lets support see people, sign in as them and read the audit log, and nothing else', function (): void {
+        signedInAs(Access::SUPPORT);
+        $user = candidate();
+
+        $this->get('/admin')->assertOk();
+        $this->get('/admin/users')->assertOk();
+        $this->get('/admin/audit-logs')->assertOk();
+        $this->get("/admin/users/{$user->id}/edit")->assertForbidden();
+        $this->get('/admin/ai-usage')->assertForbidden();
+        $this->get('/admin/roles')->assertForbidden();
+        $this->get('/admin/roles/create')->assertForbidden();
+        Livewire::test(CreateRole::class)->assertForbidden();
+        $this->get(route('admin.ai'))->assertForbidden();
+        $this->get(route('dashboard'))->assertSee('Admin panel')->assertDontSee('AI settings');
+        $this->get('/admin')->assertDontSee('AI settings')->assertSee('Audit log');
+        Livewire::test(ListUsers::class)->assertTableActionVisible('impersonate', $user)->assertTableActionHidden('edit', $user);
+    });
+
+    it('keeps out a role without the permission, and people without a role', function (): void {
+        $role = Role::create(['name' => 'viewer', 'guard_name' => 'web']);
+        $role->givePermissionTo(Access::VIEW_USERS);
+        signedInAs('viewer');
+        $user = candidate();
+
+        Livewire::test(ListUsers::class)->assertTableActionHidden('impersonate', $user);
+        $this->withSession(['auth.password_confirmed_at' => time()])->get(UserResource::impersonationUrl($user))->assertForbidden();
+        $this->get('/admin/audit-logs')->assertForbidden();
+
+        $this->actingAs(candidate())->get('/admin')->assertForbidden();
+    });
+
+    it('lets only admins hand out or take away Admin', function (): void {
+        $role = Role::create(['name' => 'manager', 'guard_name' => 'web']);
+        $role->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS, Access::IMPERSONATE, Access::AUDIT]);
+        signedInAs('manager');
+        $user = candidate();
+        $admin = User::factory()->create();
+        $admin->assignRole(Access::ADMIN);
+
+        Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+            ->fillForm(['roles' => [Access::ADMIN, Access::SUPPORT]])
+            ->call('save')
+            ->assertHasErrors();
+        expect($user->refresh()->getRoleNames()->all())->toBe([]);
+        Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+            ->fillForm(['roles' => [Access::SUPPORT]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        Livewire::test(EditUser::class, ['record' => $admin->getRouteKey()])
+            ->fillForm(['roles' => []])
+            ->call('save');
+
+        expect($user->refresh()->getRoleNames()->all())->toBe([Access::SUPPORT])
+            ->and($admin->refresh()->getRoleNames()->all())->toBe([Access::ADMIN]);
+    });
+
+    it('lets no one hand on a role with more rights than they have, to a person or in a role', function (): void {
+        $manager = Role::create(['name' => 'manager', 'guard_name' => 'web']);
+        $manager->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS, Access::ROLES]);
+        $ops = Role::create(['name' => 'ops', 'guard_name' => 'web']);
+        $ops->givePermissionTo([Access::VIEW_USERS, Access::SETTINGS]);
+        $viewer = Role::create(['name' => 'viewer', 'guard_name' => 'web']);
+        $viewer->givePermissionTo(Access::VIEW_USERS);
+        signedInAs('manager');
+        $user = candidate();
+        $user->assignRole('ops');
+
+        // Ops may change the AI settings, which the manager may not: it is neither given nor taken away.
+        Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+            ->fillForm(['roles' => ['viewer']])
+            ->call('save');
+        expect($user->refresh()->getRoleNames()->sort()->values()->all())->toBe(['ops', 'viewer']);
+
+        // The manager can't add the AI settings to their own role either.
+        Livewire::test(EditRole::class, ['record' => $manager->getRouteKey()])
+            ->fillForm(['permissions' => [Access::VIEW_USERS, Access::MANAGE_USERS, Access::ROLES, Access::SETTINGS]])
+            ->call('save');
+        expect($manager->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe([Access::ROLES, Access::MANAGE_USERS, Access::VIEW_USERS])
+            ->and($ops->fresh()->permissions->pluck('name')->sort()->values()->all())->toBe([Access::SETTINGS, Access::VIEW_USERS]);
+    });
+
+    it('makes, changes and deletes roles, keeps Admin as it is, and logs each step', function (): void {
+        $admin = signedInAdmin();
+
+        Livewire::test(CreateRole::class)
+            ->fillForm(['name' => 'coach', 'permissions' => [Access::VIEW_USERS, Access::AI_USAGE]])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $coach = Role::findByName('coach');
+        expect($coach->permissions->pluck('name')->sort()->values()->all())->toBe([Access::AI_USAGE, Access::VIEW_USERS]);
+
+        Livewire::test(EditRole::class, ['record' => $coach->getRouteKey()])
+            ->fillForm(['permissions' => [Access::VIEW_USERS]])
+            ->call('save');
+        expect($coach->fresh()->permissions->pluck('name')->all())->toBe([Access::VIEW_USERS]);
+
+        Livewire::test(CreateRole::class)->fillForm(['name' => 'admin'])->call('create')->assertHasFormErrors(['name']);
+        Livewire::test(CreateRole::class)->fillForm(['name' => 'coach'])->call('create')->assertHasFormErrors(['name']);
+        $this->get('/admin/roles/'.Role::findByName(Access::ADMIN)->id.'/edit')->assertForbidden();
+        Livewire::test(ListRoles::class)
+            ->assertTableActionHidden('delete', Role::findByName(Access::ADMIN))
+            ->assertTableActionHidden('edit', Role::findByName(Access::ADMIN))
+            ->assertTableActionVisible('delete', $coach);
+        expect(Role::query()->where('name', Access::ADMIN)->exists())->toBeTrue();
+
+        Livewire::test(ListRoles::class)->callTableAction('delete', $coach);
+        expect(Role::query()->where('name', 'coach')->exists())->toBeFalse()
+            ->and(AuditLog::query()->orderBy('id')->pluck('action')->all())->toBe([AuditLog::ROLE_SAVED, AuditLog::ROLE_SAVED, AuditLog::ROLE_DELETED])
+            ->and(AuditLog::query()->pluck('actor_id')->unique()->all())->toBe([$admin->id]);
+    });
+
+    it('turns the old admin switch into the Admin role, with the admin command', function (): void {
+        $user = candidate();
+
+        $this->artisan('careercraft:admin', ['email' => $user->email])->assertSuccessful();
+        expect($user->fresh()->hasRole(Access::ADMIN))->toBeTrue()
+            ->and($user->fresh()->can(Access::ROLES))->toBeTrue()
+            ->and(Schema::hasColumn('users', 'is_admin'))->toBeFalse();
+    });
+});
+
+describe('The audit log', function (): void {
+    it('shows what the team did, newest first, in words', function (): void {
+        $admin = signedInAdmin();
+        $user = candidate();
+        AuditLog::record(AuditLog::PLAN_CHANGED, $user, ['from' => 'free', 'to' => 'lifetime']);
+        $this->travel(1)->minutes();
+        AuditLog::record(AuditLog::ROLES_CHANGED, $user, ['from' => [], 'to' => [Access::SUPPORT]]);
+        [$plan, $roles] = AuditLog::query()->orderBy('id')->get()->all();
+
+        Livewire::test(ListAuditLogs::class)
+            ->assertCanSeeTableRecords([$roles, $plan], inOrder: true)
+            ->assertTableColumnStateSet('action', AuditLog::PLAN_CHANGED, $plan)
+            ->assertSee('Changed a plan')
+            ->assertSee('Free → Lifetime')
+            ->assertSee('– → Support')
+            ->assertSee("{$user->name} ({$user->email})")
+            ->assertSee($admin->email)
+            ->filterTable('action', AuditLog::ROLES_CHANGED)
+            ->assertCanSeeTableRecords([$roles])
+            ->assertCanNotSeeTableRecords([$plan]);
+    });
+
+    it('can only be read', function (): void {
+        signedInAdmin();
+        AuditLog::record(AuditLog::PLAN_CHANGED, candidate(), ['from' => 'free', 'to' => 'pro']);
+
+        expect(AuditLogResource::canCreate())->toBeFalse()
+            ->and(AuditLogResource::canEdit(AuditLog::query()->sole()))->toBeFalse()
+            ->and(AuditLogResource::canDelete(AuditLog::query()->sole()))->toBeFalse()
+            ->and(array_keys(AuditLogResource::getPages()))->toBe(['index']);
     });
 });

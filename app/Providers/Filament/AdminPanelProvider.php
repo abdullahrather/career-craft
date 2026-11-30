@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Admin\Access;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -52,6 +53,7 @@ final class AdminPanelProvider extends PanelProvider
             ->navigationItems([
                 NavigationItem::make(fn (): string => __('AI settings'))
                     ->url(fn (): string => route('admin.ai'))
+                    ->visible(fn (): bool => auth()->user()?->can(Access::SETTINGS) ?? false)
                     ->icon(Heroicon::OutlinedSparkles)
                     ->sort(90),
                 NavigationItem::make(fn (): string => __('Back to CareerCraft'))

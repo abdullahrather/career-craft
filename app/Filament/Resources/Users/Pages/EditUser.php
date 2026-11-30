@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Admin\Access;
 use App\Billing\Plans;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AuditLog;
@@ -12,8 +13,9 @@ use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Models\Role;
 
-/** Changes a person's plan or admin rights; each change goes into the audit log. */
+/** Changes a person's plan or roles; each change goes into the audit log. */
 final class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
@@ -29,24 +31,60 @@ final class EditUser extends EditRecord
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        return [...$data, 'roles' => $this->user()->getRoleNames()->all()];
+    }
+
     /** @param array<string, mixed> $data */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         abort_unless($record instanceof User, 404);
         $plan = is_string($data['plan'] ?? null) && in_array($data['plan'], Plans::NAMES, true) ? $data['plan'] : $record->plan;
-        // Kept as it was for the admin's own account, whatever the form sends.
-        $admin = $record->is(auth()->user()) ? $record->is_admin : (bool) ($data['is_admin'] ?? $record->is_admin);
+        $before = Access::names($record->getRoleNames());
+        sort($before);
+        $roles = $this->roles($record, $data['roles'] ?? $before, $before);
 
         if ($plan !== $record->plan) {
             AuditLog::record(AuditLog::PLAN_CHANGED, $record, ['from' => $record->plan, 'to' => $plan]);
+            // Not fillable: people don't set their own plan.
+            $record->forceFill(['plan' => $plan])->save();
         }
-        if ($admin !== $record->is_admin) {
-            AuditLog::record($admin ? AuditLog::ADMIN_GRANTED : AuditLog::ADMIN_REMOVED, $record);
+        if ($roles !== $before) {
+            AuditLog::record(AuditLog::ROLES_CHANGED, $record, ['from' => $before, 'to' => $roles]);
+            $record->syncRoles($roles);
         }
-        // Neither is fillable: they aren't for people to set themselves.
-        $record->forceFill(['plan' => $plan, 'is_admin' => $admin])->save();
 
         return $record;
+    }
+
+    /**
+     * The roles to give: existing ones only, none changed on one's own account, and each
+     * role the signed-in person may not hand on (Access::canGrant) kept as it was.
+     *
+     * @param  list<string>  $before
+     * @return list<string>
+     */
+    private function roles(User $record, mixed $wanted, array $before): array
+    {
+        $actor = auth()->user();
+        if ($record->is($actor) || ! is_array($wanted) || ! $actor instanceof User) {
+            return $before;
+        }
+        $wanted = Access::names($wanted);
+        $roles = [];
+        foreach (Role::query()->with('permissions')->get() as $role) {
+            if (in_array($role->name, Access::canGrant($actor, $role) ? $wanted : $before, true)) {
+                $roles[] = $role->name;
+            }
+        }
+        sort($roles);
+
+        return $roles;
     }
 
     private function user(): User

@@ -31,9 +31,11 @@ final class AuditLog extends Model
 
     public const string PLAN_CHANGED = 'user.plan_changed';
 
-    public const string ADMIN_GRANTED = 'user.admin_granted';
+    public const string ROLES_CHANGED = 'user.roles_changed';
 
-    public const string ADMIN_REMOVED = 'user.admin_removed';
+    public const string ROLE_SAVED = 'role.saved';
+
+    public const string ROLE_DELETED = 'role.deleted';
 
     public const UPDATED_AT = null;
 
@@ -56,6 +58,19 @@ final class AuditLog extends Model
             'details' => $details,
             'ip' => request()->ip(),
         ]);
+    }
+
+    /** @return array<string, string> Each action, as the audit log shows it. */
+    public static function actions(): array
+    {
+        return [
+            self::IMPERSONATION_STARTED => __('Signed in as someone'),
+            self::IMPERSONATION_STOPPED => __('Went back to their own account'),
+            self::PLAN_CHANGED => __('Changed a plan'),
+            self::ROLES_CHANGED => __('Changed someone\'s roles'),
+            self::ROLE_SAVED => __('Saved a role'),
+            self::ROLE_DELETED => __('Deleted a role'),
+        ];
     }
 
     /** @return BelongsTo<User, $this> */
