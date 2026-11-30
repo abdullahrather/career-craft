@@ -25,7 +25,8 @@ final class Manage extends Component
 
     public function start(): void
     {
-        abort_if(Coaching::workspaceOf($this->user()) !== null, 403);
+        // Not for the account a coach is working in: Livewire's own requests pass the page's middleware.
+        abort_if(Coaching::active() || Coaching::workspaceOf($this->user()) !== null, 403);
         $this->workspaceName = trim($this->workspaceName);
         $this->validate(['workspaceName' => ['required', 'string', 'max:100']], attributes: ['workspaceName' => __('Workspace name')]);
 
@@ -36,7 +37,7 @@ final class Manage extends Component
     public function add(): void
     {
         $workspace = Coaching::workspaceOf($this->user());
-        abort_if($workspace === null, 403);
+        abort_if($workspace === null || Coaching::active(), 403);
         $this->name = trim($this->name);
         $this->email = mb_strtolower(trim($this->email));
         $this->validate([

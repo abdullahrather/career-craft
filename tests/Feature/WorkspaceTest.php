@@ -176,6 +176,27 @@ describe('Working in a candidate\'s account', function (): void {
         $this->post(route('verification.send'))->assertForbidden();
     });
 
+    it('starts no workspace and adds no candidates for the candidate\'s account', function (): void {
+        $coach = coachWithWorkspace();
+        $lena = candidateOf($coach);
+        $this->post(route('coaching.open', ['candidate' => $lena->id]));
+
+        $this->get(route('workspace'))->assertForbidden();
+        Livewire::test(Manage::class)->set('workspaceName', 'Lena\'s own')->call('start')->assertForbidden();
+        expect(Coaching::workspaceOf($lena))->toBeNull()
+            ->and(Workspace::query()->count())->toBe(1);
+
+        // Livewire doesn't render the forbidden page, so its actions are checked directly too.
+        $this->withSession([Coaching::SESSION_KEY => null])->actingAs($coach);
+        $form = Livewire::test(Manage::class)->set('name', 'Smuggled')->set('email', 'smuggled@example.com');
+        session()->put(Coaching::SESSION_KEY, $coach->id);
+        $form->call('add')->assertForbidden();
+        expect(User::query()->where('email', 'smuggled@example.com')->exists())->toBeFalse();
+
+        session()->forget(Coaching::SESSION_KEY);
+        $this->actingAs($lena)->withSession([Coaching::SESSION_KEY => $coach->id])->post(route('coaching.back'))->assertRedirect(route('workspace'));
+    });
+
     it('doesn\'t count the coach as the candidate using the app', function (): void {
         config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'test-key']);
         $coach = coachWithWorkspace();
