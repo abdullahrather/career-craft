@@ -102,6 +102,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     })->whereNumber('id')->middleware(EnsureFeaturesAreActive::using(Flags::APPLY_QUEUE))->name('apply-queue.review');
 
     Route::view('/applications', 'applications.index')->name('applications');
+    Route::view('/support', 'support.index')->name('support');
+    Route::get('/support/{id}', function (int $id): View {
+        $user = request()->user();
+        abort_unless($user instanceof User, 403);
+
+        return view('support.show', ['ticket' => $user->supportTickets()->findOrFail($id)]);
+    })->whereNumber('id')->name('support.show');
     Route::get('/insights', InsightsController::class)->middleware(EnsureFeaturesAreActive::using(Flags::INSIGHTS))->name('insights');
     Route::get('/applications/{id}', function (int $id): View {
         $user = request()->user();

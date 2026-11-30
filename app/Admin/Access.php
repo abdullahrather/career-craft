@@ -36,8 +36,10 @@ final class Access
 
     public const string METRICS = 'metrics.view';
 
+    public const string TICKETS = 'tickets.manage';
+
     /** What support may do from the start. */
-    public const array SUPPORT_PERMISSIONS = [self::VIEW_USERS, self::IMPERSONATE, self::AUDIT];
+    public const array SUPPORT_PERMISSIONS = [self::VIEW_USERS, self::IMPERSONATE, self::AUDIT, self::TICKETS];
 
     /** @return array<string, string> Every permission, with what it allows. */
     public static function permissions(): array
@@ -52,6 +54,7 @@ final class Access
             self::ROLES => __('Manage roles'),
             self::FLAGS => __('Switch parts of the app on and off'),
             self::METRICS => __('See the platform\'s figures'),
+            self::TICKETS => __('Handle support tickets'),
         ];
     }
 

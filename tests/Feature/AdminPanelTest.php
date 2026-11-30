@@ -262,7 +262,7 @@ describe('Roles and permissions', function (): void {
 
     it('lets only admins hand out or take away Admin', function (): void {
         $role = Role::create(['name' => 'manager', 'guard_name' => 'web']);
-        $role->givePermissionTo([Access::VIEW_USERS, Access::MANAGE_USERS, Access::IMPERSONATE, Access::AUDIT]);
+        $role->givePermissionTo([...Access::SUPPORT_PERMISSIONS, Access::MANAGE_USERS]);
         signedInAs('manager');
         $user = candidate();
         $admin = User::factory()->create();
