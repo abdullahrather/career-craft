@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /** Sign-ups against people active each day, over the last 30 days. */
 final class SignupsChart extends ChartWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     protected int|string|array $columnSpan = 'full';
 

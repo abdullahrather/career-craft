@@ -39,6 +39,15 @@ services:
     <<: *php
     command: php artisan schedule:work
 
+  # "Online now" in the admin panel (optional): the Reverb WebSocket server, started with
+  # `docker compose --profile realtime up -d` once the REVERB_* settings in .env are filled in.
+  reverb:
+    <<: *php
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - '8080:8080'
+    profiles: [realtime]
+
   vite:
     image: node:24-alpine
     working_dir: /app
