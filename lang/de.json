@@ -1243,5 +1243,22 @@
     "{1} One text was kept as it was|[2,*] :count texts were kept as they were": "{1} Ein Text wurde beibehalten|[2,*] :count Texte wurden beibehalten",
     "The AI found these already fit a CV in :language. Edit any that should change.": "Laut KI passen diese schon in einen Lebenslauf auf :language. Bearbeiten Sie alle, die sich ändern sollen.",
     "All texts on this CV are in :language.": "Alle Texte in diesem Lebenslauf sind auf :language.",
-    "{1} One translation accepted|[2,*] :count translations accepted": "{1} Eine Übersetzung übernommen|[2,*] :count Übersetzungen übernommen"
+    "{1} One translation accepted|[2,*] :count translations accepted": "{1} Eine Übersetzung übernommen|[2,*] :count Übersetzungen übernommen",
+    "This code isn't valid. Check it and try again.": "Dieser Code ist nicht gültig. Prüfen Sie ihn und versuchen Sie es erneut.",
+    "This code has expired.": "Dieser Code ist abgelaufen.",
+    "You are on the Lifetime plan already, so the code wasn't used. You can pass it on.": "Sie haben den Lifetime-Tarif bereits, daher wurde der Code nicht eingelöst. Sie können ihn weitergeben.",
+    "You have used this code already.": "Sie haben diesen Code bereits eingelöst.",
+    "Discount codes can't be used here, as payments are turned off.": "Rabattcodes können hier nicht eingelöst werden, da Zahlungen ausgeschaltet sind.",
+    "You have a discount waiting for your next payment already. Use it first.": "Für Ihre nächste Zahlung wartet bereits ein Rabatt. Nutzen Sie ihn zuerst.",
+    "This code has been used up.": "Dieser Code ist aufgebraucht.",
+    "Code redeemed: :percent% off your next payment.": "Code eingelöst: :percent % Rabatt auf Ihre nächste Zahlung.",
+    "Code redeemed: you are on the Lifetime plan now.": "Code eingelöst: Sie haben jetzt den Lifetime-Tarif.",
+    "Your Pro subscription is cancelled and won't charge again.": "Ihr Pro-Abo ist gekündigt und wird nicht erneut abgerechnet.",
+    "It ends on :date.": "Es endet am :date.",
+    "Your Pro subscription couldn't be cancelled: cancel it in billing, so it doesn't charge again.": "Ihr Pro-Abo konnte nicht gekündigt werden: Kündigen Sie es in der Abrechnung, damit es nicht erneut abgerechnet wird.",
+    "Code": "Code",
+    "Too many tries. Try again in :minutes minutes.": "Zu viele Versuche. Versuchen Sie es in :minutes Minuten erneut.",
+    "Code :code: :percent% off your next payment.": "Code :code: :percent % Rabatt auf Ihre nächste Zahlung.",
+    "Have a code?": "Haben Sie einen Code?",
+    "Redeem": "Einlösen"
 }

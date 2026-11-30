@@ -3,19 +3,25 @@
 declare(strict_types=1);
 
 use App\Applications\DailyReminders;
+use App\Billing\Codes;
 use App\Billing\Plans;
 use App\Jobs\CheckMailbox;
 use App\Jobs\ImportCompanyBoard;
 use App\Jobs\ImportJobListings;
 use App\JobSearch\JobAlerts;
+use App\Models\Code;
+use App\Models\CodeBatch;
 use App\Models\FollowedBoard;
 use App\Models\JobListing;
 use App\Models\Mailbox;
 use App\Models\SavedSearch;
 use App\Models\User;
 use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -55,6 +61,65 @@ Artisan::command('careercraft:plan {email} {plan : free, pro or lifetime}', func
 
     return 0;
 })->purpose('Put an account on a plan');
+
+// A batch of redeemable codes, such as for a deal on a software marketplace, written to a CSV file.
+Artisan::command('careercraft:codes {name : A name for the batch, such as marketplace-2026} {count : How many codes}
+    {--lifetime : Codes for the Lifetime plan}
+    {--percent= : Or codes for a discount: the percentage off the next payment, 1 to 99}
+    {--uses=1 : How many times each code can be used}
+    {--expires= : The last day the codes work, as YYYY-MM-DD}', function (string $name, string $count): int {
+    $option = fn (string $name): ?string => is_string($this->option($name)) || is_int($this->option($name)) ? (string) $this->option($name) : null;
+    $percent = $option('percent');
+    $expires = $option('expires');
+    $uses = $option('uses') ?? '1';
+    $expiresAt = $expires !== null && Carbon::canBeCreatedFromFormat($expires, 'Y-m-d') ? Carbon::createFromFormat('Y-m-d', $expires)?->endOfDay() : null;
+    $problem = match (true) {
+        CodeBatch::query()->where('name', $name)->exists() => "There is a batch called {$name} already.",
+        ! ctype_digit($count) || (int) $count < 1 || (int) $count > 10000 => 'The count must be a whole number from 1 to 10000.',
+        $this->option('lifetime') === ($percent !== null) => 'Choose either --lifetime or --percent.',
+        $percent !== null && (! ctype_digit($percent) || (int) $percent < 1 || (int) $percent > 99) => 'The percentage must be a whole number from 1 to 99.',
+        ! ctype_digit($uses) || (int) $uses < 1 => 'Each code must be usable at least once.',
+        $expires !== null && ($expiresAt === null || $expiresAt->isPast()) => 'The expiry must be a date from today on, as YYYY-MM-DD.',
+        default => null,
+    };
+    if ($problem !== null) {
+        $this->error($problem);
+
+        return 1;
+    }
+
+    $batch = Codes::makeBatch(
+        $name,
+        $percent !== null ? CodeBatch::DISCOUNT : CodeBatch::LIFETIME,
+        (int) $count,
+        $percent !== null ? (int) $percent : null,
+        (int) $uses,
+        $expiresAt,
+    );
+    $file = 'codes/'.Str::slug($name).'.csv';
+    $lines = ['code', ...$batch->codes()->orderBy('id')->get()->map(fn (Code $code): string => $code->formatted())];
+    Storage::disk('local')->put($file, implode("\n", $lines)."\n");
+
+    $this->info('Made '.$count.' '.Str::plural('code', (int) $count)." in the batch {$name}. They are in ".Storage::disk('local')->path($file));
+
+    return 0;
+})->purpose('Make a batch of redeemable codes for the Lifetime plan or a discount');
+
+// How far each batch of codes has been used.
+Artisan::command('careercraft:code-batches', function (): int {
+    $rows = CodeBatch::query()->withCount('codes')->withSum('codes', 'redemptions')->orderBy('id')->get()
+        ->map(fn (CodeBatch $batch): array => [
+            $batch->name,
+            $batch->kind === CodeBatch::LIFETIME ? 'Lifetime' : "{$batch->percent_off}% off",
+            $batch->codes_count,
+            $batch->uses_per_code,
+            is_numeric($batch->getAttribute('codes_sum_redemptions')) ? (int) $batch->getAttribute('codes_sum_redemptions') : 0,
+            $batch->expires_at?->toDateString() ?? 'never',
+        ]);
+    $this->table(['Batch', 'For', 'Codes', 'Uses per code', 'Redeemed', 'Expires'], $rows->all());
+
+    return 0;
+})->purpose('List the batches of codes and how often they have been redeemed');
 
 // Every day: each followed company board and each saved search is fetched again, and jobs
 // no source has shown for a month are deleted. The scheduler service in compose.yaml runs it.

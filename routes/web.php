@@ -19,6 +19,7 @@ use App\Http\Controllers\StripeWebhookController;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -47,6 +48,8 @@ Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
+    // A link with a code, such as from a marketplace deal: after signing up or in, the code waits in the plan card.
+    Route::get('/redeem', fn (Request $request) => redirect(route('settings', array_filter(['code' => is_string($request->query('code')) ? mb_substr($request->query('code'), 0, 40) : null])).'#plan'))->name('redeem');
     // Paying for a plan through Stripe.
     Route::post('/billing/checkout/{plan}', [BillingController::class, 'checkout'])->whereIn('plan', ['pro', 'lifetime'])->name('billing.checkout');
     Route::get('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
