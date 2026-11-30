@@ -46,6 +46,10 @@ Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', 
 // Stripe confirms payments and subscription changes here, signed with STRIPE_WEBHOOK_SECRET.
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('cashier.webhook');
 
+// Back from signing in as someone. Outside "verified": an admin helping someone who hasn't
+// confirmed their email yet would otherwise be stuck on the confirmation page.
+Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->middleware('auth')->name('impersonation.stop');
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
     Route::view('/settings', 'settings')->name('settings');
@@ -149,7 +153,6 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     // An admin signing in as someone to help them: a signed link from the admin panel, after confirming their password.
     Route::get('/admin/impersonate/{user}', [ImpersonationController::class, 'start'])->whereNumber('user')->middleware(['can:admin', 'signed', 'password.confirm'])->name('impersonation.start');
-    Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 
     // The CV photo is private: only its owner sees it.
     Route::get('/profile/photo', function (): StreamedResponse {

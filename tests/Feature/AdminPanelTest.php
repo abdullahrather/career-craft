@@ -190,6 +190,19 @@ describe('Signing in as someone', function (): void {
         expect(AuditLog::query()->count())->toBe(0);
     });
 
+    it("shows the way back on the email confirmation page, for someone who hasn't confirmed theirs", function (): void {
+        $admin = signedInAdmin();
+        $user = User::factory()->unverified()->create();
+        $this->withSession(['auth.password_confirmed_at' => time()]);
+
+        $this->get(UserResource::impersonationUrl($user))->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertRedirect(route('verification.notice'));
+        $this->get(route('verification.notice'))->assertOk()->assertSee('Back to my account');
+
+        $this->post(route('impersonation.stop'))->assertRedirect(UserResource::getUrl('index'));
+        expect(auth()->id())->toBe($admin->id);
+    });
+
     it('only goes back for someone who was signed in as by an admin', function (): void {
         $this->actingAs(candidate())->post(route('impersonation.stop'))->assertForbidden();
     });
