@@ -6,7 +6,7 @@
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         {{-- Notes a coach left on the candidate's CVs and letters, until they are answered. --}}
         @unless (\App\Workspaces\Coaching::active())
-            @php($openNotes = \App\Models\ReviewNote::query()->where('user_id', auth()->id())->where('status', \App\Models\ReviewNote::OPEN)->with('reviewable')->get()->groupBy(fn ($note) => $note->reviewable_type.'#'.$note->reviewable_id))
+            @php($openNotes = \App\Models\ReviewNote::query()->where('user_id', auth()->id())->where('status', \App\Models\ReviewNote::OPEN)->with('reviewable')->get()->filter(fn ($note) => $note->reviewable !== null)->groupBy(fn ($note) => $note->reviewable_type.'#'.$note->reviewable_id))
             @if ($openNotes->isNotEmpty())
                 <section class="card lg:col-span-2" aria-labelledby="coach-notes">
                     <h2 id="coach-notes" class="card-title">{{ __('Notes from your coach') }}</h2>

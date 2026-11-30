@@ -232,6 +232,12 @@ final class Resume extends Model
         return ['settings' => 'array'];
     }
 
+    /** A coach's notes go with it: they point at it without a foreign key. */
+    protected static function booted(): void
+    {
+        self::deleting(fn (self $document) => $document->reviewNotes()->delete());
+    }
+
     /** @return MorphMany<ReviewNote, $this> A coach's notes on it. */
     public function reviewNotes(): MorphMany
     {

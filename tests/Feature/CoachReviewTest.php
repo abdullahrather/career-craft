@@ -192,6 +192,22 @@ describe('The candidate answering', function (): void {
         $this->get(route('dashboard'))->assertDontSee('Notes from your coach');
     });
 
+    it('deletes the notes with their CV or letter, and the dashboard still works if one is left', function (): void {
+        [$coach, $lena, , $resume] = reviewSetup();
+        $letter = readyLetter($lena);
+        $note = ['user_id' => $lena->id, 'author_id' => $coach->id, 'kind' => ReviewNote::COMMENT, 'body' => 'Hi', 'status' => ReviewNote::OPEN];
+        $resume->reviewNotes()->create($note);
+        $letter->reviewNotes()->create($note);
+
+        $resume->delete();
+        $letter->delete();
+        expect(ReviewNote::query()->count())->toBe(0);
+
+        // A note whose document went some other way, such as a cascade in the database.
+        ReviewNote::query()->forceCreate([...$note, 'reviewable_type' => Resume::class, 'reviewable_id' => 999999]);
+        $this->actingAs($lena)->get(route('dashboard'))->assertOk()->assertDontSee('Notes from your coach');
+    });
+
     it('shows no notes panel on a CV nobody has reviewed', function (): void {
         [, $lena, , $resume] = reviewSetup();
 
