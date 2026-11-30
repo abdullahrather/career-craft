@@ -38,6 +38,8 @@ final class Access
 
     public const string TICKETS = 'tickets.manage';
 
+    public const string CONTENT = 'content.manage';
+
     /** What support may do from the start. */
     public const array SUPPORT_PERMISSIONS = [self::VIEW_USERS, self::IMPERSONATE, self::AUDIT, self::TICKETS];
 
@@ -54,7 +56,8 @@ final class Access
             self::ROLES => __('Manage roles'),
             self::FLAGS => __('Switch parts of the app on and off'),
             self::METRICS => __('See the platform\'s figures'),
-            self::TICKETS => __('Handle support tickets'),
+            self::TICKETS => __('Handle support tickets and feedback'),
+            self::CONTENT => __('Write help articles and updates'),
         ];
     }
 

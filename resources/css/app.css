@@ -123,6 +123,39 @@
         @apply bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200;
     }
 
+    /* Text the team writes in Markdown: help articles and updates. */
+    .article {
+        @apply flex flex-col gap-4 leading-relaxed;
+    }
+
+    .article h2 {
+        @apply mt-4 text-xl font-semibold;
+    }
+
+    .article h3 {
+        @apply mt-2 font-semibold;
+    }
+
+    .article ul {
+        @apply list-disc space-y-1 pl-6;
+    }
+
+    .article ol {
+        @apply list-decimal space-y-1 pl-6;
+    }
+
+    .article a {
+        @apply font-semibold text-brand-700 underline underline-offset-4 dark:text-brand-300;
+    }
+
+    .article code {
+        @apply rounded bg-stone-100 px-1 py-0.5 text-sm dark:bg-stone-800;
+    }
+
+    .article blockquote {
+        @apply border-l-4 border-stone-300 pl-4 text-stone-600 dark:border-stone-700 dark:text-stone-400;
+    }
+
     /* Portfolio themes. "clean" is the page as it is; the others restyle its parts. */
     .portfolio-bold .portfolio-header {
         @apply rounded-2xl bg-brand-800 p-6 text-white sm:p-8 dark:bg-brand-900;
