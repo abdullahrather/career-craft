@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Admin\Access;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
 /**
  * An admin signing in as someone to see what they see and help them, and back. The link
  * comes signed from the admin panel, the admin confirms their password first, and both
- * steps go into the audit log. Admins can't be signed in as.
+ * steps go into the audit log. No one on the team can be signed in as.
  */
 final class ImpersonationController
 {
@@ -24,7 +25,7 @@ final class ImpersonationController
     public function start(Request $request, User $user): RedirectResponse
     {
         $admin = $request->user();
-        abort_unless($admin instanceof User && $admin->is_admin, 403);
+        abort_unless($admin instanceof User && $admin->can(Access::IMPERSONATE), 403);
         abort_unless(UserResource::canImpersonate($user), 403);
         abort_if($request->session()->has(self::SESSION_KEY), 403);
 
@@ -39,7 +40,8 @@ final class ImpersonationController
     {
         $admin = User::query()->find($request->session()->pull(self::SESSION_KEY));
         $user = $request->user();
-        abort_unless($admin instanceof User && $admin->is_admin && $user instanceof User, 403);
+        // Back to the account the session came from, even if its role was taken away meanwhile.
+        abort_unless($admin instanceof User && $user instanceof User, 403);
 
         AuditLog::record(AuditLog::IMPERSONATION_STOPPED, $user, actor: $admin);
         $this->switchTo($request, $admin);

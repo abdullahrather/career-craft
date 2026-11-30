@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Admin\Access;
 use App\Ai\Agents\CoverLetterWriter;
 use App\Ai\Agents\CvReader;
 use App\Ai\Agents\FactChecker;
@@ -30,7 +31,7 @@ use Symfony\Component\Finder\Finder;
 function admin(): User
 {
     $user = User::factory()->create();
-    $user->forceFill(['is_admin' => true])->save();
+    $user->assignRole(Access::ADMIN);
 
     return $user;
 }
@@ -233,9 +234,9 @@ describe('The admin page', function (): void {
         $user = User::factory()->create(['email' => 'lena@example.com']);
 
         $this->artisan('careercraft:admin', ['email' => 'lena@example.com'])->assertSuccessful();
-        expect($user->fresh()->is_admin)->toBeTrue();
+        expect($user->fresh()->hasRole(Access::ADMIN))->toBeTrue();
         $this->artisan('careercraft:admin', ['email' => 'lena@example.com', '--remove' => true])->assertSuccessful();
-        expect($user->fresh()->is_admin)->toBeFalse();
+        expect($user->fresh()->hasRole(Access::ADMIN))->toBeFalse();
         $this->artisan('careercraft:admin', ['email' => 'nobody@example.com'])->assertFailed();
     });
 });

@@ -289,12 +289,21 @@ docker compose exec app php artisan careercraft:code-batches
 
 ## Admin panel
 
-Admins (made with `php artisan careercraft:admin you@example.com`) get an **Admin panel** link in the sidebar, which opens a [Filament](https://filamentphp.com) panel at `/admin`. It uses the normal sign-in, including two-factor login, and only admins get in.
+People on the team get an **Admin panel** link in the sidebar, which opens a [Filament](https://filamentphp.com) panel at `/admin`. It uses the normal sign-in, including two-factor login, and only people with a role get in. The first admin is made from the command line: `php artisan careercraft:admin you@example.com` (`--remove` takes it away).
 
-- **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), whether they're an admin, their AI credits this month and when they signed up. Search by name or email, and filter by plan or admins. An admin can change a plan or admin rights, though not their own admin rights.
+- **Roles:** each part of the panel needs a permission, and a role is a set of them.
+  - **Admin** may do everything, including anything added later, and can't be changed or deleted.
+  - **Support** starts with seeing users, signing in as them and reading the audit log.
+  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, and manage roles.
+- **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), roles, AI credits this month and when they signed up.
+  - Search by name or email, and filter by plan or role.
+  - Whoever may change plans and roles can do so for others, never for their own roles. Only admins hand out or take away Admin.
 - **AI usage:** requests, tokens in and out, and cost per person, provider and model, for this month, last month or all time. Costs use the token prices set in AI settings when each request was made.
-- **Sign in as:** an admin can sign in as someone to see what they see and help them. They confirm their password first, and the link only works from the panel and for 10 minutes. A banner shows whose account it is, with **Back to my account**. Admins can't be signed in as, and the admin's password confirmation doesn't carry over to the other account.
-- **Audit log:** each sign-in-as, and every change to a plan or to admin rights, is recorded: who, what, to whom, when and from which IP address.
+- **Sign in as:** a team member can sign in as someone to see what they see and help them.
+  - They confirm their password first, and the link only works from the panel and for 10 minutes.
+  - A banner shows whose account it is, with **Back to my account**, even on the email confirmation page.
+  - No one on the team can be signed in as, and the confirmed password doesn't carry over to the other account.
+- **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, and saved or deleted role. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
 
 ## Stack
 

@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Cashier\Billable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * @property int $id
@@ -35,16 +36,35 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $apply_tone The tone of the apply queue's letters.
  * @property int|null $weekly_goal How many applications a week the person aims for.
  * @property string $plan free, pro or lifetime: see config/plans.php. A Pro subscription paid through Stripe is on top of this (see Plans::of).
- * @property bool $is_admin Not fillable: set with `php artisan careercraft:admin` or in the admin panel.
+ *
+ * Roles (Access::ADMIN, Access::SUPPORT and any made in the admin panel) are given with
+ * `php artisan careercraft:admin` or in the panel, never by people themselves.
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 final class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
-    /** Only admins open the admin panel. */
+    /** @use HasFactory<UserFactory> */
+    use Billable, HasApiTokens, HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
+
+    /** The database default, so a new account has it before it is saved and reloaded. */
+    protected $attributes = [
+        'follow_up_days' => 7,
+        'reminder_emails' => true,
+        'apply_tone' => 'formal',
+        'plan' => 'free',
+    ];
+
+    /** Whether the person is on the team: they have a role, which opens the admin panel. */
+    public function isStaff(): bool
+    {
+        return $this->roles->isNotEmpty();
+    }
+
+    /** The team opens the admin panel; each part of it checks its own permission. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin;
+        return $this->isStaff();
     }
 
     /** @return HasMany<AiUsage, $this> */
@@ -52,18 +72,6 @@ final class User extends Authenticatable implements FilamentUser, HasLocalePrefe
     {
         return $this->hasMany(AiUsage::class);
     }
-
-    /** @use HasFactory<UserFactory> */
-    use Billable, HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
-
-    /** The database default, so a new account has it before it is saved and reloaded. */
-    protected $attributes = [
-        'is_admin' => false,
-        'follow_up_days' => 7,
-        'reminder_emails' => true,
-        'apply_tone' => 'formal',
-        'plan' => 'free',
-    ];
 
     /** @return HasMany<SocialAccount, $this> */
     public function socialAccounts(): HasMany
@@ -162,7 +170,6 @@ final class User extends Authenticatable implements FilamentUser, HasLocalePrefe
     {
         return [
             'email_verified_at' => 'datetime',
-            'is_admin' => 'boolean',
             'follow_up_days' => 'integer',
             'weekly_goal' => 'integer',
             'reminder_emails' => 'boolean',

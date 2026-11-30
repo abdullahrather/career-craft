@@ -149,10 +149,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/letters/{id}/preview', [LetterController::class, 'preview'])->whereNumber('id')->name('letters.preview');
     Route::get('/letters/{id}/pdf/{with}', [LetterController::class, 'download'])->whereNumber('id')->whereIn('with', ['letter', 'cv'])->name('letters.download');
 
-    Route::view('/admin/ai', 'admin.ai')->middleware('can:admin')->name('admin.ai');
+    Route::view('/admin/ai', 'admin.ai')->middleware('can:settings.manage')->name('admin.ai');
 
     // An admin signing in as someone to help them: a signed link from the admin panel, after confirming their password.
-    Route::get('/admin/impersonate/{user}', [ImpersonationController::class, 'start'])->whereNumber('user')->middleware(['can:admin', 'signed', 'password.confirm'])->name('impersonation.start');
+    Route::get('/admin/impersonate/{user}', [ImpersonationController::class, 'start'])->whereNumber('user')->middleware(['can:users.impersonate', 'signed', 'password.confirm'])->name('impersonation.start');
 
     // The CV photo is private: only its owner sees it.
     Route::get('/profile/photo', function (): StreamedResponse {
