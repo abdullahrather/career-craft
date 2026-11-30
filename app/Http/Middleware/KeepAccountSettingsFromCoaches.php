@@ -11,12 +11,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * While a coach works in a candidate's account, the account itself stays the candidate's:
- * settings, password, two-factor login, email confirmation, plan and payments, and starting a
- * workspace of its own. ("workspace" alone, so the way back at workspace/back stays open.)
+ * settings, password, two-factor login, email confirmation, plan and payments, starting a
+ * workspace of its own, and answering invitations. ("workspace" alone, so the way back at
+ * workspace/back stays open.)
  */
 final class KeepAccountSettingsFromCoaches
 {
-    private const array ACCOUNT_PATHS = ['settings', 'settings/*', 'user/*', 'email/verification-notification', 'billing/*', 'redeem', 'workspace'];
+    private const array ACCOUNT_PATHS = ['settings', 'settings/*', 'user/*', 'email/verification-notification', 'billing/*', 'redeem', 'workspace', 'invitations/*'];
 
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response

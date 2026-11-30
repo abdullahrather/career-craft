@@ -23,6 +23,8 @@ final class CoachingController
         abort_if(Coaching::active() || $request->session()->has(ImpersonationController::SESSION_KEY), 403);
         $workspace = Coaching::workspaceOf($member);
         abort_unless($workspace !== null && $workspace->candidates()->whereKey($candidate->id)->exists(), 403);
+        // A team account would bring the admin panel with it; such accounts can't become candidates, and aren't opened.
+        abort_if($candidate->isStaff(), 403);
 
         AuditLog::record(AuditLog::COACHING_STARTED, $candidate, ['workspace' => $workspace->name], $member);
         Coaching::switchTo($request, $candidate);

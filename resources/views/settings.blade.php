@@ -145,11 +145,7 @@
 
         <livewire:settings.devices />
 
-        <section class="card flex flex-col gap-3" aria-labelledby="workspace-settings">
-            <h2 id="workspace-settings" class="card-title">{{ __('Workspace') }}</h2>
-            <p class="muted text-sm">{{ __('Coaching others? A workspace keeps the people you help in one place, and you work in each one\'s CVs, letters and applications.') }}</p>
-            <a href="{{ route('workspace') }}" class="button self-start">{{ __('Open the workspace') }}</a>
-        </section>
+        <livewire:settings.workspace-membership />
 
         @php($usedToday = \App\Models\AiUsage::tokensToday(auth()->user()))
         @php($dailyLimit = \App\Ai\AiSettings::current()->dailyTokens)

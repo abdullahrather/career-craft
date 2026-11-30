@@ -297,13 +297,15 @@ The same page takes **feedback**: an idea, something that isn't working, or some
 
 For career coaches, agencies and university career services. Anyone can start a workspace from **Settings**, and it then gets its own page in the sidebar.
 
-- **Candidates:** the workspace adds the people it helps by name and email. Each gets a new account that the workspace looks after.
-  - The account's address stays unconfirmed and it has no password anyone knows, so it gets no emails.
-  - The person can take the account over later with **Forgot your password?**.
-  - An address that already has an account can't be added.
+- **Candidates:** the workspace adds the people it helps by name and email.
+  - A new address gets a new account that the workspace looks after. Its address stays unconfirmed and it has no password anyone knows, so it gets no emails. The person can take the account over later with **Forgot your password?**.
+  - An address that already has an account gets an **invitation** by email instead, saying plainly that the coaches will be able to open the account. They join only by accepting it, signed in with that address. Invitations run out after 7 days, can be withdrawn, and each coach can send 10 an hour.
+  - A candidate sees under **Settings** which workspace looks after their account and who its coaches are, and can leave it at any time. A coach can also take a candidate out. Either way the account stays; it just can't be opened from the workspace any more.
+- **Coaches:** the person who starts a workspace owns it and invites colleagues as coaches by email, up to its **seats** (3 by default, set per workspace in the admin panel). Invitations not yet answered take a seat. Coaches can do everything with candidates; only the owner invites and removes coaches, and a coach can leave.
+- **One workspace each:** a person coaches in one workspace or is a candidate in one. Accounts on the CareerCraft team can't be candidates, and are never opened from a workspace, since they would bring the admin panel with them.
 - **Progress:** the workspace page lists the candidates with their headline and how many CVs and applications each has.
 - **Working in an account:** **Open** switches into the candidate's account to work in their profile, CVs, letters and applications. A banner says whose account it is, with **Back to the workspace**.
-  - The account itself stays the candidate's: settings, password, two-factor login, email confirmation, plan and payments are out of reach, and Settings leaves the sidebar.
+  - The account itself stays the candidate's: settings, password, two-factor login, email confirmation, plan and payments are out of reach, and so are workspaces and invitations. Settings leaves the sidebar.
   - Opening an account and going back both go into the audit log.
   - The coach doesn't count as the candidate being active, or online now.
 
@@ -352,6 +354,7 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - A banner shows whose account it is, with **Back to my account**, even on the email confirmation page.
   - No one on the team can be signed in as, and the confirmed password doesn't carry over to the other account.
 - **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, saved or deleted role, switched feature flag, support ticket assignment or status change, and candidate account opened from a workspace. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
+- **Workspaces:** every workspace with its owner, coaches against seats, and candidates. Whoever may change plans and roles sets a workspace's seats.
 - **Feature flags:** parts of the app can be switched for **everyone**, **the team only** (so everyone with a role can try them first) or **nobody**.
   - The parts are Find jobs (with saved searches and their alert emails), the apply queue, portfolios (the editor and the public pages), interview prep, insights and the browser extension (its API and settings card).
   - A part that is off leaves the menu and the links to it, its pages and the extension's API answer "not found", and job alerts wait until it is back on.
