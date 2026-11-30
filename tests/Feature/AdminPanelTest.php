@@ -239,6 +239,8 @@ describe('Roles and permissions', function (): void {
         $this->get("/admin/users/{$user->id}/edit")->assertForbidden();
         $this->get('/admin/ai-usage')->assertForbidden();
         $this->get('/admin/roles')->assertForbidden();
+        $this->get('/admin/roles/create')->assertForbidden();
+        Livewire::test(CreateRole::class)->assertForbidden();
         $this->get(route('admin.ai'))->assertForbidden();
         $this->get(route('dashboard'))->assertSee('Admin panel')->assertDontSee('AI settings');
         $this->get('/admin')->assertDontSee('AI settings')->assertSee('Audit log');
