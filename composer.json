@@ -13,6 +13,7 @@
     "require": {
         "php": "^8.5",
         "directorytree/imapengine": "^1.25",
+        "filament/filament": "^5.12",
         "laravel/ai": "^1.3",
         "laravel/cashier": "^16.11",
         "laravel/fortify": "^1.41",
@@ -67,7 +68,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"

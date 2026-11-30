@@ -9,6 +9,7 @@ use App\Models\JobPost;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Laravel\Cashier\Subscription;
 
 /**
  * What each plan allows (see config/plans.php), how much of it a person has used, and
@@ -52,6 +53,28 @@ final class Plans
         }
 
         return $user->subscribed() ? 'pro' : $user->plan;
+    }
+
+    /**
+     * Narrows a query of people to those on a plan, by the same rule as of(): Lifetime first,
+     * then Pro by the account or by an active subscription, otherwise Free.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public static function whereOn(Builder $query, string $plan): Builder
+    {
+        // Cashier's own rule for an active subscription, including the rest of a cancelled month.
+        $subscribed = function (Builder $subscriptions): void {
+            $subscriptions->where('type', 'default');
+            (new Subscription)->scopeActive($subscriptions);
+        };
+
+        return match ($plan) {
+            'lifetime' => $query->where('plan', 'lifetime'),
+            'pro' => $query->where('plan', '!=', 'lifetime')->where(fn (Builder $pro) => $pro->where('plan', 'pro')->orWhereHas('subscriptions', $subscribed)),
+            default => $query->where('plan', 'free')->whereDoesntHave('subscriptions', $subscribed),
+        };
     }
 
     /** Whether the person's Pro subscription will charge again: subscribed, and not cancelled. */

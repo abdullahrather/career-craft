@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InsightsController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LocaleController;
@@ -44,6 +45,10 @@ Route::get('/cv/{token}', [ShareLinkController::class, 'show'])->where('token', 
 
 // Stripe confirms payments and subscription changes here, signed with STRIPE_WEBHOOK_SECRET.
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('cashier.webhook');
+
+// Back from signing in as someone. Outside "verified": an admin helping someone who hasn't
+// confirmed their email yet would otherwise be stuck on the confirmation page.
+Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->middleware('auth')->name('impersonation.stop');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
@@ -145,6 +150,9 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/letters/{id}/pdf/{with}', [LetterController::class, 'download'])->whereNumber('id')->whereIn('with', ['letter', 'cv'])->name('letters.download');
 
     Route::view('/admin/ai', 'admin.ai')->middleware('can:admin')->name('admin.ai');
+
+    // An admin signing in as someone to help them: a signed link from the admin panel, after confirming their password.
+    Route::get('/admin/impersonate/{user}', [ImpersonationController::class, 'start'])->whereNumber('user')->middleware(['can:admin', 'signed', 'password.confirm'])->name('impersonation.start');
 
     // The CV photo is private: only its owner sees it.
     Route::get('/profile/photo', function (): StreamedResponse {

@@ -7,6 +7,7 @@
     <x-layouts.head :title="$title" />
 </head>
 <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+    <x-impersonation-banner />
     <header>
         <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5" aria-label="{{ __('Main') }}">
             <x-brand />

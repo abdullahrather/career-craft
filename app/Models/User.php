@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -33,12 +35,24 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $apply_tone The tone of the apply queue's letters.
  * @property int|null $weekly_goal How many applications a week the person aims for.
  * @property string $plan free, pro or lifetime: see config/plans.php. A Pro subscription paid through Stripe is on top of this (see Plans::of).
- * @property bool $is_admin Not fillable: set with `php artisan careercraft:admin`.
+ * @property bool $is_admin Not fillable: set with `php artisan careercraft:admin` or in the admin panel.
  */
 #[Fillable(['name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
-final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
+final class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
+    /** Only admins open the admin panel. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_admin;
+    }
+
+    /** @return HasMany<AiUsage, $this> */
+    public function aiUsages(): HasMany
+    {
+        return $this->hasMany(AiUsage::class);
+    }
+
     /** @use HasFactory<UserFactory> */
     use Billable, HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
