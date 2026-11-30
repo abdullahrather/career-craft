@@ -1352,5 +1352,9 @@
     "Came with a code": "Mit Code gekommen",
     "People who redeemed a code": "Personen, die einen Code eingelöst haben",
     "Choose an industry": "Branche wählen",
-    "No one yet.": "Noch niemand."
+    "No one yet.": "Noch niemand.",
+    "Online now": "Gerade online",
+    "Live presence is off. It needs the Reverb server: see \"Online now\" in the README.": "Die Live-Anzeige ist aus. Sie braucht den Reverb-Server: siehe „Online now“ in der README.",
+    "Connecting to the live server…": "Verbindung zum Live-Server…",
+    "Only the first :count are listed by name.": "Nur die ersten :count werden mit Namen aufgeführt."
 }

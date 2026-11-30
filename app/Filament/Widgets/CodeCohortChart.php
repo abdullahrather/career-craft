@@ -10,7 +10,7 @@ use App\Models\CodeBatch;
 /** People who came through each batch of codes. */
 final class CodeCohortChart extends BreakdownChart
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     public function getHeading(): string
     {

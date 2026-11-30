@@ -9,7 +9,7 @@ use App\Admin\Metrics;
 /** People per industry they gave in their profile. */
 final class IndustryChart extends BreakdownChart
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     public function getHeading(): string
     {

@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // online.js only on pages that join "Online now", when Reverb is set up.
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/online.js'],
             refresh: true,
             fonts: [
                 // Downloaded at build time and served by the app, so browsers never contact a font service.

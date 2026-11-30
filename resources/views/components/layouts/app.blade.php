@@ -32,6 +32,10 @@
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
     <x-impersonation-banner />
+    {{-- "Online now" in the admin panel, when the app's Reverb server is set up. --}}
+    @if (\App\Admin\Presence::joins())
+        @vite('resources/js/online.js')
+    @endif
     <div class="lg:flex">
         <aside class="print:hidden border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
             <div class="flex items-center justify-between px-5 py-4 lg:py-6">

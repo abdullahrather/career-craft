@@ -304,6 +304,10 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - **Active** means the person used the app that day: one row per person per day, with nothing about what they did, and an admin signed in as someone doesn't count.
   - **Target role** is the first part of the profile headline, so "Backend developer, PHP and Laravel" and "Backend Developer at Elbwerk" both count as "backend developer". The top 10 are shown and the rest grouped.
   - Seen by those with the "see the platform's figures" permission.
+- **Online now:** how many people have the app open at this moment, with their names and emails, updated live as they come and go.
+  - Every signed-in page joins a [Reverb](https://reverb.laravel.com) presence channel, which shares only account numbers. The names come from the server, and only for those who may see the figures. The first 50 are listed by name.
+  - An admin signed in as someone doesn't count as that person.
+  - It needs the Reverb server: see [Online now](#online-now-optional). Without it, the card says that live presence is off.
 - **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), roles, AI credits this month and when they signed up.
   - Search by name or email, and filter by plan or role.
   - Whoever may change plans and roles can do so for others, never for their own roles. Only admins hand out or take away Admin.
@@ -443,6 +447,16 @@ Payments run on your own [Stripe](https://stripe.com) account. A Stripe account 
    Paying only shows once the signing secret is set, and until then `/stripe/webhook` refuses every request, so nobody can post a made-up payment.
 
 Pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
+
+### Online now (optional)
+
+"Online now" on the admin dashboard runs on [Laravel Reverb](https://reverb.laravel.com), a WebSocket server that comes with the app and runs in its own container. Nothing leaves your machine.
+
+1. In `.env`, set `BROADCAST_CONNECTION=reverb` and fill in `REVERB_APP_ID`, `REVERB_APP_KEY` and `REVERB_APP_SECRET` with any random letters and digits, such as the output of `openssl rand -hex 16`. Keep `.env` out of Git.
+2. Start the server with the rest: `docker compose --profile realtime up -d`.
+3. Restart the app and Vite so they pick up the settings: `docker compose restart app vite`.
+
+The app reaches the server as `reverb:8080` and the browser as `localhost:8080`; on a server, point the `VITE_REVERB_*` settings at its public address and use `https`.
 
 ## Checks
 
