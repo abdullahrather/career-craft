@@ -52,6 +52,17 @@
         @endif
     </section>
 
+    @if ($coachQuestions !== [])
+        <section class="card flex flex-col gap-3" aria-labelledby="group-coach">
+            <h2 id="group-coach" class="card-title">{{ __('From your coaches') }}</h2>
+            <ol class="flex list-decimal flex-col gap-2 pl-5 text-sm">
+                @foreach ($coachQuestions as $question)
+                    <li class="wrap-break-word">{{ $question }}</li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
+
     @foreach ($bank as $group => $questions)
         <section class="card flex flex-col gap-3" aria-labelledby="group-{{ $group }}">
             <h2 id="group-{{ $group }}" class="card-title">{{ $groups[$group] }}</h2>

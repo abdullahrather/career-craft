@@ -133,6 +133,24 @@ final class Workspace extends Model
         return $this->belongsToMany(User::class, 'workspace_candidates');
     }
 
+    /** @return HasMany<WorkspaceTemplate, $this> */
+    public function templates(): HasMany
+    {
+        return $this->hasMany(WorkspaceTemplate::class);
+    }
+
+    /** @return HasMany<WorkspaceQuestion, $this> */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(WorkspaceQuestion::class);
+    }
+
+    /** The workspace that looks after $candidate, if one does. */
+    public static function lookingAfter(User $candidate): ?self
+    {
+        return self::query()->whereHas('candidates', fn ($query) => $query->whereKey($candidate->id))->first();
+    }
+
     /** @return HasMany<WorkspaceInvitation, $this> */
     public function invitations(): HasMany
     {

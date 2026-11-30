@@ -62,7 +62,7 @@
                 </select>
                 @error('target') <span class="field-error">{{ $message }}</span> @enderror
             </label>
-            <x-wire.textarea model="body" :label="$kind === \App\Models\ReviewNote::SUGGESTION ? __('New wording') : __('Note')" rows="4" />
+            <x-wire.textarea model="wording" :label="$kind === \App\Models\ReviewNote::SUGGESTION ? __('New wording') : __('Note')" rows="4" />
             <button type="submit" class="button button-primary self-start" wire:loading.attr="disabled" wire:target="add">{{ __('Add the note') }}</button>
         </form>
     @endif
