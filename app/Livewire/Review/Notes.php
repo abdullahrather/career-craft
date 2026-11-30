@@ -37,6 +37,9 @@ final class Notes extends Component
 
     public string $body = '';
 
+    /** The wording last put in the box from a chosen text, so switching texts replaces it unless the coach changed it. */
+    public string $prefilled = '';
+
     public function mount(string $type, int $documentId): void
     {
         abort_unless(in_array($type, ['resume', 'letter'], true), 404);
@@ -45,12 +48,13 @@ final class Notes extends Component
         $this->document();
     }
 
-    /** Choosing a text to reword starts the suggestion from its current wording. */
+    /** Choosing a text to reword starts the suggestion from its current wording, unless the coach already wrote their own. */
     public function updatedTarget(): void
     {
         $text = $this->text();
-        if ($this->kind === ReviewNote::SUGGESTION && $text !== null && trim($this->body) === '') {
-            $this->body = $text['text'];
+        $untouched = trim($this->body) === '' || $this->body === $this->prefilled;
+        if ($this->kind === ReviewNote::SUGGESTION && $text !== null && $untouched) {
+            $this->body = $this->prefilled = $text['text'];
         }
     }
 
@@ -92,7 +96,7 @@ final class Notes extends Component
             'body' => $this->body,
             'status' => ReviewNote::OPEN,
         ]);
-        $this->reset('target', 'body');
+        $this->reset('target', 'body', 'prefilled');
     }
 
     /** A coach takes back one of their notes the candidate hasn't answered yet. */

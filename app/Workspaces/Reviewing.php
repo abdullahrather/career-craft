@@ -109,10 +109,8 @@ final class Reviewing
             $value[$index] = $note->body;
         } elseif (is_string($value) && trim($value) === $note->original) {
             $value = $note->body;
-        } elseif ($target instanceof CoverLetter && $field === 'body' && is_string($value) && str_contains($value, $note->original)) {
-            // One paragraph of the letter.
-            $position = (int) strpos($value, $note->original);
-            $value = substr_replace($value, $note->body, $position, strlen($note->original));
+        } elseif ($target instanceof CoverLetter && $field === 'body' && is_string($value) && ($paragraphs = self::replaceParagraph($value, $note->original, $note->body)) !== null) {
+            $value = $paragraphs;
         } else {
             return false;
         }
@@ -121,6 +119,25 @@ final class Reviewing
         $target->save();
 
         return true;
+    }
+
+    /**
+     * The letter with the whole paragraph that reads $original replaced, split the way texts()
+     * splits it, so the same words inside another paragraph stay. Null if no paragraph reads so.
+     */
+    private static function replaceParagraph(string $body, string $original, string $replacement): ?string
+    {
+        // Paragraphs at even positions, the blank lines between them at odd ones.
+        $parts = preg_split('/(\R\s*\R)/', $body, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0 && trim($part) === $original) {
+                $parts[$index] = $replacement;
+
+                return implode('', $parts);
+            }
+        }
+
+        return null;
     }
 
     /** The profile entry or letter a note is about, only if it belongs to the note's candidate. */

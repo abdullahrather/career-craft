@@ -95,6 +95,21 @@ describe('A coach reviewing a CV', function (): void {
         $panel->set('target', textKey($resume, 'I write PHP.'))->set('body', 'I write PHP.')->call('add')->assertHasErrors('body');
     });
 
+    it('starts a suggestion from the newly chosen text when the coach switches texts before editing', function (): void {
+        [$coach, $lena, , $resume] = reviewSetup();
+        coaching($coach, $lena);
+
+        $panel = Livewire::test(Notes::class, ['type' => 'resume', 'documentId' => $resume->id])
+            ->set('kind', ReviewNote::SUGGESTION)
+            ->set('target', textKey($resume, 'Made the queue faster'))
+            ->assertSet('body', 'Made the queue faster')
+            ->set('target', textKey($resume, 'Moved four services to Laravel'))
+            ->assertSet('body', 'Moved four services to Laravel');
+
+        // Wording the coach wrote is kept when they switch.
+        $panel->set('body', 'My own wording')->set('target', textKey($resume, 'I write PHP.'))->assertSet('body', 'My own wording');
+    });
+
     it('lets the coach take back their open notes only', function (): void {
         [$coach, $lena, , $resume] = reviewSetup();
         coaching($coach, $lena);
@@ -231,6 +246,20 @@ describe('Cover letters', function (): void {
 
         Livewire::actingAs($lena)->test(Notes::class, ['type' => 'letter', 'documentId' => $letter->id])->call('accept', ReviewNote::query()->sole()->id)->assertHasNoErrors();
         expect($letter->fresh()?->body)->toBe("Dear Ms Berg,\n\nYour queue platform is exactly the work I want to do next.\n\nKind regards");
+    });
+});
+
+describe('Cover letters, paragraph by paragraph', function (): void {
+    it('rewords the paragraph itself, not the same words inside another one', function (): void {
+        [$coach, $lena] = reviewSetup();
+        $letter = readyLetter($lena, ['body' => "I wanted to say thank you. Thank you.\n\nThank you.\n\nKind regards"]);
+        $note = $letter->reviewNotes()->create([
+            'user_id' => $lena->id, 'author_id' => $coach->id, 'kind' => ReviewNote::SUGGESTION, 'target_type' => CoverLetter::class, 'target_id' => $letter->id,
+            'field' => 'body', 'label' => 'Letter', 'original' => 'Thank you.', 'body' => 'Thank you for your time.', 'status' => ReviewNote::OPEN,
+        ]);
+
+        expect(Reviewing::apply($note))->toBeTrue()
+            ->and($letter->fresh()?->body)->toBe("I wanted to say thank you. Thank you.\n\nThank you for your time.\n\nKind regards");
     });
 });
 
