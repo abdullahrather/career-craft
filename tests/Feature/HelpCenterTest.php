@@ -64,6 +64,16 @@ describe('The help center', function (): void {
         $this->withSession(['locale' => 'en'])->get(route('help'))->assertSee('Tailor a CV to a job')->assertDontSee('Einen Lebenslauf anpassen');
     });
 
+    it('sums each article up on its card as plain text, escaped once', function (): void {
+        article(['body' => "Click **\"Save\"** & continue.\n\n<b>Bold?</b>"]);
+
+        $this->get(route('help'))
+            ->assertSee('Click "Save" & continue.')
+            ->assertSee('<b>Bold?</b>')
+            ->assertDontSee('&amp;quot;', false)
+            ->assertDontSee('&amp;amp;', false);
+    });
+
     it('shows an article as formatted text, keeping any HTML or script links in it harmless', function (): void {
         article(['body' => "## Steps\n\n<script>alert(1)</script>\n\n[Open](javascript:alert(1)) and [the guide](https://example.com/guide)"]);
 

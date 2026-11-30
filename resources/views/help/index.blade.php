@@ -12,7 +12,7 @@
                 <li>
                     <a href="{{ route('help.show', ['slug' => $article->slug]) }}" class="card block h-full hover:border-brand-400 dark:hover:border-brand-600">
                         <h2 class="font-semibold">{{ $article->title }}</h2>
-                        <p class="muted mt-2 line-clamp-2 text-sm">{{ \Illuminate\Support\Str::limit(strip_tags(\App\Support\Content::html($article->body)), 160) }}</p>
+                        <p class="muted mt-2 line-clamp-2 text-sm">{{ $article->excerpt() }}</p>
                     </a>
                 </li>
             @endforeach
