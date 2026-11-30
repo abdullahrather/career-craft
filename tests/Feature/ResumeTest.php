@@ -274,3 +274,19 @@ describe('Templates for a field or career stage', function (): void {
             ->and(ResumeDocument::boldFigures('Led 4 people since 2019'))->toBe('Led 4 people since 2019');
     });
 });
+
+it('keeps every template free of positioned elements, which PDF readers move to the end of the text', function (string $template): void {
+    $css = (string) file_get_contents(resource_path("views/resumes/templates/{$template}.blade.php"));
+
+    expect($css)->not->toMatch('/position:\s*(absolute|relative|fixed|sticky)/');
+})->with(array_keys(Resume::TEMPLATES));
+
+it('puts the classic CV\'s photo after the name, so the name is read first', function (): void {
+    Storage::fake('local');
+    $user = candidate();
+    Storage::disk('local')->put('photos/lena.jpg', 'jpeg');
+    $user->careerProfile()->forceFill(['photo_path' => 'photos/lena.jpg'])->save();
+    $html = cvPage($user, resumeFor($user, 'classic', settings: ['photo' => true])->id)->getContent();
+
+    expect(strpos($html, 'class="photo"'))->toBeGreaterThan(strpos($html, '<h1>Lena Brandt</h1>'));
+});
