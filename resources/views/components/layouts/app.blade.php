@@ -15,6 +15,7 @@
     ];
     if (auth()->user()?->can('admin')) {
         $links[] = ['admin.ai', __('AI settings'), 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z'];
+        $links[] = ['filament.admin.pages.dashboard', __('Admin panel'), 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'];
     }
 @endphp
 
@@ -25,6 +26,16 @@
     <x-layouts.head :title="$title" />
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+    {{-- An admin signed in as this person to help them sees whose account this is, and the way back. --}}
+    @if (session()->has(\App\Http\Controllers\ImpersonationController::SESSION_KEY))
+        <div class="print:hidden flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-100 px-4 py-2 text-sm text-amber-950 dark:bg-amber-900 dark:text-amber-50" role="status">
+            <p>{{ __('You are signed in as :name (:email) to help them.', ['name' => auth()->user()?->name, 'email' => auth()->user()?->email]) }}</p>
+            <form method="POST" action="{{ route('impersonation.stop') }}">
+                @csrf
+                <button type="submit" class="font-semibold underline">{{ __('Back to my account') }}</button>
+            </form>
+        </div>
+    @endif
     <div class="lg:flex">
         <aside class="print:hidden border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
             <div class="flex items-center justify-between px-5 py-4 lg:py-6">

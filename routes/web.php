@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InsightsController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\LocaleController;
@@ -145,6 +146,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/letters/{id}/pdf/{with}', [LetterController::class, 'download'])->whereNumber('id')->whereIn('with', ['letter', 'cv'])->name('letters.download');
 
     Route::view('/admin/ai', 'admin.ai')->middleware('can:admin')->name('admin.ai');
+
+    // An admin signing in as someone to help them: a signed link from the admin panel, after confirming their password.
+    Route::get('/admin/impersonate/{user}', [ImpersonationController::class, 'start'])->whereNumber('user')->middleware(['can:admin', 'signed', 'password.confirm'])->name('impersonation.start');
+    Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 
     // The CV photo is private: only its owner sees it.
     Route::get('/profile/photo', function (): StreamedResponse {

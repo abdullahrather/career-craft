@@ -287,6 +287,15 @@ docker compose exec app php artisan careercraft:code-batches
 - **A Lifetime code** grants Lifetime at once. A Pro subscription that would charge again is cancelled, so it ends with the month already paid. Someone already on Lifetime keeps the code to pass on.
 - **A discount code** needs payments through Stripe. It takes its percentage (1 to 99) off the next payment, either Pro's first month or Lifetime, with one Stripe coupon per batch, shown to the customer as "Discount code". It is used up once Stripe confirms that payment, so an abandoned checkout leaves it for the next one. A person can hold one discount at a time.
 
+## Admin panel
+
+Admins (made with `php artisan careercraft:admin you@example.com`) get an **Admin panel** link in the sidebar, which opens a [Filament](https://filamentphp.com) panel at `/admin`. It uses the normal sign-in, including two-factor login, and only admins get in.
+
+- **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), whether they're an admin, their AI credits this month and when they signed up. Search by name or email, and filter by plan or admins. An admin can change a plan or admin rights, though not their own admin rights.
+- **AI usage:** requests, tokens in and out, and cost per person, provider and model, for this month, last month or all time. Costs use the token prices set in AI settings when each request was made.
+- **Sign in as:** an admin can sign in as someone to see what they see and help them. They confirm their password first, and the link only works from the panel and for 10 minutes. A banner shows whose account it is, with **Back to my account**. Admins can't be signed in as, and the admin's password confirmation doesn't carry over to the other account.
+- **Audit log:** each sign-in-as, and every change to a plan or to admin rights, is recorded: who, what, to whom, when and from which IP address.
+
 ## Stack
 
 | Part | Choice |
