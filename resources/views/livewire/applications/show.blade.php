@@ -26,7 +26,9 @@
                 @if ($application->url !== null)
                     <a href="{{ $application->url }}" class="link text-sm" target="_blank" rel="noopener noreferrer nofollow">{{ __('The job online') }} ↗</a>
                 @endif
-                <a href="{{ route('applications.practice', ['id' => $application->id]) }}" class="link text-sm" wire:navigate>{{ __('Practise for the interview') }}</a>
+                @feature(\App\Admin\Flags::INTERVIEW_PREP)
+                    <a href="{{ route('applications.practice', ['id' => $application->id]) }}" class="link text-sm" wire:navigate>{{ __('Practise for the interview') }}</a>
+                @endfeature
                 <a href="{{ route('applications.brief', ['id' => $application->id]) }}" class="link text-sm" wire:navigate>{{ __('Company brief') }}</a>
             </div>
             @if (session('saved'))

@@ -32,6 +32,8 @@ final class Access
 
     public const string ROLES = 'roles.manage';
 
+    public const string FLAGS = 'flags.manage';
+
     /** What support may do from the start. */
     public const array SUPPORT_PERMISSIONS = [self::VIEW_USERS, self::IMPERSONATE, self::AUDIT];
 
@@ -46,6 +48,7 @@ final class Access
             self::SETTINGS => __('Change the AI settings'),
             self::AUDIT => __('See the audit log'),
             self::ROLES => __('Manage roles'),
+            self::FLAGS => __('Switch parts of the app on and off'),
         ];
     }
 

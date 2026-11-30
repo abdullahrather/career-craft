@@ -13,6 +13,9 @@
         ['portfolio', __('Portfolio'), 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'],
         ['settings', __('Settings'), 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
     ];
+    // Parts of the app switched off for this person leave the sidebar too.
+    $flagged = ['discover' => \App\Admin\Flags::DISCOVER, 'apply-queue' => \App\Admin\Flags::APPLY_QUEUE, 'insights' => \App\Admin\Flags::INSIGHTS, 'portfolio' => \App\Admin\Flags::PORTFOLIO];
+    $links = array_values(array_filter($links, fn (array $link): bool => ! isset($flagged[$link[0]]) || \Laravel\Pennant\Feature::active($flagged[$link[0]])));
     if (auth()->user()?->can(\App\Admin\Access::SETTINGS)) {
         $links[] = ['admin.ai', __('AI settings'), 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z'];
     }

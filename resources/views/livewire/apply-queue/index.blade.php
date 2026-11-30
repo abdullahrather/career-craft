@@ -8,7 +8,9 @@
             <h2 id="queue" class="card-title">{{ __('In the queue') }}</h2>
             @if ($open->isEmpty())
                 <p class="muted mt-2 text-sm">{{ __('Nothing queued. On Find jobs, press "Queue" on a job: it is analysed, and gets a tailored CV and a letter for you to review.') }}</p>
-                <a href="{{ route('discover') }}" class="button mt-4" wire:navigate>{{ __('Find jobs') }}</a>
+                @feature(\App\Admin\Flags::DISCOVER)
+                    <a href="{{ route('discover') }}" class="button mt-4" wire:navigate>{{ __('Find jobs') }}</a>
+                @endfeature
             @else
                 <ul class="mt-4 flex flex-col gap-3">
                     @foreach ($open as $item)

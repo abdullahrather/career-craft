@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\AuditLogs;
 
 use App\Admin\Access;
+use App\Admin\Flags;
 use App\Billing\Plans;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
 use App\Models\AuditLog;
@@ -109,6 +110,7 @@ final class AuditLogResource extends Resource
             AuditLog::ROLES_CHANGED => self::list($details['from'] ?? [], Access::roleLabel(...)).' → '.self::list($details['to'] ?? [], Access::roleLabel(...)),
             AuditLog::ROLE_SAVED => Access::roleLabel($text($details['name'] ?? null)).': '.self::list($details['permissions'] ?? [], fn (string $permission): string => Access::permissions()[$permission] ?? $permission),
             AuditLog::ROLE_DELETED => Access::roleLabel($text($details['name'] ?? null)),
+            AuditLog::FLAG_CHANGED => (Flags::features()[$text($details['feature'] ?? null)]['name'] ?? $text($details['feature'] ?? null)).': '.(Flags::states()[$text($details['from'] ?? null)] ?? '–').' → '.(Flags::states()[$text($details['to'] ?? null)] ?? '–'),
             default => '',
         };
     }

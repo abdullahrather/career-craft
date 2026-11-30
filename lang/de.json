@@ -1307,5 +1307,19 @@
     "What this role may do": "Was diese Rolle darf",
     "May": "Darf",
     "Everything": "Alles",
-    "A role opens this panel; each one allows what is set under Roles. You can't change your own roles.": "Eine Rolle öffnet diesen Bereich; jede erlaubt, was unter Rollen eingestellt ist. Ihre eigenen Rollen können Sie nicht ändern."
+    "A role opens this panel; each one allows what is set under Roles. You can't change your own roles.": "Eine Rolle öffnet diesen Bereich; jede erlaubt, was unter Rollen eingestellt ist. Ihre eigenen Rollen können Sie nicht ändern.",
+    "Interview prep": "Interview-Vorbereitung",
+    "Job search across the job sources, company boards, saved searches and their alert emails.": "Die Jobsuche über die Jobquellen, Firmenseiten, gespeicherte Suchen und deren E-Mail-Benachrichtigungen.",
+    "Queuing jobs to get a tailored CV and letter ready for each.": "Jobs in die Warteschlange stellen, damit für jeden ein angepasster Lebenslauf und ein Anschreiben vorbereitet werden.",
+    "The portfolio editor and the public portfolio pages.": "Der Portfolio-Editor und die öffentlichen Portfolio-Seiten.",
+    "Practice questions and mock interviews for an application.": "Übungsfragen und Probeinterviews zu einer Bewerbung.",
+    "The statistics about the job search.": "Die Statistiken zur Jobsuche.",
+    "The browser extension and the settings card that connects it.": "Die Browser-Erweiterung und die Einstellungskarte, die sie verbindet.",
+    "Everyone": "Alle",
+    "Team only": "Nur das Team",
+    "Nobody": "Niemand",
+    "Switch parts of the app on and off": "Teile der App ein- und ausschalten",
+    "Switched a part of the app": "Einen Teil der App umgeschaltet",
+    "Feature flags": "Funktionsschalter",
+    "A part that is off leaves the menu, and its pages answer \"not found\". \"Team only\" lets everyone with a role try it first.": "Ein ausgeschalteter Teil verschwindet aus dem Menü, und seine Seiten antworten mit „nicht gefunden“. „Nur das Team“ lässt alle mit einer Rolle ihn zuerst ausprobieren."
 }
