@@ -75,6 +75,9 @@ Artisan::command('careercraft:codes {name : A name for the batch, such as market
     $expiresAt = $expires !== null && Carbon::canBeCreatedFromFormat($expires, 'Y-m-d') ? Carbon::createFromFormat('Y-m-d', $expires)?->endOfDay() : null;
     $problem = match (true) {
         CodeBatch::query()->where('name', $name)->exists() => "There is a batch called {$name} already.",
+        // Each batch gets its own file, named after it: two names alike but for case or spaces would share one.
+        Str::slug($name) === '' => 'The name needs letters or digits, for the file name.',
+        CodeBatch::query()->pluck('name')->contains(fn (string $other): bool => Str::slug($other) === Str::slug($name)) => 'Another batch has the same file name, codes/'.Str::slug($name).'.csv. Choose a name that differs by more than case, spaces or dashes.',
         ! ctype_digit($count) || (int) $count < 1 || (int) $count > 10000 => 'The count must be a whole number from 1 to 10000.',
         $this->option('lifetime') === ($percent !== null) => 'Choose either --lifetime or --percent.',
         $percent !== null && (! ctype_digit($percent) || (int) $percent < 1 || (int) $percent > 99) => 'The percentage must be a whole number from 1 to 99.',

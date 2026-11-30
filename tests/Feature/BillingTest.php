@@ -316,6 +316,8 @@ describe('Making codes', function (): void {
         expect(CodeBatch::query()->count())->toBe(1);
     })->with([
         'a name in use' => [['name' => 'taken', '--lifetime' => true], 'There is a batch called taken already.'],
+        'the same file name' => [['name' => 'Taken!', '--lifetime' => true], 'Another batch has the same file name, codes/taken.csv.'],
+        'no file name' => [['name' => '!!!', '--lifetime' => true], 'The name needs letters or digits, for the file name.'],
         'no codes' => [['count' => 0, '--lifetime' => true], 'The count must be a whole number from 1 to 10000.'],
         'neither kind' => [[], 'Choose either --lifetime or --percent.'],
         'both kinds' => [['--lifetime' => true, '--percent' => 10], 'Choose either --lifetime or --percent.'],
