@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * A question someone sent the team, with the messages back and forth. It waits for the team
@@ -44,6 +45,24 @@ final class SupportTicket extends Model
     public const int SUBJECT_MAX = 150;
 
     public const int BODY_MAX = 5000;
+
+    /** Messages a person may send in an hour, new questions and replies together: each can email the whole team. */
+    public const int MESSAGES_PER_HOUR = 10;
+
+    /**
+     * Counts one message from the person, or says when they may send again (null when they may now).
+     * Used before their message is saved, so a script can't flood the team's inboxes.
+     */
+    public static function throttle(User $user): ?string
+    {
+        $key = "support-messages:{$user->id}";
+        if (RateLimiter::tooManyAttempts($key, self::MESSAGES_PER_HOUR)) {
+            return __('You sent many messages in a short time. Try again in :minutes minutes.', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]);
+        }
+        RateLimiter::hit($key, 3600);
+
+        return null;
+    }
 
     /** @return array<string, string> Each status, as people see it. */
     public static function statuses(): array

@@ -289,7 +289,7 @@ docker compose exec app php artisan careercraft:code-batches
 
 ## Support
 
-**Support** in the sidebar is where people ask the team a question. They see their questions with their status, read the answers and reply there, and get each answer by email too. They can close a question, and replying opens it again. The team answers in the [admin panel](#admin-panel).
+**Support** in the sidebar is where people ask the team a question. They see their questions with their status, read the answers and reply there, and get each answer by email too. They can close a question, and replying opens it again. Each person can send 10 messages an hour, new questions and replies together, so nobody floods the team's inboxes. The team answers in the [admin panel](#admin-panel).
 
 ## Admin panel
 

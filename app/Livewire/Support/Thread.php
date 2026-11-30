@@ -23,6 +23,12 @@ final class Thread extends Component
     {
         $this->body = trim($this->body);
         $this->validate(['body' => ['required', 'string', 'max:'.SupportTicket::BODY_MAX]], attributes: ['body' => __('Message')]);
+        $wait = SupportTicket::throttle($this->user());
+        if ($wait !== null) {
+            $this->addError('body', $wait);
+
+            return;
+        }
 
         $this->ticket()->reply($this->user(), $this->body);
         $this->reset('body');

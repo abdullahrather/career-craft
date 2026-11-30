@@ -115,6 +115,31 @@ describe('Asking the team', function (): void {
         expect($ticket->fresh()?->status)->toBe(SupportTicket::OPEN);
     });
 
+    it('limits how many messages a person sends in an hour, new questions and replies together', function (): void {
+        $support = User::factory()->create();
+        $support->assignRole(Access::SUPPORT);
+        $user = candidate();
+        $ticket = ticketFrom($user);
+        $form = Livewire::actingAs($user)->test(Tickets::class);
+        foreach (range(1, SupportTicket::MESSAGES_PER_HOUR - 1) as $i) {
+            $form->set('subject', "Question {$i}")->set('body', 'Hello')->call('send')->assertHasNoErrors();
+        }
+        Livewire::actingAs($user)->test(Thread::class, ['ticketId' => $ticket->id])->set('body', 'One more thing')->call('reply')->assertHasNoErrors();
+        Notification::fake();
+
+        Livewire::actingAs($user)->test(Tickets::class)->set('subject', 'Too many')->set('body', 'Hello')->call('send')
+            ->assertHasErrors('body')
+            ->assertSee('Try again in 60 minutes.');
+        Livewire::actingAs($user)->test(Thread::class, ['ticketId' => $ticket->id])->set('body', 'And another')->call('reply')->assertHasErrors('body');
+
+        expect(SupportTicket::query()->count())->toBe(SupportTicket::MESSAGES_PER_HOUR)
+            ->and($ticket->messages()->count())->toBe(2);
+        Notification::assertNothingSent();
+
+        $this->travel(61)->minutes();
+        Livewire::actingAs($user)->test(Thread::class, ['ticketId' => $ticket->id])->set('body', 'An hour later')->call('reply')->assertHasNoErrors();
+    });
+
     it('shows the Support link in the sidebar', function (): void {
         $this->actingAs(candidate())->get(route('dashboard'))->assertSee(route('support'));
     });

@@ -25,6 +25,12 @@ final class Tickets extends Component
             'subject' => ['required', 'string', 'max:'.SupportTicket::SUBJECT_MAX],
             'body' => ['required', 'string', 'max:'.SupportTicket::BODY_MAX],
         ], attributes: ['subject' => __('Subject'), 'body' => __('Message')]);
+        $wait = SupportTicket::throttle($this->user());
+        if ($wait !== null) {
+            $this->addError('body', $wait);
+
+            return;
+        }
 
         $ticket = SupportTicket::start($this->user(), $this->subject, $this->body);
         $this->redirectRoute('support.show', ['id' => $ticket->id], navigate: true);

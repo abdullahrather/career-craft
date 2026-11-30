@@ -1394,5 +1394,6 @@
     "Your questions": "Deine Fragen",
     "None yet.": "Noch keine.",
     "from :name": "von :name",
-    "Ask the team anything about CareerCraft. You get the answer here and by email.": "Frag das Team alles zu CareerCraft. Die Antwort bekommst du hier und per E-Mail."
+    "Ask the team anything about CareerCraft. You get the answer here and by email.": "Frag das Team alles zu CareerCraft. Die Antwort bekommst du hier und per E-Mail.",
+    "You sent many messages in a short time. Try again in :minutes minutes.": "Du hast in kurzer Zeit viele Nachrichten geschickt. Versuch es in :minutes Minuten noch einmal."
 }
