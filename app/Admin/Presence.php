@@ -6,6 +6,7 @@ namespace App\Admin;
 
 use App\Http\Controllers\ImpersonationController;
 use App\Models\User;
+use App\Workspaces\Coaching;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -23,6 +24,6 @@ final class Presence
     /** Whether this page joins the channel. */
     public static function joins(): bool
     {
-        return self::enabled() && Auth::user() instanceof User && ! session()->has(ImpersonationController::SESSION_KEY);
+        return self::enabled() && Auth::user() instanceof User && ! session()->has(ImpersonationController::SESSION_KEY) && ! Coaching::active();
     }
 }

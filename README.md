@@ -293,6 +293,20 @@ docker compose exec app php artisan careercraft:code-batches
 
 The same page takes **feedback**: an idea, something that isn't working, or something they like. The team reads it in the admin panel but doesn't answer it. Each person can send 5 an hour.
 
+## Workspaces
+
+For career coaches, agencies and university career services. Anyone can start a workspace from **Settings**, and it then gets its own page in the sidebar.
+
+- **Candidates:** the workspace adds the people it helps by name and email. Each gets a new account that the workspace looks after.
+  - The account's address stays unconfirmed and it has no password anyone knows, so it gets no emails.
+  - The person can take the account over later with **Forgot your password?**.
+  - An address that already has an account can't be added.
+- **Progress:** the workspace page lists the candidates with their headline and how many CVs and applications each has.
+- **Working in an account:** **Open** switches into the candidate's account to work in their profile, CVs, letters and applications. A banner says whose account it is, with **Back to the workspace**.
+  - The account itself stays the candidate's: settings, password, two-factor login, email confirmation, plan and payments are out of reach, and Settings leaves the sidebar.
+  - Opening an account and going back both go into the audit log.
+  - The coach doesn't count as the candidate being active, or online now.
+
 ## Help center and updates
 
 Two public pages, linked in the landing page's menu and at the foot of the app's sidebar:
@@ -337,7 +351,7 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - They confirm their password first, and the link only works from the panel and for 10 minutes.
   - A banner shows whose account it is, with **Back to my account**, even on the email confirmation page.
   - No one on the team can be signed in as, and the confirmed password doesn't carry over to the other account.
-- **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, saved or deleted role, and switched feature flag. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
+- **Audit log:** a read-only list of each sign-in-as, plan change, change to someone's roles, saved or deleted role, switched feature flag, support ticket assignment or status change, and candidate account opened from a workspace. Each entry says who, what, to whom, the details ("Free → Pro") and when, with the IP address, filterable by what and by who.
 - **Feature flags:** parts of the app can be switched for **everyone**, **the team only** (so everyone with a role can try them first) or **nobody**.
   - The parts are Find jobs (with saved searches and their alert emails), the apply queue, portfolios (the editor and the public pages), interview prep, insights and the browser extension (its API and settings card).
   - A part that is off leaves the menu and the links to it, its pages and the extension's API answer "not found", and job alerts wait until it is back on.
