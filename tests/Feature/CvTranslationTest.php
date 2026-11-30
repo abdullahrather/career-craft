@@ -258,6 +258,23 @@ describe('The translation card', function (): void {
             ->and($plain->fresh()->status)->toBe(TailoredChange::REJECTED);
     });
 
+    it('moves an accepted translation out of the review list, and says when nothing is left', function (): void {
+        $user = candidate();
+        $resume = resumeFor($user, settings: ['hidden' => ['summary', 'experiences', 'educations', 'languages']]);
+        $resume->update(['language' => 'de']);
+        $user->careerProfile()->update(['headline' => 'Product designer']);
+        $translation = translated($resume, 'Product designer', 'Produktdesignerin', TailoredChange::READY);
+
+        $card = Livewire::actingAs($user)->test(Translation::class, ['resumeId' => $resume->id])
+            ->assertSeeHtml('wire:click="accept('.$translation->id.')"')
+            ->call('accept', $translation->id);
+
+        $card->assertDontSeeHtml('wire:click="accept('.$translation->id.')"')
+            ->assertSee('One translation accepted')
+            ->assertSee('All texts on this CV are in German.')
+            ->assertSeeHtml('wire:click="reject('.$translation->id.')"');
+    });
+
     it('lists what the AI kept as it was, and lets the candidate translate it after all', function (): void {
         $user = candidate();
         $resume = resumeFor($user, language: 'de');

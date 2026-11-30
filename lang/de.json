@@ -1241,5 +1241,7 @@
     "Save and accept": "Speichern und übernehmen",
     "Write the translation, in at most 5,000 characters.": "Schreiben Sie die Übersetzung, mit höchstens 5.000 Zeichen.",
     "{1} One text was kept as it was|[2,*] :count texts were kept as they were": "{1} Ein Text wurde beibehalten|[2,*] :count Texte wurden beibehalten",
-    "The AI found these already fit a CV in :language. Edit any that should change.": "Laut KI passen diese schon in einen Lebenslauf auf :language. Bearbeiten Sie alle, die sich ändern sollen."
+    "The AI found these already fit a CV in :language. Edit any that should change.": "Laut KI passen diese schon in einen Lebenslauf auf :language. Bearbeiten Sie alle, die sich ändern sollen.",
+    "All texts on this CV are in :language.": "Alle Texte in diesem Lebenslauf sind auf :language.",
+    "{1} One translation accepted|[2,*] :count translations accepted": "{1} Eine Übersetzung übernommen|[2,*] :count Übersetzungen übernommen"
 }
