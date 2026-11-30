@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Livewire\Profile\Completeness;
+use App\Livewire\Profile\EntrySection;
 use App\Livewire\Profile\Experiences;
 use App\Livewire\Profile\Languages;
 use App\Livewire\Profile\Links;
@@ -208,4 +209,13 @@ describe('Profile strength', function (): void {
         $user->careerProfile()->update(['headline' => 'Backend developer']);
         $panel->dispatch('profile-changed')->assertSee('10%');
     });
+});
+
+it('brings the form into view when adding or editing an entry, and leaves the page alone otherwise', function (): void {
+    $user = User::factory()->create();
+    $link = $user->careerProfile()->links()->create(['label' => 'GitHub', 'url' => 'https://github.com/example', 'position' => 1]);
+
+    Livewire::actingAs($user)->test(Links::class)->call('add')->assertJs(EntrySection::SHOW_FORM);
+    Livewire::actingAs($user)->test(Links::class)->call('edit', $link->id)->assertJs(EntrySection::SHOW_FORM);
+    Livewire::actingAs($user)->test(Links::class)->call('move', $link->id, 1)->assertNoJs();
 });
