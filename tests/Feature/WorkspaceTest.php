@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Admin\Presence;
 use App\Http\Controllers\ImpersonationController;
+use App\Livewire\Settings\Extension;
+use App\Livewire\Settings\RedeemCode;
 use App\Livewire\Workspace\Manage;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -176,13 +178,27 @@ describe('Working in a candidate\'s account', function (): void {
         $this->post(route('verification.send'))->assertForbidden();
     });
 
+    it('refuses the candidate\'s settings components, even replayed from the coach\'s own page', function (): void {
+        $coach = coachWithWorkspace();
+        $lena = candidateOf($coach);
+        // Loaded on the coach's own Settings page, then sent again from inside Lena's account.
+        $extension = Livewire::test(Extension::class);
+        $redeem = Livewire::test(RedeemCode::class);
+        $this->actingAs($lena)->withSession([Coaching::SESSION_KEY => $coach->id]);
+
+        $extension->call('create')->assertForbidden();
+        $redeem->call('redeem')->assertForbidden();
+        expect($lena->tokens()->count())->toBe(0);
+        Livewire::test(Extension::class)->assertForbidden();
+    });
+
     it('starts no workspace and adds no candidates for the candidate\'s account', function (): void {
         $coach = coachWithWorkspace();
         $lena = candidateOf($coach);
         $this->post(route('coaching.open', ['candidate' => $lena->id]));
 
         $this->get(route('workspace'))->assertForbidden();
-        Livewire::test(Manage::class)->set('workspaceName', 'Lena\'s own')->call('start')->assertForbidden();
+        Livewire::test(Manage::class)->assertForbidden();
         expect(Coaching::workspaceOf($lena))->toBeNull()
             ->and(Workspace::query()->count())->toBe(1);
 
