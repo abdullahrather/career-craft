@@ -38,6 +38,14 @@ final class Coaching
         return session()->has(self::SESSION_KEY);
     }
 
+    /** The coach working in this account, if one is. */
+    public static function coach(): ?User
+    {
+        $id = session(self::SESSION_KEY);
+
+        return is_int($id) ? User::query()->find($id) : null;
+    }
+
     /** The workspace $member runs, if any. */
     public static function workspaceOf(User $member): ?Workspace
     {

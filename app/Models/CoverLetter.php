@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -93,5 +94,11 @@ final class CoverLetter extends Model
     protected function casts(): array
     {
         return ['flags' => 'array', 'confirmed' => 'array', 'checked' => 'boolean'];
+    }
+
+    /** @return MorphMany<ReviewNote, $this> A coach's notes on it. */
+    public function reviewNotes(): MorphMany
+    {
+        return $this->morphMany(ReviewNote::class, 'reviewable');
     }
 }

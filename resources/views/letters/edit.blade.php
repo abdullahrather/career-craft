@@ -10,6 +10,9 @@
     @endif
 
     <div class="mt-3">
+        @if (\App\Workspaces\Coaching::active() || $letter->reviewNotes()->exists())
+            <livewire:review.notes type="letter" :document-id="$letter->id" />
+        @endif
         <livewire:letters.editor :letter-id="$letter->id" />
     </div>
 </x-layouts.app>

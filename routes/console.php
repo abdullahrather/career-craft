@@ -17,6 +17,7 @@ use App\Models\JobListing;
 use App\Models\Mailbox;
 use App\Models\SavedSearch;
 use App\Models\User;
+use App\Workspaces\DemoWorkspace;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -42,6 +43,21 @@ Artisan::command('careercraft:admin {email} {--remove : Take admin rights away}'
 
     return 0;
 })->purpose('Make an account an admin, or take admin rights away');
+
+// Ten fictional candidates with CVs in a coach's workspace, to try coaching with.
+Artisan::command('careercraft:demo-workspace {email : The coach, who owns the workspace}', function (string $email): int {
+    $owner = User::query()->where('email', $email)->first();
+    if ($owner === null) {
+        $this->error("There is no account for {$email}.");
+
+        return 1;
+    }
+
+    $added = DemoWorkspace::fill($owner);
+    $this->info("Added {$added} fictional candidates to the workspace of {$email}.");
+
+    return 0;
+})->purpose('Fill a coach\'s workspace with ten fictional candidates');
 
 // Puts an account on a plan by hand, such as a Pro plan given for free.
 Artisan::command('careercraft:plan {email} {plan : free, pro or lifetime}', function (string $email, string $plan): int {
