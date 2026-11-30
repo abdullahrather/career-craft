@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Admin\Access;
 use App\Admin\Metrics;
 use App\Billing\Codes;
+use App\Filament\Widgets\BreakdownChart;
 use App\Filament\Widgets\CodeCohortChart;
 use App\Filament\Widgets\IndustryChart;
 use App\Filament\Widgets\PlatformStats;
@@ -111,6 +112,30 @@ describe('The figures', function (): void {
     });
 });
 
+describe('Target roles that are numbers', function (): void {
+    it('keeps a headline such as "911" as its own role, after the others', function (): void {
+        signedUpOn('2026-12-01', ['headline' => '911']);
+        signedUpOn('2026-12-01', ['headline' => 'Backend developer']);
+        signedUpOn('2026-12-01', ['headline' => 'Backend developer']);
+        signedUpOn('2026-12-01');
+
+        expect(Metrics::targetRoles())->toBe(['backend developer' => 2, '911' => 1, 'Not set' => 1]);
+    });
+});
+
+describe('A chart of people per group', function (): void {
+    it('works out its counts once per render', function (): void {
+        $admin = User::factory()->create();
+        $admin->assignRole(Access::ADMIN);
+        $this->actingAs($admin);
+        CountingChart::$calls = 0;
+
+        Livewire::test(CountingChart::class)->assertSee('No one yet.');
+
+        expect(CountingChart::$calls)->toBe(1);
+    });
+});
+
 describe('Industry on the profile', function (): void {
     it('is chosen from the list, and can be left out', function (): void {
         $user = candidate();
@@ -150,3 +175,16 @@ describe('The admin dashboard', function (): void {
         }
     });
 });
+
+/** A chart that counts how often its counts are worked out. */
+final class CountingChart extends BreakdownChart
+{
+    public static int $calls = 0;
+
+    protected function counts(): array
+    {
+        self::$calls++;
+
+        return [];
+    }
+}

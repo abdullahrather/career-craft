@@ -81,7 +81,7 @@ final class Metrics
      * People per industry, with those who haven't said, or never opened their profile,
      * under "Not set".
      *
-     * @return array<string, int> Industry name => people, biggest first.
+     * @return array<int|string, int> Industry name => people, biggest first.
      */
     public static function industries(): array
     {
@@ -107,20 +107,25 @@ final class Metrics
      * People per role they do or want, from the profile headline: its first part, in lower
      * case, so "Backend developer, PHP and Laravel" counts as "backend developer".
      *
-     * @return array<string, int> Role => people, biggest first, the rest under "Other roles".
+     * @return array<int|string, int> Role => people, biggest first, the rest under "Other roles".
      */
     public static function targetRoles(): array
     {
+        // Counted per headline in the database, so only the different headlines come to PHP to be read as roles.
+        $headlines = User::query()->leftJoin('profiles', 'profiles.user_id', '=', 'users.id')
+            ->selectRaw('profiles.headline as headline, count(*) as total')->groupBy('profiles.headline')->get();
         $roles = [];
         $unset = 0;
-        foreach (User::query()->leftJoin('profiles', 'profiles.user_id', '=', 'users.id')->pluck('profiles.headline') as $headline) {
+        foreach ($headlines as $row) {
+            $headline = $row->getAttribute('headline');
+            $total = self::number($row->getAttribute('total'));
             $role = self::role(is_string($headline) ? $headline : '');
             if ($role === '') {
-                $unset++;
+                $unset += $total;
 
                 continue;
             }
-            $roles[$role] = ($roles[$role] ?? 0) + 1;
+            $roles[$role] = ($roles[$role] ?? 0) + $total;
         }
         $ranked = self::ranked($roles, []);
         $top = array_slice($ranked, 0, self::TOP_ROLES, true);
@@ -132,15 +137,18 @@ final class Metrics
      * Groups biggest first, then by name, so the charts read the same each time; the
      * catch-all groups, such as "Not set", come last and only when they have anyone.
      *
-     * @param  array<string, int>  $groups
+     * A role such as "911" comes as a number key, so keys are compared as text and merged
+     * with +, which keeps them, rather than spread, which would renumber them.
+     *
+     * @param  array<int|string, int>  $groups
      * @param  array<string, int>  $last
-     * @return array<string, int>
+     * @return array<int|string, int>
      */
     private static function ranked(array $groups, array $last): array
     {
-        uksort($groups, fn (string $a, string $b): int => [$groups[$b], $a] <=> [$groups[$a], $b]);
+        uksort($groups, fn (int|string $a, int|string $b): int => [$groups[$b], (string) $a] <=> [$groups[$a], (string) $b]);
 
-        return [...$groups, ...array_filter($last)];
+        return $groups + array_filter($last);
     }
 
     /** A count from the database, which may come as a string. */
