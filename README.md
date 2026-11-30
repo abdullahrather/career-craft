@@ -8,7 +8,7 @@ An AI-assisted job search platform. You keep one structured career profile, and 
 
 One structured record of everything you have done, which every CV, cover letter and job match will be built from:
 
-- About you: headline, summary and contact details
+- About you: headline, the industry you work in or want to (optional), summary and contact details
 - Work experience, with achievements as the bullet points a CV shows
 - Education, skills with levels, projects, certificates, and languages at CEFR levels (A1 to C2, or native)
 - Links, such as LinkedIn or a portfolio
@@ -294,7 +294,16 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
 - **Roles:** each part of the panel needs a permission, and a role is a set of them.
   - **Admin** may do everything, including anything added later, and can't be changed or deleted.
   - **Support** starts with seeing users, signing in as them and reading the audit log.
-  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, and switch parts of the app on and off.
+  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, switch parts of the app on and off, and see the platform's figures.
+- **Dashboard figures:**
+  - Sign-ups today, in the last 7 and 30 days and in all.
+  - People active today and in the last 7 days.
+  - How many came with a code.
+  - A chart of sign-ups against active people over the last 30 days.
+  - Bar charts of people by industry, by target role and by code batch.
+  - **Active** means the person used the app that day: one row per person per day, with nothing about what they did, and an admin signed in as someone doesn't count.
+  - **Target role** is the first part of the profile headline, so "Backend developer, PHP and Laravel" and "Backend Developer at Elbwerk" both count as "backend developer". The top 10 are shown and the rest grouped.
+  - Seen by those with the "see the platform's figures" permission.
 - **Users:** everyone with an account, with their plan (Free, Pro or Lifetime, counting a Stripe subscription), roles, AI credits this month and when they signed up.
   - Search by name or email, and filter by plan or role.
   - Whoever may change plans and roles can do so for others, never for their own roles. Only admins hand out or take away Admin.

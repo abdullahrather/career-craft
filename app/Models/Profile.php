@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $user_id
  * @property string $headline
+ * @property string|null $industry A key of App\Support\Industries.
  * @property string|null $summary
  * @property string $email
  * @property string $phone
@@ -31,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property-read ProfileImport|null $import
  * @property-read User $user
  */
-#[Fillable(['headline', 'summary', 'email', 'phone', 'city', 'country', 'salary_expectation', 'notice_period', 'earliest_start', 'work_permit'])]
+#[Fillable(['headline', 'industry', 'summary', 'email', 'phone', 'city', 'country', 'salary_expectation', 'notice_period', 'earliest_start', 'work_permit'])]
 final class Profile extends Model
 {
     /** A summary shorter than this reads as unfinished. */

@@ -7,6 +7,7 @@ namespace App\Livewire\Profile;
 use App\Models\Profile;
 use App\Models\User;
 use App\Support\Countries;
+use App\Support\Industries;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -16,6 +17,8 @@ use Livewire\Component;
 final class PersonalDetails extends Component
 {
     public string $headline = '';
+
+    public string $industry = '';
 
     public string $summary = '';
 
@@ -33,6 +36,7 @@ final class PersonalDetails extends Component
     {
         $profile = $this->profile();
         $this->headline = $profile->headline;
+        $this->industry = (string) $profile->industry;
         $this->summary = (string) $profile->summary;
         $this->email = $profile->email;
         $this->phone = $profile->phone;
@@ -68,11 +72,13 @@ final class PersonalDetails extends Component
 
     public function save(): void
     {
-        $this->validate(self::rules(), attributes: self::labels());
+        // Industry isn't in rules(): a CV import has no industry to fill.
+        $this->validate([...self::rules(), 'industry' => ['nullable', Rule::in(array_keys(Industries::options()))]], attributes: [...self::labels(), 'industry' => __('Industry')]);
 
         // The properties are typed strings and have just passed validation.
         $this->profile()->update([
             'headline' => trim($this->headline),
+            'industry' => $this->industry !== '' ? $this->industry : null,
             'summary' => trim($this->summary) ?: null,
             'email' => trim($this->email),
             'phone' => trim($this->phone),
@@ -85,7 +91,7 @@ final class PersonalDetails extends Component
 
     public function render(): View
     {
-        return view('livewire.profile.personal-details', ['countries' => Countries::options()]);
+        return view('livewire.profile.personal-details', ['countries' => Countries::options(), 'industries' => Industries::options()]);
     }
 
     private function profile(): Profile
