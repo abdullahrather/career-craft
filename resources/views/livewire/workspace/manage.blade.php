@@ -9,7 +9,10 @@
             </form>
         </section>
     @else
-        <h2 class="text-xl font-semibold">{{ $workspace->name }}</h2>
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="text-xl font-semibold">{{ $workspace->name }}</h2>
+            <a href="{{ route('workspace.report') }}" class="link text-sm">{{ __('Progress report') }}</a>
+        </div>
         @if ($notice !== null)
             <p class="notice mt-4" role="status">{{ $notice }}</p>
         @endif

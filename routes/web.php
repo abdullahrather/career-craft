@@ -23,7 +23,10 @@ use App\Http\Controllers\StripeWebhookController;
 use App\Models\HelpArticle;
 use App\Models\ProductUpdate;
 use App\Models\User;
+use App\Models\Workspace;
 use App\Support\Content;
+use App\Workspaces\Coaching;
+use App\Workspaces\ProgressReport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -129,6 +132,23 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/applications', 'applications.index')->name('applications');
     Route::view('/support', 'support.index')->name('support');
     Route::view('/workspace', 'workspace')->name('workspace');
+    Route::get('/workspace/report', function (): View {
+        $user = request()->user();
+        abort_unless($user instanceof User, 403);
+        $workspace = Coaching::workspaceOf($user);
+        abort_if($workspace === null, 403);
+
+        return view('workspace-report', ['workspace' => $workspace, 'rows' => ProgressReport::rows($workspace)]);
+    })->name('workspace.report');
+    // The logo of the signed-in person's own workspace, so no one asks for another's.
+    Route::get('/workspace/logo', function (): StreamedResponse {
+        $user = request()->user();
+        abort_unless($user instanceof User, 403);
+        $path = Workspace::brandFor($user)?->logo_path;
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'private, max-age=31536000, immutable']);
+    })->name('workspace.logo');
     Route::post('/workspace/candidates/{candidate}/open', [CoachingController::class, 'open'])->whereNumber('candidate')->name('coaching.open');
     Route::get('/invitations/{token}', [InvitationController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('invitations.show');
     Route::post('/invitations/{token}/accept', [InvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{40}')->name('invitations.accept');

@@ -1535,5 +1535,18 @@
     "Apply": "Anwenden",
     "Save this look as": "Diese Gestaltung speichern als",
     "For example: developer, two pages": "Zum Beispiel: Entwicklung, zwei Seiten",
-    "From your coaches": "Von deinen Coaches"
+    "From your coaches": "Von deinen Coaches",
+    "Logo": "Logo",
+    "Progress report": "Fortschrittsbericht",
+    "Your brand": "Deine Marke",
+    "Your coaches and candidates see your logo instead of CareerCraft's, at the top of every page.": "Deine Coaches und Kandidatinnen und Kandidaten sehen oben auf jeder Seite dein Logo anstelle des CareerCraft-Logos.",
+    "Remove the logo": "Logo entfernen",
+    "Change the logo": "Logo ändern",
+    "PNG, JPEG or WebP, up to 1 MB. A wide logo on a transparent background works best.": "PNG, JPEG oder WebP, bis 1 MB. Am besten wirkt ein breites Logo auf transparentem Hintergrund.",
+    "Save the logo": "Logo speichern",
+    "How far each candidate of :workspace is. \"Last active\" counts only the days they used CareerCraft themselves.": "Wie weit jede Kandidatin und jeder Kandidat von :workspace ist. „Zuletzt aktiv“ zählt nur die Tage, an denen sie CareerCraft selbst genutzt haben.",
+    "No candidates yet.": "Noch niemand hier.",
+    "Open notes": "Offene Notizen",
+    "Last active": "Zuletzt aktiv",
+    "Not yet": "Noch nicht"
 }
