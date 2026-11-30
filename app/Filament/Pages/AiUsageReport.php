@@ -69,7 +69,8 @@ final class AiUsageReport extends Page implements HasTable
                     ->default('month')
                     ->selectablePlaceholder(false)
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? 'month') {
-                        'last_month' => $query->whereBetween('created_at', [now()->subMonthNoOverflow()->startOfMonth(), now()->startOfMonth()]),
+                        // From the start of last month up to, not including, the start of this one.
+                        'last_month' => $query->where('created_at', '>=', now()->subMonthNoOverflow()->startOfMonth())->where('created_at', '<', now()->startOfMonth()),
                         'all' => $query,
                         default => $query->where('created_at', '>=', now()->startOfMonth()),
                     }),

@@ -67,6 +67,28 @@ describe('Users', function (): void {
             ->assertCanNotSeeTableRecords([$lena]);
     });
 
+    it('filters by plan the way the Plan column counts it, with Stripe subscribers under Pro', function (): void {
+        signedInAdmin();
+        $free = candidate();
+        $lifetime = candidate();
+        $lifetime->forceFill(['plan' => 'lifetime'])->save();
+        $subscriber = candidate();
+        $subscriber->subscriptions()->create(['type' => 'default', 'stripe_id' => 'sub_test', 'stripe_status' => 'active', 'stripe_price' => 'price_pro']);
+        $cancelled = candidate();
+        $cancelled->subscriptions()->create(['type' => 'default', 'stripe_id' => 'sub_old', 'stripe_status' => 'canceled', 'stripe_price' => 'price_pro', 'ends_at' => now()->subDay()]);
+
+        Livewire::test(ListUsers::class)
+            ->filterTable('plan', 'pro')
+            ->assertCanSeeTableRecords([$subscriber])
+            ->assertCanNotSeeTableRecords([$free, $lifetime, $cancelled])
+            ->filterTable('plan', 'free')
+            ->assertCanSeeTableRecords([$free, $cancelled])
+            ->assertCanNotSeeTableRecords([$subscriber, $lifetime])
+            ->filterTable('plan', 'lifetime')
+            ->assertCanSeeTableRecords([$lifetime])
+            ->assertCanNotSeeTableRecords([$free, $subscriber]);
+    });
+
     it('changes a plan and admin rights, and logs each change', function (): void {
         $admin = signedInAdmin();
         $user = candidate();
@@ -105,11 +127,14 @@ describe('AI usage', function (): void {
         aiRequest($lena, 'anthropic', 'claude-sonnet-5-5', 0.008);
         aiRequest($lena, 'ollama', 'qwen3.5:9b', 0);
         aiRequest($lena, 'anthropic', 'claude-sonnet-5-5', 0.5, '2026-11-20');
+        // Exactly when this month began: this month, not last month.
+        aiRequest($lena, 'ollama', 'qwen3.5:9b', 0, '2026-12-01 00:00:00');
 
         $page = Livewire::test(AiUsageReport::class);
         $rows = $page->instance()->getTableRecords();
         $claude = $rows->firstWhere('provider', 'anthropic');
         expect($rows)->toHaveCount(2)
+            ->and($rows->firstWhere('provider', 'ollama')->requests)->toEqual(2)
             ->and($claude->only('requests', 'input_total', 'output_total'))->toEqual(['requests' => 2, 'input_total' => 200, 'output_total' => 100])
             ->and((float) $claude->cost_total)->toBe(0.02)
             ->and($claude->user->is($lena))->toBeTrue();

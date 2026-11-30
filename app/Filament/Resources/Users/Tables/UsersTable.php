@@ -39,7 +39,9 @@ final class UsersTable
                 TextColumn::make('created_at')->label(__('Signed up'))->date()->sortable(),
             ])
             ->filters([
-                SelectFilter::make('plan')->label(__('Plan'))->options(Plans::names()),
+                // The same rule as the Plan column, so a Stripe subscriber is found under Pro.
+                SelectFilter::make('plan')->label(__('Plan'))->options(Plans::names())
+                    ->query(fn (Builder $query, array $data): Builder => is_string($data['value'] ?? null) && $data['value'] !== '' ? Plans::whereOn($query, $data['value']) : $query),
                 TernaryFilter::make('is_admin')->label(__('Admin')),
             ])
             ->recordActions([
