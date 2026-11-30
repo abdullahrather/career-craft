@@ -43,12 +43,12 @@ The check combines rules and the AI: numbers and, in English, names are compared
 ## CV builder
 
 - Several CVs from the same profile, each with its own name, template and settings. A change in the profile shows up in all of them.
-- Eight templates, grouped in the picker:
-  - **For any role:** Classic, Modern and Compact.
-  - **For a field:** Developer (skills as tags first, then projects with their links), Analyst (skills grouped by level, figures in results such as 25% or €1.2m in bold) and Academic (education first, plain and formal).
-  - **For a career stage:** Entry level (education and projects before work experience).
+- Twelve templates, grouped in the picker, each with a small sketch of its layout:
+  - **For any role:** Classic, Modern, Compact and Timeline (dates down the left, each job a step on a line).
+  - **For a field:** Developer (skills as tags first, then projects with their links), Analyst (skills grouped by level, figures in results such as 25% or €1.2m in bold), Academic (education first, plain and formal), Designer (a bold colour header, projects first) and Creative (two columns, with skills, languages and certificates in a coloured sidebar).
+  - **For a career stage:** Entry level (education and projects before work experience) and Executive (a large name, the profile in a box).
   - **For a country:** a German tabular Lebenslauf with personal details, photo and a signature line with place and date.
-- All but the Lebenslauf are single-column with plain text in reading order, so applicant tracking systems read them as written.
+- All but Creative and the Lebenslauf are single-column with plain text in reading order, so applicant tracking systems read them as written. The picker marks Creative as best sent straight to a person, since job portals can mix up its columns.
 - Each template starts with the section order that suits it. Picking another template brings its order, which can be changed again.
 - The profile's links (website, LinkedIn, GitHub) sit at the top next to the email, clickable and shortened for reading: `https://www.example.com/` shows as `example.com`. The Lebenslauf lists them under personal details. They can be hidden, and the Word file has them as links too.
 - Headings and dates follow the CV's language, so one profile gives an English CV ("Mar 2021 – Present") and a German one ("03/2021 – heute").

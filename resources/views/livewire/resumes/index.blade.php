@@ -51,7 +51,8 @@
                     @foreach ($options as $key => $option)
                         <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-300 p-3 font-normal has-checked:border-brand-600 has-checked:bg-brand-50 dark:border-stone-700 dark:has-checked:bg-brand-950">
                             <input type="radio" wire:model="template" value="{{ $key }}" class="mt-1">
-                            <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block text-sm">{{ $option['description'] }}</span></span>
+                            @include('resumes.thumbnail', ['key' => $key])
+                            <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block text-sm">{{ $option['description'] }}</span>@if (in_array($key, \App\Models\Resume::TWO_COLUMN, true))<span class="mt-1 block text-xs text-amber-700 dark:text-amber-400">{{ __('Two columns: best sent straight to a person. Job portals can mix up the columns.') }}</span>@endif</span>
                         </label>
                     @endforeach
                 @endforeach

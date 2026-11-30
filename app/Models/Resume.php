@@ -34,10 +34,14 @@ final class Resume extends Model
         'classic' => ['font' => 'source-serif-4', 'accent' => '#1f2937'],
         'modern' => ['font' => 'instrument-sans', 'accent' => '#0f766e'],
         'compact' => ['font' => 'ibm-plex-sans', 'accent' => '#1e3a8a'],
+        'timeline' => ['font' => 'ibm-plex-sans', 'accent' => '#1e3a8a'],
         'developer' => ['font' => 'ibm-plex-sans', 'accent' => '#166534', 'sections' => ['summary', 'skills', 'projects', 'experiences', 'educations', 'certifications', 'languages']],
         'analyst' => ['font' => 'instrument-sans', 'accent' => '#1e3a8a', 'sections' => ['summary', 'skills', 'experiences', 'projects', 'educations', 'certifications', 'languages']],
         'academic' => ['font' => 'lora', 'accent' => '#1f2937', 'sections' => ['summary', 'educations', 'experiences', 'projects', 'certifications', 'languages', 'skills']],
+        'designer' => ['font' => 'instrument-sans', 'accent' => '#6b21a8', 'sections' => ['summary', 'projects', 'experiences', 'skills', 'educations', 'certifications', 'languages']],
+        'creative' => ['font' => 'instrument-sans', 'accent' => '#0f766e'],
         'entry' => ['font' => 'instrument-sans', 'accent' => '#9a3412', 'sections' => ['summary', 'educations', 'projects', 'skills', 'experiences', 'certifications', 'languages']],
+        'executive' => ['font' => 'source-serif-4', 'accent' => '#1f2937', 'sections' => ['summary', 'experiences', 'educations', 'skills', 'certifications', 'languages', 'projects']],
         'lebenslauf' => ['font' => 'ibm-plex-sans', 'accent' => '#881337'],
     ];
 
@@ -89,20 +93,28 @@ final class Resume extends Model
         return $pages === 1 ? 'compact' : 'normal';
     }
 
+    /** Two-column templates: applicant tracking systems can mix up their columns, so they suit CVs sent straight to a person. */
+    public const array TWO_COLUMN = ['creative'];
+
     /** @return array<string, array{name: string, description: string, group: string}> */
     public static function templateOptions(): array
     {
         $any = __('For any role');
         $field = __('For your field');
+        $stage = __('For your career stage');
 
         return [
             'classic' => ['name' => __('Classic'), 'description' => __('Centred and traditional, for any role.'), 'group' => $any],
             'modern' => ['name' => __('Modern'), 'description' => __('Your name and headings in colour, with a clean layout.'), 'group' => $any],
             'compact' => ['name' => __('Compact'), 'description' => __('Tight spacing, to fit a long career on fewer pages.'), 'group' => $any],
+            'timeline' => ['name' => __('Timeline'), 'description' => __('For a clear career path. Dates down the left, with each job as a step on a line.'), 'group' => $any],
             'developer' => ['name' => __('Developer'), 'description' => __('For software, DevOps and data engineers. Your tech stack first, then projects with their links.'), 'group' => $field],
             'analyst' => ['name' => __('Analyst'), 'description' => __('For data, business and finance analysts. Skills grouped by level, and the figures in your results in bold.'), 'group' => $field],
             'academic' => ['name' => __('Academic'), 'description' => __('For research, teaching and PhD applications. Education first, plain and formal.'), 'group' => $field],
-            'entry' => ['name' => __('Entry level'), 'description' => __('For students, graduates and career changers. Education and projects before work experience.'), 'group' => __('For your career stage')],
+            'designer' => ['name' => __('Designer'), 'description' => __('For graphic, UX and product designers. A bold colour header, projects first and skills as tags.'), 'group' => $field],
+            'creative' => ['name' => __('Creative'), 'description' => __('For marketing, media and content roles. Two columns, with skills and languages in a coloured sidebar.'), 'group' => $field],
+            'entry' => ['name' => __('Entry level'), 'description' => __('For students, graduates and career changers. Education and projects before work experience.'), 'group' => $stage],
+            'executive' => ['name' => __('Executive'), 'description' => __('For managers, leads and directors. A large name, your profile in a box, and plenty of room.'), 'group' => $stage],
             'lebenslauf' => ['name' => __('German Lebenslauf'), 'description' => __('The German tabular CV, with photo, personal details and a signature line.'), 'group' => __('For a country')],
         ];
     }

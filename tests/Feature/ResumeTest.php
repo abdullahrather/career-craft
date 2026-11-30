@@ -274,3 +274,46 @@ describe('Templates for a field or career stage', function (): void {
             ->and(ResumeDocument::boldFigures('Led 4 people since 2019'))->toBe('Led 4 people since 2019');
     });
 });
+
+describe('Visual templates', function (): void {
+    it('shows a sketch of each template in the picker, and warns about the two-column one', function (): void {
+        $html = Livewire::actingAs(candidate())->test(Index::class)->html();
+
+        expect(substr_count($html, 'viewBox="0 0 48 64"'))->toBe(count(Resume::TEMPLATES))
+            ->and(substr_count($html, 'Job portals can mix up the columns.'))->toBe(count(Resume::TWO_COLUMN));
+    });
+
+    it('start with the order that suits them', function (): void {
+        expect(Resume::defaults('designer')['sections'])->toBe(['summary', 'projects', 'experiences', 'skills', 'educations', 'certifications', 'languages'])
+            ->and(Resume::defaults('executive')['sections'])->toBe(['summary', 'experiences', 'educations', 'skills', 'certifications', 'languages', 'projects'])
+            ->and(Resume::defaults('creative')['sections'])->toBe(Resume::SECTIONS)
+            ->and(Resume::defaults('timeline')['sections'])->toBe(Resume::SECTIONS);
+    });
+
+    it('puts the creative CV\'s skills and languages in a sidebar after the main column, with contact details at the top', function (): void {
+        $user = candidate();
+        $html = cvPage($user, resumeFor($user, 'creative')->id)->getContent();
+        $aside = (string) str($html)->after('<aside>')->before('</aside>');
+        $text = (string) preg_replace('/\s+/', ' ', strip_tags($html));
+
+        expect($aside)->toContain('Figma')->toContain('German')->not->toContain('Senior product designer')
+            ->and(strpos($text, $user->careerProfile()->email))->toBeLessThan(strpos($text, 'Senior product designer'))
+            ->and(strpos($text, 'Senior product designer'))->toBeLessThan(strpos($text, 'Figma'));
+    });
+
+    it('keeps hidden sections out of both creative columns', function (): void {
+        $user = candidate();
+        $html = cvPage($user, resumeFor($user, 'creative', settings: ['hidden' => ['skills', 'experiences']])->id)->getContent();
+
+        expect($html)->not->toContain('Figma')->not->toContain('Senior product designer')->toContain('German');
+    });
+});
+
+it('gives the creative CV one full-width column when the other would be empty', function (): void {
+    $user = candidate();
+    $noSidebar = cvPage($user, resumeFor($user, 'creative', settings: ['hidden' => ['skills', 'languages', 'certifications']])->id)->getContent();
+    $noMain = cvPage($user, resumeFor($user, 'creative', settings: ['hidden' => ['summary', 'experiences', 'educations', 'projects']])->id)->getContent();
+
+    expect($noSidebar)->not->toContain('<aside>')->not->toContain('class="columns"')->toContain('Senior product designer')
+        ->and($noMain)->not->toContain('class="main"')->not->toContain('class="columns"')->toContain('Figma');
+});
