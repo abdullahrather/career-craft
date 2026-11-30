@@ -19,9 +19,7 @@
             @endif
         </div>
         <div class="contact">
-            @foreach ($doc->contact() as $item)
-                <p>{{ $item }}</p>
-            @endforeach
+            @include('resumes.partials.contact', ['tag' => 'p'])
         </div>
         @if ($photo)
             <img class="photo" src="{{ $photo }}" alt="">

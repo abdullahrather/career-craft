@@ -36,6 +36,9 @@
         @foreach (array_filter([__('Place of residence') => $doc->place(), __('Phone') => $doc->profile->phone, __('Email') => $doc->profile->email]) as $label => $value)
             <div class="row"><span class="label">{{ $label }}&nbsp;</span><span>{{ $value }}</span></div>
         @endforeach
+        @foreach ($doc->links() as $link)
+            <div class="row"><span class="label">{{ $link['label'] !== '' ? $link['label'] : __('Website') }}&nbsp;</span><a href="{{ $link['url'] }}">{{ $link['text'] }}</a></div>
+        @endforeach
     </section>
 
     @foreach ($doc->sections() as $section)
@@ -118,10 +121,6 @@
                         </div>
                     @endforeach
                     @break
-                @default
-                    @foreach ($section['content'] as $link)
-                        <div class="row"><span class="label">{{ $link->label }}&nbsp;</span><a href="{{ $link->url }}">{{ $link->url }}</a></div>
-                    @endforeach
             @endswitch
         </section>
     @endforeach

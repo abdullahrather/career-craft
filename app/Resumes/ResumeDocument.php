@@ -10,6 +10,7 @@ use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\ProfileLanguage;
+use App\Models\ProfileLink;
 use App\Models\Project;
 use App\Models\Resume;
 use App\Models\Skill;
@@ -127,6 +128,30 @@ final class ResumeDocument
         return array_values(array_filter([$this->profile->email, $this->profile->phone, $this->place()]));
     }
 
+    /**
+     * The profile's web links for the top of the CV, each with its address shortened for
+     * reading ("abdullah.example.com"), unless the CV hides them.
+     *
+     * @return list<array{url: string, text: string, label: string}>
+     */
+    public function links(): array
+    {
+        if (in_array('links', $this->look['hidden'], true)) {
+            return [];
+        }
+
+        return array_values($this->profile->links()->get()
+            ->filter(fn (ProfileLink $link): bool => preg_match('~^https?://~i', $link->url) === 1)
+            ->map(fn (ProfileLink $link): array => ['url' => $link->url, 'text' => self::shortUrl($link->url), 'label' => $link->label])
+            ->all());
+    }
+
+    /** An address without "https://", "www." or a closing slash: "https://www.example.com/" is "example.com". */
+    public static function shortUrl(string $url): string
+    {
+        return rtrim((string) preg_replace('~^https?://(www\.)?~i', '', $url), '/');
+    }
+
     /** The photo as a data URI, so the page needs nothing else to show it. */
     public function photo(): ?string
     {
@@ -153,7 +178,6 @@ final class ResumeDocument
             'languages' => __('Languages'),
             'projects' => __('Projects'),
             'certifications' => __('Certificates'),
-            'links' => __('Links'),
         ];
         $sections = [];
         foreach ($this->look['sections'] as $key) {
@@ -167,8 +191,7 @@ final class ResumeDocument
                 'skills' => $this->skills(),
                 'languages' => $this->profile->languages()->get(),
                 'projects' => $this->profile->projects()->get(),
-                'certifications' => $this->profile->certifications()->get(),
-                default => $this->profile->links()->get(),
+                default => $this->profile->certifications()->get(),
             };
             if ($content !== '' && ! ($content instanceof Collection && $content->isEmpty())) {
                 $sections[] = ['key' => $key, 'title' => $titles[$key], 'content' => $content];

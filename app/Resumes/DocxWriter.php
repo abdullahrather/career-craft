@@ -10,7 +10,6 @@ use App\Models\Certification;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\ProfileLanguage;
-use App\Models\ProfileLink;
 use App\Models\Project;
 use App\Models\Resume;
 use Illuminate\Database\Eloquent\Model;
@@ -71,7 +70,13 @@ final class DocxWriter
         if ($doc->profile->headline !== '') {
             $this->page->addText($doc->profile->headline, ['size' => 12]);
         }
-        $this->page->addText(implode(' · ', $doc->contact()), ['color' => '57534E']);
+        // Email, phone and place, then the links, which open in the browser.
+        $line = $this->page->addTextRun();
+        $line->addText(implode(' · ', $doc->contact()), ['color' => '57534E']);
+        foreach ($doc->links() as $index => $link) {
+            $line->addText($index === 0 && $doc->contact() === [] ? '' : ' · ', ['color' => '57534E']);
+            $line->addLink($link['url'], $link['text'], ['color' => '57534E']);
+        }
 
         foreach ($doc->sections() as $section) {
             $this->heading($section['title']);
@@ -104,6 +109,11 @@ final class DocxWriter
         foreach (array_filter([__('Place of residence') => $doc->place(), __('Phone') => $doc->profile->phone, __('Email') => $doc->profile->email]) as $label => $value) {
             $this->row($table, $label, [$value]);
         }
+        foreach ($doc->links() as $link) {
+            $table->addRow(null, ['cantSplit' => true]);
+            $table->addCell((int) Converter::cmToTwip(3.6))->addText($link['label'] !== '' ? $link['label'] : __('Website'), ['color' => '57534E']);
+            $table->addCell((int) Converter::cmToTwip(13.8))->addLink($link['url'], $link['text']);
+        }
 
         foreach ($doc->sections() as $section) {
             $this->heading($section['title']);
@@ -128,7 +138,6 @@ final class DocxWriter
                     $entry instanceof ProfileLanguage => $this->row($table, $entry->name, [Languages::levels()[$entry->level] ?? $entry->level]),
                     $entry instanceof Project => $this->row($table, $doc->period($entry->starts_on, $entry->ends_on, ongoing: false), [implode(', ', array_filter([$entry->name, $entry->role])), (string) $entry->description, $entry->url]),
                     $entry instanceof Certification => $this->row($table, $doc->month($entry->issued_on), [implode(', ', array_filter([$entry->name, $entry->issuer]))]),
-                    $entry instanceof ProfileLink => $this->row($table, $entry->label, [$entry->url]),
                     default => null,
                 };
             }
@@ -145,7 +154,6 @@ final class DocxWriter
                 $entry instanceof Education => [implode(', ', array_filter([$entry->degree, $entry->field])), [implode(', ', array_filter([$entry->institution, $entry->city])), $doc->period($entry->starts_on, $entry->ends_on), $entry->grade !== '' ? __('Grade: :grade', ['grade' => $entry->grade]) : ''], (string) $entry->description, []],
                 $entry instanceof Project => [implode(', ', array_filter([$entry->name, $entry->role])), [$doc->period($entry->starts_on, $entry->ends_on, ongoing: false), $entry->url], (string) $entry->description, $entry->achievements],
                 $entry instanceof Certification => [$entry->name, [$entry->issuer, $doc->month($entry->issued_on)], '', []],
-                $entry instanceof ProfileLink => [$entry->label, [$entry->url], '', []],
                 default => ['', [], '', []],
             };
             $this->page->addText($title, ['bold' => true], ['spaceBefore' => 120, 'spaceAfter' => 0, 'keepNext' => true]);
