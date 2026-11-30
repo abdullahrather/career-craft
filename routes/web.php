@@ -18,7 +18,10 @@ use App\Http\Controllers\SetPasswordController;
 use App\Http\Controllers\ShareLinkController;
 use App\Http\Controllers\SocialLoginController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Models\HelpArticle;
+use App\Models\ProductUpdate;
 use App\Models\User;
+use App\Support\Content;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +35,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 Route::view('/', 'home')->name('home');
 
 Route::post('/locale', LocaleController::class)->name('locale');
+
+// The help center and the updates page, open to everyone, in the visitor's language or else English.
+Route::get('/help', function (): View {
+    $locale = Content::locale(HelpArticle::visible());
+
+    return view('help.index', ['articles' => HelpArticle::visible()->where('locale', $locale)->orderBy('title')->get()]);
+})->name('help');
+Route::get('/help/{slug}', function (string $slug): View {
+    // A shared link opens in the visitor's language when the article has it there.
+    $article = HelpArticle::visible()->where('slug', $slug)->orderByRaw('locale = ? desc', [app()->getLocale()])->firstOrFail();
+
+    return view('help.show', ['article' => $article]);
+})->where('slug', '[a-z0-9-]+')->name('help.show');
+Route::get('/updates', function (): View {
+    $locale = Content::locale(ProductUpdate::visible());
+
+    return view('updates', ['updates' => ProductUpdate::visible()->where('locale', $locale)->orderByDesc('published_on')->orderByDesc('id')->simplePaginate(20)]);
+})->name('updates');
 
 // Sign in with Google or GitHub, or connect one from the settings page.
 Route::get('/auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])->name('social.redirect');

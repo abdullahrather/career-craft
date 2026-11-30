@@ -66,6 +66,10 @@
                     @csrf
                     <button type="submit" class="text-sm font-semibold text-stone-600 hover:underline dark:text-stone-400">{{ __('Sign out') }}</button>
                 </form>
+                <p class="mt-3 flex gap-3 text-xs font-semibold text-stone-600 dark:text-stone-400">
+                    <a href="{{ route('help') }}" class="hover:underline">{{ __('Help center') }}</a>
+                    <a href="{{ route('updates') }}" class="hover:underline">{{ __('Updates') }}</a>
+                </p>
             </div>
         </aside>
 
@@ -74,6 +78,8 @@
 
             <div class="print:hidden mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6 lg:hidden dark:border-stone-800">
                 <x-language-switcher />
+                <a href="{{ route('help') }}" class="text-sm font-semibold hover:underline">{{ __('Help center') }}</a>
+                <a href="{{ route('updates') }}" class="text-sm font-semibold hover:underline">{{ __('Updates') }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-sm font-semibold hover:underline">{{ __('Sign out') }}</button>

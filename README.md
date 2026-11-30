@@ -291,14 +291,25 @@ docker compose exec app php artisan careercraft:code-batches
 
 **Support** in the sidebar is where people ask the team a question. They see their questions with their status, read the answers and reply there, and get each answer by email too. They can close a question, and replying opens it again. Each person can send 10 messages an hour, new questions and replies together, so nobody floods the team's inboxes. The team answers in the [admin panel](#admin-panel).
 
+The same page takes **feedback**: an idea, something that isn't working, or something they like. The team reads it in the admin panel but doesn't answer it. Each person can send 5 an hour.
+
+## Help center and updates
+
+Two public pages, linked in the landing page's menu and at the foot of the app's sidebar:
+
+- **Help center** (`/help`): articles on how CareerCraft works, with a way to ask the team at the end of each.
+- **Updates** (`/updates`): what is new, newest first, 20 to a page.
+
+The team writes both in the admin panel, in Markdown, each article or update in English or German. Visitors read their own language, or English while nothing is written in theirs. An article shows once it is published, and an update from its date on, so either can be prepared as a draft. Any HTML in the text is shown as text.
+
 ## Admin panel
 
 People on the team get an **Admin panel** link in the sidebar, which opens a [Filament](https://filamentphp.com) panel at `/admin`. It uses the normal sign-in, including two-factor login, and only people with a role get in. The first admin is made from the command line: `php artisan careercraft:admin you@example.com` (`--remove` takes it away).
 
 - **Roles:** each part of the panel needs a permission, and a role is a set of them.
   - **Admin** may do everything, including anything added later, and can't be changed or deleted.
-  - **Support** starts with seeing users, signing in as them, reading the audit log and handling support tickets.
-  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, switch parts of the app on and off, see the platform's figures, and handle support tickets.
+  - **Support** starts with seeing users, signing in as them, reading the audit log and handling support tickets and feedback.
+  - Admins can make more roles, or change Support, from these permissions: see users, change plans and roles, sign in as someone, see AI usage and cost, change the AI settings, see the audit log, manage roles, switch parts of the app on and off, see the platform's figures, handle support tickets and feedback, and write help articles and updates.
 - **Dashboard figures:**
   - Sign-ups today, in the last 7 and 30 days and in all.
   - People active today and in the last 7 days.
@@ -319,6 +330,8 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - A ticket's page shows the messages. From there the team replies, gives the ticket to someone on the team, and closes it or opens it again.
   - A ticket waits for the team until someone answers, then for the person, and each new message moves it back. The person gets the answer by email, and a new message from them goes to whoever has the ticket, or to the whole team while nobody does. Someone given a ticket by a colleague is told by email.
   - Giving a ticket to someone and changing its status go into the audit log.
+- **Feedback:** what people sent from Support, newest first, filterable by kind and searchable. Delete an item once it has been dealt with. Seen by those who handle support tickets.
+- **Help center** and **Updates:** write, publish and delete articles and updates, each in one language. An article's address follows its title until it is set by hand, and it must be unique within its language.
 - **AI usage:** requests, tokens in and out, and cost per person, provider and model, for this month, last month or all time. Costs use the token prices set in AI settings when each request was made.
 - **Sign in as:** a team member can sign in as someone to see what they see and help them.
   - They confirm their password first, and the link only works from the panel and for 10 minutes.

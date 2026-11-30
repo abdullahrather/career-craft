@@ -11,6 +11,10 @@
     <header>
         <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5" aria-label="{{ __('Main') }}">
             <x-brand />
+            <div class="flex items-center gap-4 text-sm font-semibold">
+                <a href="{{ route('help') }}" class="hover:underline" @if (request()->routeIs('help', 'help.*')) aria-current="page" @endif>{{ __('Help center') }}</a>
+                <a href="{{ route('updates') }}" class="hover:underline" @if (request()->routeIs('updates')) aria-current="page" @endif>{{ __('Updates') }}</a>
+            </div>
             <div class="ml-auto flex flex-wrap items-center gap-3">
                 @auth
                     <a href="{{ route('dashboard') }}" class="button button-primary">{{ __('Go to your dashboard') }}</a>
