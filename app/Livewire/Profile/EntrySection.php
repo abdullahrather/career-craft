@@ -33,6 +33,13 @@ abstract class EntrySection extends Component
 
     public bool $open = false;
 
+    /**
+     * Runs in the browser once the form is shown: scrolls it into view and puts the cursor
+     * in its first field. The form can open far below the button that opened it, so
+     * without this nothing seems to happen.
+     */
+    public const string SHOW_FORM = "const form = \$wire.\$el.querySelector('form'); if (form) { form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); form.querySelector('input:not([type=hidden]), textarea, select')?.focus({ preventScroll: true }); }";
+
     /** @return HasMany<TEntry, Profile> */
     abstract protected function entries(Profile $profile): HasMany;
 
@@ -63,6 +70,7 @@ abstract class EntrySection extends Component
         $this->form = $this->blank();
         $this->editing = null;
         $this->open = true;
+        $this->js(self::SHOW_FORM);
     }
 
     public function edit(int $id): void
@@ -71,6 +79,7 @@ abstract class EntrySection extends Component
         $this->form = $this->toForm($this->find($id));
         $this->editing = $id;
         $this->open = true;
+        $this->js(self::SHOW_FORM);
     }
 
     public function cancel(): void
