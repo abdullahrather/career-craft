@@ -94,10 +94,13 @@
             <a href="{{ route('resumes') }}" class="button mt-5">{{ __('Go to your CVs') }}</a>
         </section>
 
-        <section class="card">
-            <h2 class="card-title">{{ __('Keep your account safe') }}</h2>
-            <p class="muted mt-2">{{ __('Turn on two-factor login, so a stolen password alone is not enough to get in.') }}</p>
-            <a href="{{ route('settings') }}" class="button mt-5">{{ __('Go to settings') }}</a>
-        </section>
+        {{-- The account's security is the candidate's own, not their coach's. --}}
+        @unless (\App\Workspaces\Coaching::active())
+            <section class="card">
+                <h2 class="card-title">{{ __('Keep your account safe') }}</h2>
+                <p class="muted mt-2">{{ __('Turn on two-factor login, so a stolen password alone is not enough to get in.') }}</p>
+                <a href="{{ route('settings') }}" class="button mt-5">{{ __('Go to settings') }}</a>
+            </section>
+        @endunless
     </div>
 </x-layouts.app>

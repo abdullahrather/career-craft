@@ -112,6 +112,7 @@ final class AuditLogResource extends Resource
             AuditLog::ROLES_CHANGED => self::list($details['from'] ?? [], Access::roleLabel(...)).' → '.self::list($details['to'] ?? [], Access::roleLabel(...)),
             AuditLog::ROLE_SAVED => Access::roleLabel($text($details['name'] ?? null)).': '.self::list($details['permissions'] ?? [], fn (string $permission): string => Access::permissions()[$permission] ?? $permission),
             AuditLog::ROLE_DELETED => Access::roleLabel($text($details['name'] ?? null)),
+            AuditLog::COACHING_STARTED => $text($details['workspace'] ?? null),
             AuditLog::TICKET_ASSIGNED => is_string($details['to'] ?? null) ? $details['to'] : __('Nobody'),
             AuditLog::TICKET_STATUS_CHANGED => (SupportTicket::statuses()[$text($details['from'] ?? null)] ?? '–').' → '.(SupportTicket::statuses()[$text($details['to'] ?? null)] ?? '–'),
             AuditLog::FLAG_CHANGED => (Flags::features()[$text($details['feature'] ?? null)]['name'] ?? $text($details['feature'] ?? null)).': '.(Flags::states()[$text($details['from'] ?? null)] ?? '–').' → '.(Flags::states()[$text($details['to'] ?? null)] ?? '–'),

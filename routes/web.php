@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Admin\Flags;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\CoachingController;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\GmailMailboxController;
 use App\Http\Controllers\ImpersonationController;
@@ -74,6 +75,8 @@ Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']
 // Back from signing in as someone. Outside "verified": an admin helping someone who hasn't
 // confirmed their email yet would otherwise be stuck on the confirmation page.
 Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->middleware('auth')->name('impersonation.stop');
+// Back from a candidate's account to the workspace.
+Route::post('/workspace/back', [CoachingController::class, 'back'])->middleware('auth')->name('coaching.back');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/dashboard', 'dashboard')->name('dashboard');
@@ -124,6 +127,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::view('/applications', 'applications.index')->name('applications');
     Route::view('/support', 'support.index')->name('support');
+    Route::view('/workspace', 'workspace')->name('workspace');
+    Route::post('/workspace/candidates/{candidate}/open', [CoachingController::class, 'open'])->whereNumber('candidate')->name('coaching.open');
     Route::get('/support/{id}', function (int $id): View {
         $user = request()->user();
         abort_unless($user instanceof User, 403);

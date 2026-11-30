@@ -12,12 +12,16 @@ use App\Mail\GmailTransport;
 use App\Mail\OutlookTransport;
 use App\Models\MailAccount;
 use App\Models\User;
+use App\Workspaces\Coaching;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use Laravel\Pennant\Feature;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
+use Livewire\Component;
+
+use function Livewire\on;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -47,6 +51,10 @@ final class AppServiceProvider extends ServiceProvider
             Feature::define($feature, fn (?User $user): bool => Flags::allows($feature, $user));
         }
         EnsureFeaturesAreActive::whenInactive(fn (): never => abort(404));
+
+        // A coach in a candidate's account can't use its settings components, however they are sent.
+        on('mount', fn (Component $component) => Coaching::guard($component));
+        on('hydrate', fn (Component $component) => Coaching::guard($component));
 
         // Applications sent through a candidate's Gmail or Outlook, with their permission.
         Mail::extend('gmail', fn (array $config): GmailTransport => new GmailTransport(self::account($config)));

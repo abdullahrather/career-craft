@@ -17,6 +17,12 @@
     // Parts of the app switched off for this person leave the sidebar too.
     $flagged = ['discover' => \App\Admin\Flags::DISCOVER, 'apply-queue' => \App\Admin\Flags::APPLY_QUEUE, 'insights' => \App\Admin\Flags::INSIGHTS, 'portfolio' => \App\Admin\Flags::PORTFOLIO];
     $links = array_values(array_filter($links, fn (array $link): bool => ! isset($flagged[$link[0]]) || \Laravel\Pennant\Feature::active($flagged[$link[0]])));
+    // A coach in a candidate's account leaves the account's settings alone; a workspace's own members get its page.
+    if (\App\Workspaces\Coaching::active()) {
+        $links = array_values(array_filter($links, fn (array $link): bool => $link[0] !== 'settings'));
+    } elseif (auth()->user() !== null && \App\Workspaces\Coaching::workspaceOf(auth()->user()) !== null) {
+        $links[] = ['workspace', __('Workspace'), 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01'];
+    }
     if (auth()->user()?->can(\App\Admin\Access::SETTINGS)) {
         $links[] = ['admin.ai', __('AI settings'), 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z'];
     }
@@ -33,6 +39,7 @@
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
     <x-impersonation-banner />
+    <x-coaching-banner />
     {{-- "Online now" in the admin panel, when the app's Reverb server is set up. --}}
     @if (\App\Admin\Presence::joins())
         @vite('resources/js/online.js')

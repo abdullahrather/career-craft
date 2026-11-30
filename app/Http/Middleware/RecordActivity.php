@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Http\Controllers\ImpersonationController;
 use App\Models\User;
+use App\Workspaces\Coaching;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +24,7 @@ final class RecordActivity
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if ($user instanceof User && ! $request->session()->has(ImpersonationController::SESSION_KEY)) {
+        if ($user instanceof User && ! $request->session()->has(ImpersonationController::SESSION_KEY) && ! $request->session()->has(Coaching::SESSION_KEY)) {
             $day = today()->toDateString();
             if (Cache::add("active:{$user->id}:{$day}", true, today()->addDay())) {
                 DB::table('activity_days')->insertOrIgnore(['user_id' => $user->id, 'day' => $day]);
