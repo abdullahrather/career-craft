@@ -29,8 +29,8 @@
 <div class="creative">
     <header>
         <h1>{{ $doc->name() }}</h1>
-        @if ($doc->profile->headline !== '')
-            <p class="headline">{{ $doc->profile->headline }}</p>
+        @if ($doc->headline() !== '')
+            <p class="headline">{{ $doc->headline() }}</p>
         @endif
         <p class="contact">@include('resumes.partials.contact')</p>
     </header>

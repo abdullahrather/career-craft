@@ -67,8 +67,8 @@ final class DocxWriter
     {
         $this->photo($doc);
         $this->page->addText($doc->name(), ['size' => 22, 'bold' => true, 'color' => $this->accent], ['spaceAfter' => 0]);
-        if ($doc->profile->headline !== '') {
-            $this->page->addText($doc->profile->headline, ['size' => 12]);
+        if ($doc->headline() !== '') {
+            $this->page->addText($doc->headline(), ['size' => 12]);
         }
         // Email, phone and place, then the links, which open in the browser.
         $line = $this->page->addTextRun();
@@ -100,8 +100,8 @@ final class DocxWriter
         $this->photo($doc);
         $this->page->addText(mb_strtoupper(__('Curriculum vitae')), ['color' => $this->accent, 'size' => 9]);
         $this->page->addText($doc->name(), ['size' => 22, 'bold' => true], ['spaceAfter' => 0]);
-        if ($doc->profile->headline !== '') {
-            $this->page->addText($doc->profile->headline, ['size' => 12]);
+        if ($doc->headline() !== '') {
+            $this->page->addText($doc->headline(), ['size' => 12]);
         }
 
         $this->heading(__('Personal details'));

@@ -152,6 +152,12 @@ final class Resume extends Model
         return $this->hasMany(TailoredChange::class)->orderBy('position');
     }
 
+    /** @return HasMany<ResumeTranslation, $this> In the order they appear on the CV. */
+    public function translations(): HasMany
+    {
+        return $this->hasMany(ResumeTranslation::class)->orderBy('position');
+    }
+
     /** @return HasMany<ResumeVersion, $this> Newest first. */
     public function versions(): HasMany
     {

@@ -14,8 +14,8 @@
     <header @class(['has-photo' => $photo])>
         <div class="who">
             <h1>{{ $doc->name() }}</h1>
-            @if ($doc->profile->headline !== '')
-                <p class="headline">{{ $doc->profile->headline }}</p>
+            @if ($doc->headline() !== '')
+                <p class="headline">{{ $doc->headline() }}</p>
             @endif
             <p class="contact">@include('resumes.partials.contact', ['separator' => ' · '])</p>
         </div>

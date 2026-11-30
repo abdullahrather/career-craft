@@ -52,6 +52,12 @@ The check combines rules and the AI: numbers and, in English, names are compared
 - Each template starts with the section order that suits it. Picking another template brings its order, which can be changed again.
 - The profile's links (website, LinkedIn, GitHub) sit at the top next to the email, clickable and shortened for reading: `https://www.example.com/` shows as `example.com`. The Lebenslauf lists them under personal details. They can be hidden, and the Word file has them as links too.
 - Headings and dates follow the CV's language, so one profile gives an English CV ("Mar 2021 – Present") and a German one ("03/2021 – heute").
+- **Translating the content:** when a CV's own texts aren't in its language, the editor offers to translate them.
+  - The AI suggests a translation for the headline, summary, job titles, descriptions, bullet points, degrees, project roles and language names.
+  - Company, school, project and certificate names stay as they are.
+  - Each suggestion is fact-checked, and you accept, edit or reject it. Texts the AI kept as they were can be edited too.
+  - Translations belong to that CV only, in the PDF, the Word file and the preview, and your profile keeps its wording.
+  - A profile text changed later shows as written until it is translated again.
 - A live preview that is the PDF itself: Gotenberg makes it after every change and pdf.js draws it page by page, so its pages and page breaks are exactly the download's. Choose the font and colour, and which sections to show in which order. Empty sections are left out by themselves.
 - Length, text size and spacing: aim for one page, two pages or no limit, and set the text size (9 to 12 pt) and spacing (compact, normal or roomy). Choosing a length sets a size and spacing that suit it, which can be changed again. When the CV runs longer than chosen, **Fit to 1 page** or **Fit to 2 pages** finds the largest text size and roomiest spacing at which it fits, by making the real PDF (about six tries at most). If even 9 pt with compact spacing is too long, it says so and changes nothing. The Word file follows the text size, rounded to whole points.
 - Saved versions: each one keeps the PDF (made the same way as the preview) and a Word file exactly as they were, so it's always clear what was sent. CVs can be duplicated to start a variant.

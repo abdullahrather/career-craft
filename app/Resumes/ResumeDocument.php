@@ -13,6 +13,7 @@ use App\Models\ProfileLanguage;
 use App\Models\ProfileLink;
 use App\Models\Project;
 use App\Models\Resume;
+use App\Models\ResumeTranslation;
 use App\Models\Skill;
 use App\Models\TailoredChange;
 use App\Models\User;
@@ -37,18 +38,48 @@ final class ResumeDocument
     /** @var Collection<int, TailoredChange>|null The changes accepted for a tailored CV. */
     private ?Collection $accepted = null;
 
+    /** @var array<string, string>|null Accepted translations into the CV's language: original => translation. */
+    private ?array $translations = null;
+
     /**
      * @param  bool  $tailored  Whether a CV made for a job shows its accepted changes and puts what
      *                          the job asks for first. Without, it shows the profile as it is.
+     * @param  bool  $translated  Whether texts show their accepted translation into the CV's language.
      */
-    public function __construct(public readonly Resume $resume, public readonly Profile $profile, public readonly User $user, public readonly bool $tailored = true)
+    public function __construct(public readonly Resume $resume, public readonly Profile $profile, public readonly User $user, public readonly bool $tailored = true, public readonly bool $translated = true)
     {
         $this->look = $resume->look();
     }
 
-    public static function for(Resume $resume, bool $tailored = true): self
+    public static function for(Resume $resume, bool $tailored = true, bool $translated = true): self
     {
-        return new self($resume, $resume->user->careerProfile(), $resume->user, $tailored);
+        return new self($resume, $resume->user->careerProfile(), $resume->user, $tailored, $translated);
+    }
+
+    /** The headline under the name, in its accepted translation if there is one. */
+    public function headline(): string
+    {
+        return $this->translate($this->profile->headline);
+    }
+
+    /**
+     * A text in its accepted translation into the CV's language, or as it is. Matched on the
+     * exact text, so a profile text changed since it was translated shows as written.
+     */
+    public function translate(string $text): string
+    {
+        if (! $this->translated || $text === '') {
+            return $text;
+        }
+        // Asked once: the sections are built more than once for one page.
+        $this->translations ??= $this->resume->translations()
+            ->where('language', $this->resume->language)
+            ->where('status', TailoredChange::ACCEPTED)
+            ->get()
+            ->mapWithKeys(fn (ResumeTranslation $translation): array => [$translation->original => (string) $translation->suggestion])
+            ->all();
+
+        return $this->translations[$text] ?? $text;
     }
 
     /**
@@ -185,12 +216,12 @@ final class ResumeDocument
                 continue;
             }
             $content = match ($key) {
-                'summary' => $this->summary(),
-                'experiences' => $this->experiences(),
-                'educations' => $this->profile->educations()->get(),
+                'summary' => $this->translate($this->summary()),
+                'experiences' => $this->translateEntries($this->experiences()),
+                'educations' => $this->translateEntries($this->profile->educations()->get()),
                 'skills' => $this->skills(),
-                'languages' => $this->profile->languages()->get(),
-                'projects' => $this->profile->projects()->get(),
+                'languages' => $this->translateEntries($this->profile->languages()->get()),
+                'projects' => $this->translateEntries($this->profile->projects()->get()),
                 default => $this->profile->certifications()->get(),
             };
             if ($content !== '' && ! ($content instanceof Collection && $content->isEmpty())) {
@@ -274,6 +305,39 @@ final class ResumeDocument
 
         return $experiences;
     }
+
+    /**
+     * The entries with their texts in their accepted translations, shown and never saved.
+     * Names of companies, schools, projects and certificates stay as they are.
+     *
+     * @template TEntry of Model
+     *
+     * @param  Collection<int, TEntry>  $entries
+     * @return Collection<int, TEntry>
+     */
+    private function translateEntries(Collection $entries): Collection
+    {
+        foreach ($entries as $entry) {
+            foreach (self::TRANSLATED[$entry::class] ?? [] as $field) {
+                $value = $entry->getAttribute($field);
+                $entry->setAttribute($field, match (true) {
+                    is_array($value) => array_map(fn (mixed $line): mixed => is_string($line) ? $this->translate($line) : $line, $value),
+                    is_string($value) => $this->translate($value),
+                    default => $value,
+                });
+            }
+        }
+
+        return $entries;
+    }
+
+    /** The fields of each kind of entry that are translated; a list field (bullet points) line by line. */
+    public const array TRANSLATED = [
+        Experience::class => ['title', 'description', 'achievements'],
+        Education::class => ['degree', 'field', 'description'],
+        Project::class => ['role', 'description', 'achievements'],
+        ProfileLanguage::class => ['name'],
+    ];
 
     /**
      * The skills, those the post asks for first.
