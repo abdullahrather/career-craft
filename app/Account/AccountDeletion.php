@@ -16,8 +16,8 @@ use Laravel\Cashier\Cashier;
 /**
  * Deletes an account and everything that belongs to it. The database removes the rows that
  * hang off the account (ON DELETE CASCADE); this removes what it can't: the stored files,
- * the customer at Stripe, signed-in sessions, API tokens, roles, and the workspace the person
- * runs. Rows that stay for others (a coach's notes on someone else's CV, AI use counts,
+ * the customer at Stripe, signed-in sessions, API tokens and roles. A workspace the person
+ * runs passes to another coach, or is deleted when nobody else coaches in it. Rows that stay for others (a coach's notes on someone else's CV, AI use counts,
  * audit entries) lose the link to the account instead.
  */
 final class AccountDeletion
@@ -29,12 +29,23 @@ final class AccountDeletion
     public static function delete(User $user): void
     {
         $disk = Storage::disk('local');
-        // A workspace has one owner, so the workspaces this person owns go with the account.
+        // A workspace has one owner. Its longest-serving other coach takes it over; with no
+        // other coach it goes with the account (its candidates keep their own accounts).
         $owned = Workspace::query()
             ->whereHas('members', fn ($query) => $query->whereKey($user->id)->where('workspace_members.role', Workspace::OWNER))
             ->get();
+        $successors = [];
+        $alone = [];
+        foreach ($owned as $workspace) {
+            $next = $workspace->members()->whereKeyNot($user->id)->orderBy('workspace_members.created_at')->orderBy('users.id')->first();
+            if ($next instanceof User) {
+                $successors[] = [$workspace, $next];
+            } else {
+                $alone[] = $workspace;
+            }
+        }
 
-        $files = array_values(array_filter([$user->profile?->photo_path, ...$owned->pluck('logo_path')->all()], is_string(...)));
+        $files = array_values(array_filter([$user->profile?->photo_path, ...array_map(fn (Workspace $workspace): ?string => $workspace->logo_path, $alone)], is_string(...)));
         $directories = [
             ...array_map(ResumeVersion::directory(...), array_filter($user->resumes()->pluck('id')->all(), is_int(...))),
             ...array_map(Application::directory(...), array_filter($user->applications()->pluck('id')->all(), is_int(...))),
@@ -45,8 +56,13 @@ final class AccountDeletion
             Cashier::stripe()->customers->delete((string) $user->stripe_id);
         }
 
-        DB::transaction(function () use ($user, $owned): void {
-            $owned->each->delete();
+        DB::transaction(function () use ($user, $successors, $alone): void {
+            foreach ($successors as [$workspace, $next]) {
+                $workspace->members()->updateExistingPivot($next->id, ['role' => Workspace::OWNER]);
+            }
+            foreach ($alone as $workspace) {
+                $workspace->delete();
+            }
             DB::table('sessions')->where('user_id', $user->id)->delete();
             $user->tokens()->delete();
             $user->syncRoles([]);

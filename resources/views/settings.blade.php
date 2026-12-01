@@ -222,7 +222,7 @@
             <div class="mt-4"><a href="{{ route('account.export') }}" class="button">{{ __('Download your data') }}</a></div>
 
             <h3 class="mt-8 font-semibold">{{ __('Delete your account') }}</h3>
-            <p class="muted mt-2 text-sm">{{ __('This deletes your account and everything in it straight away, and can’t be undone. A paid plan ends with it, without a refund. A workspace you run on your own is deleted too.') }}</p>
+            <p class="muted mt-2 text-sm">{{ __('This deletes your account and everything in it straight away, and can’t be undone. A paid plan ends with it, without a refund. A workspace you run passes to its longest-serving coach, or is deleted if no one else coaches in it.') }}</p>
             <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 flex flex-col gap-4">
                 @csrf
                 @method('DELETE')

@@ -202,7 +202,28 @@ describe('Deleting the account', function (): void {
         expect(User::query()->find($user->id))->not->toBeNull()->and(Storage::disk('local')->exists('photos/lena.jpg'))->toBeTrue();
     });
 
-    it('takes the workspace the person runs with it, and leaves its candidates’ accounts alone', function (): void {
+    it('hands the workspace to its longest-serving coach when others coach in it', function (): void {
+        $owner = User::factory()->create();
+        $workspace = Workspace::start($owner, 'Karriere Nord');
+        $workspace->forceFill(['logo_path' => 'workspace-logos/nord.png'])->save();
+        Storage::disk('local')->put('workspace-logos/nord.png', 'png bytes');
+        $first = User::factory()->create();
+        $later = User::factory()->create();
+        $workspace->members()->attach($first->id, ['role' => Workspace::COACH, 'created_at' => now()->subMonth()]);
+        $workspace->members()->attach($later->id, ['role' => Workspace::COACH, 'created_at' => now()->subWeek()]);
+        $candidate = User::factory()->create();
+        $workspace->candidates()->attach($candidate->id, ['created_at' => now()]);
+
+        $this->actingAs($owner)->delete(route('account.destroy'), ['confirm_email' => $owner->email])->assertRedirect(route('home'));
+
+        $roles = $workspace->members()->pluck('workspace_members.role', 'users.id')->all();
+        expect(Workspace::query()->find($workspace->id))->not->toBeNull()
+            ->and($roles)->toBe([$first->id => Workspace::OWNER, $later->id => Workspace::COACH])
+            ->and($workspace->candidates()->pluck('users.id')->all())->toBe([$candidate->id])
+            ->and(Storage::disk('local')->exists('workspace-logos/nord.png'))->toBeTrue();
+    });
+
+    it('takes the workspace the person runs alone with it, and leaves its candidates’ accounts alone', function (): void {
         $coach = User::factory()->create();
         $workspace = Workspace::start($coach, 'Karriere Nord');
         $workspace->forceFill(['logo_path' => 'workspace-logos/nord.png'])->save();
