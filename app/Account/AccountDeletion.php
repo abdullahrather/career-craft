@@ -12,6 +12,7 @@ use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Cashier\Cashier;
+use Stripe\Exception\InvalidRequestException;
 
 /**
  * Deletes an account and everything that belongs to it. The database removes the rows that
@@ -52,8 +53,15 @@ final class AccountDeletion
         ];
 
         if ($user->hasStripeId() && filled(config('cashier.secret'))) {
-            // Deleting the customer also ends any subscription at once.
-            Cashier::stripe()->customers->delete((string) $user->stripe_id);
+            // Deleting the customer also ends any subscription at once. A customer that's
+            // already gone at Stripe is what deleting would achieve, so it doesn't stop this.
+            try {
+                Cashier::stripe()->customers->delete((string) $user->stripe_id);
+            } catch (InvalidRequestException $exception) {
+                if ($exception->getStripeCode() !== 'resource_missing') {
+                    throw $exception;
+                }
+            }
         }
 
         DB::transaction(function () use ($user, $successors, $alone): void {

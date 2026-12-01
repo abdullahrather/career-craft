@@ -15,24 +15,26 @@ use Spatie\Permission\Models\Role;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 
-/** Stands in for Stripe: records each request, and answers a customer deletion. */
-function accountStripe(bool $down = false): object
+/** Stands in for Stripe: records each request, and answers a customer deletion (or that it's down, or the customer is gone). */
+function accountStripe(bool $down = false, bool $missing = false): object
 {
-    $stripe = new class($down) implements ClientInterface
+    $stripe = new class($down, $missing) implements ClientInterface
     {
         /** @var list<array{0: string, 1: string}> */
         public array $requests = [];
 
-        public function __construct(private readonly bool $down) {}
+        public function __construct(private readonly bool $down, private readonly bool $missing) {}
 
         public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null)
         {
             $path = (string) parse_url($absUrl, PHP_URL_PATH);
             $this->requests[] = [$method, $path];
 
-            return $this->down
-                ? [json_encode(['error' => ['type' => 'api_error', 'message' => 'Stripe is having a moment']]), 500, []]
-                : [json_encode(['id' => basename($path), 'object' => 'customer', 'deleted' => true]), 200, []];
+            return match (true) {
+                $this->down => [json_encode(['error' => ['type' => 'api_error', 'message' => 'Stripe is having a moment']]), 500, []],
+                $this->missing => [json_encode(['error' => ['type' => 'invalid_request_error', 'code' => 'resource_missing', 'message' => 'No such customer']]), 404, []],
+                default => [json_encode(['id' => basename($path), 'object' => 'customer', 'deleted' => true]), 200, []],
+            };
         }
     };
     ApiRequestor::setHttpClient($stripe);
@@ -187,6 +189,17 @@ describe('Deleting the account', function (): void {
 
         expect($stripe->requests)->toBe([['delete', '/v1/customers/cus_lena']])
             ->and(DB::table('subscriptions')->where('stripe_id', 'sub_lena')->exists())->toBeFalse();
+    });
+
+    it('still deletes the account when the customer is already gone at Stripe', function (): void {
+        config(['cashier.secret' => 'sk_test_fake']);
+        accountStripe(missing: true);
+        $user = fullAccount();
+        $user->forceFill(['stripe_id' => 'cus_gone'])->save();
+
+        $this->actingAs($user)->delete(route('account.destroy'), ['confirm_email' => $user->email])->assertRedirect(route('home'));
+
+        expect(User::query()->find($user->id))->toBeNull();
     });
 
     it('deletes nothing when Stripe can’t be reached', function (): void {
