@@ -1548,5 +1548,15 @@
     "No candidates yet.": "Noch niemand hier.",
     "Open notes": "Offene Notizen",
     "Last active": "Zuletzt aktiv",
-    "Not yet": "Noch nicht"
+    "Not yet": "Noch nicht",
+    "Your data": "Ihre Daten",
+    "Download everything CareerCraft keeps about you: your profile, CVs, letters, applications, emails and settings as JSON files, with your photo and documents.": "Laden Sie alles herunter, was CareerCraft über Sie speichert: Profil, Lebensläufe, Anschreiben, Bewerbungen, E-Mails und Einstellungen als JSON-Dateien, dazu Ihr Foto und Ihre Dokumente.",
+    "Download your data": "Ihre Daten herunterladen",
+    "Delete your account": "Konto löschen",
+    "This deletes your account and everything in it straight away, and can’t be undone. A paid plan ends with it, without a refund. A workspace you run on your own is deleted too.": "Damit werden Ihr Konto und alles darin sofort gelöscht. Das lässt sich nicht rückgängig machen. Ein bezahlter Tarif endet damit ohne Erstattung. Ein Workspace, den Sie allein führen, wird ebenfalls gelöscht.",
+    "Type :email to confirm": "Geben Sie zur Bestätigung :email ein",
+    "Delete my account": "Mein Konto löschen",
+    "Type your email address exactly as it is shown.": "Geben Sie Ihre E-Mail-Adresse genau so ein, wie sie angezeigt wird.",
+    "Payments could not be reached, so nothing was deleted. Please try again in a moment.": "Der Zahlungsdienst war nicht erreichbar, daher wurde nichts gelöscht. Bitte versuchen Sie es gleich noch einmal.",
+    "Your account and all its data have been deleted.": "Ihr Konto und alle seine Daten wurden gelöscht."
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Admin\Flags;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CoachingController;
 use App\Http\Controllers\GmailConnectController;
@@ -226,6 +227,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     })->name('profile.photo');
 
     Route::post('/settings/password', SetPasswordController::class)->name('password.set');
+    Route::get('/settings/export', [AccountController::class, 'export'])->middleware('throttle:3,1')->name('account.export');
+    Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('account.destroy');
 
     // Only while another way in remains: a password or another connected account.
     Route::delete('/settings/connections/{provider}', function (string $provider): RedirectResponse {

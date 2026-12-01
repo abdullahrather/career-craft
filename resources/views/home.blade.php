@@ -16,6 +16,9 @@
 @endphp
 
 <x-layouts.guest>
+    @if (is_string(session('status')))
+        <p class="notice mt-6" role="status">{{ session('status') }}</p>
+    @endif
     <section class="grid items-center gap-12 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
         <div>
             <span class="badge badge-brand">{{ __('In development') }}</span>

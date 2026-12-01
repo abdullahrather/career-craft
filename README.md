@@ -243,6 +243,8 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 - Optional sign-in with Google or GitHub. A Google or GitHub account only links to an existing CareerCraft account when the provider has confirmed the email address, and two-factor login still applies. Someone who signs in only this way can set a password in the settings.
 - A list of signed-in devices, and signing out all the others.
 - Emails go out in the language the person uses the site in.
+- **Your data** in the settings: download everything the account holds as a ZIP, with one JSON file per table plus the photo, CV versions and the documents sent with applications. Passwords, sign-in tokens and session ids are left out. The export follows the database's own keys, so every table whose rows belong to the account is in it, including tables added later.
+- **Deleting the account** takes effect at once, after typing the account's email address. It removes the data and files, the customer at Stripe (which ends a subscription), signed-in sessions, API tokens and roles, and any workspace the person runs alone. A coach's notes on someone else's CV, AI use counts and audit entries stay, without the link to the account. Neither a coach in a candidate's account nor an admin signed in as someone can export or delete it.
 
 ## Plans
 
