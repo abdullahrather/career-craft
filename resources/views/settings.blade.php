@@ -214,5 +214,21 @@
                 @endif
             @endif
         </section>
+
+        {{-- Your data: a copy of everything, and deleting the account --}}
+        <section id="your-data" class="card scroll-mt-6" aria-labelledby="your-data-title">
+            <h2 id="your-data-title" class="card-title">{{ __('Your data') }}</h2>
+            <p class="muted mt-4 text-sm">{{ __('Download everything CareerCraft keeps about you: your profile, CVs, letters, applications, emails and settings as JSON files, with your photo and documents.') }}</p>
+            <div class="mt-4"><a href="{{ route('account.export') }}" class="button">{{ __('Download your data') }}</a></div>
+
+            <h3 class="mt-8 font-semibold">{{ __('Delete your account') }}</h3>
+            <p class="muted mt-2 text-sm">{{ __('This deletes your account and everything in it straight away, and can’t be undone. A paid plan ends with it, without a refund. A workspace you run passes to its longest-serving coach, or is deleted if no one else coaches in it.') }}</p>
+            <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 flex flex-col gap-4">
+                @csrf
+                @method('DELETE')
+                <x-field name="confirm_email" type="email" :label="__('Type :email to confirm', ['email' => $user->email])" bag="deleteAccount" autocomplete="off" required />
+                <div><button type="submit" class="button button-danger">{{ __('Delete my account') }}</button></div>
+            </form>
+        </section>
     </div>
 </x-layouts.app>
