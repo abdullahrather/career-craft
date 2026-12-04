@@ -56,13 +56,15 @@ it('reads a file from before encryption as it is, and encrypts it on request', f
     File::put("{$root}/photos/lena.jpg", 'jpeg bytes from before');
     File::ensureDirectoryExists("{$root}/livewire-tmp");
     File::put("{$root}/livewire-tmp/upload.pdf", 'a temporary upload');
+    File::put("{$root}/.gitignore", "*\n!.gitignore\n");
 
     expect(Storage::disk('local')->get('photos/lena.jpg'))->toBe('jpeg bytes from before');
 
     $this->artisan('careercraft:encrypt-files')->expectsOutput('Encrypted 1 file.')->assertSuccessful();
     expect(EncryptedFilesystem::isEncrypted((string) file_get_contents("{$root}/photos/lena.jpg")))->toBeTrue()
         ->and(Storage::disk('local')->get('photos/lena.jpg'))->toBe('jpeg bytes from before')
-        ->and(file_get_contents("{$root}/livewire-tmp/upload.pdf"))->toBe('a temporary upload');
+        ->and(file_get_contents("{$root}/livewire-tmp/upload.pdf"))->toBe('a temporary upload')
+        ->and(file_get_contents("{$root}/.gitignore"))->toBe("*\n!.gitignore\n");
 
     $this->artisan('careercraft:encrypt-files')->expectsOutput('Encrypted 0 files.')->assertSuccessful();
 });

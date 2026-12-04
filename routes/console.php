@@ -193,8 +193,9 @@ Artisan::command('careercraft:encrypt-files', function (): int {
     $disk = Storage::disk('local');
     $count = 0;
     foreach ($disk->allFiles() as $file) {
-        // Livewire's old temporary uploads and code batches aren't documents.
-        if (Str::startsWith($file, ['livewire-tmp/', 'codes/'])) {
+        // Livewire's old temporary uploads, code batches and hidden files (the folder's
+        // .gitignore) aren't documents.
+        if (Str::startsWith($file, ['livewire-tmp/', 'codes/']) || str_starts_with(basename($file), '.')) {
             continue;
         }
         $stored = (string) file_get_contents($disk->path($file));
