@@ -100,7 +100,27 @@ it('can’t be given by a coach in the account or an admin signed in as the pers
     $this->actingAs($user)->withSession([Coaching::SESSION_KEY => 99]);
     Livewire::test(AiConsent::class)->assertForbidden();
     $this->withSession([Coaching::SESSION_KEY => null, ImpersonationController::SESSION_KEY => 1]);
-    Livewire::test(AiConsent::class)->assertForbidden();
+    Livewire::test(AiConsent::class)->call('allow')->assertForbidden();
 
     expect($user->refresh()->ai_consent_to)->toBeNull();
+});
+
+it('refuses allow() from a coach who started coaching after the card loaded', function (): void {
+    outsideAi();
+    $user = User::factory()->create();
+    $card = Livewire::actingAs($user)->test(AiConsent::class);
+
+    session()->put(Coaching::SESSION_KEY, 99);
+    $card->call('allow')->assertForbidden();
+
+    expect($user->refresh()->ai_consent_to)->toBeNull();
+});
+
+it('still shows the settings page to an admin signed in as the person, without the consent button', function (): void {
+    outsideAi();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->withSession([ImpersonationController::SESSION_KEY => 1])->get(route('settings'))->assertOk()
+        ->assertSee('AI and your data')->assertSee('AI features send the text they work on')
+        ->assertDontSee('wire:click="allow"', false);
 });

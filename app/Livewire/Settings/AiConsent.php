@@ -22,13 +22,13 @@ final class AiConsent extends Component
     {
         $destination = AiSettings::current()->destination();
         if ($destination !== null) {
-            $this->user()->forceFill(['ai_consent_to' => $destination, 'ai_consent_at' => now()])->save();
+            $this->decider()->forceFill(['ai_consent_to' => $destination, 'ai_consent_at' => now()])->save();
         }
     }
 
     public function withdraw(): void
     {
-        $this->user()->forceFill(['ai_consent_to' => null, 'ai_consent_at' => null])->save();
+        $this->decider()->forceFill(['ai_consent_to' => null, 'ai_consent_at' => null])->save();
     }
 
     public function render(): View
@@ -40,6 +40,8 @@ final class AiConsent extends Component
             'outside' => $settings->destination() !== null,
             'provider' => $settings->destinationName(),
             'allowedAt' => $settings->destination() !== null && $user->ai_consent_to === $settings->destination() ? $user->ai_consent_at : null,
+            // An admin signed in as someone sees where things stand, but can't decide for them.
+            'canDecide' => ! self::impersonating(),
         ]);
     }
 
@@ -47,8 +49,20 @@ final class AiConsent extends Component
     {
         $user = Auth::user();
         abort_unless($user instanceof User, 403);
-        abort_if(session()->has(ImpersonationController::SESSION_KEY), 403);
 
         return $user;
+    }
+
+    /** Only the person themselves decides. */
+    private function decider(): User
+    {
+        abort_if(self::impersonating(), 403);
+
+        return $this->user();
+    }
+
+    private static function impersonating(): bool
+    {
+        return session()->has(ImpersonationController::SESSION_KEY);
     }
 }
