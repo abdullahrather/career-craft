@@ -249,6 +249,13 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 - **Consent for outside AI:** with the local Ollama, nobody's text leaves CareerCraft. When an admin switches to an outside provider (Anthropic, or an OpenAI-compatible API), no AI request goes out for a person until they allow that provider under "AI and your data" in their settings. AI features explain why and where to allow it. The consent is tied to the provider, and for an OpenAI-compatible API to its address, so a change asks again. It can be withdrawn at any time, and coaches and admins signed in as someone can't give it.
 - **Documents encrypted at rest:** profile photos, CV versions (PDF and Word), the copies sent with applications and workspace logos are stored encrypted with the app key (AES-256 with a MAC, as Laravel's `Crypt`), and decrypted only when the app serves them. Downloads get the plain file with its real size and type. Files stored before this are read as they are until `php artisan careercraft:encrypt-files` encrypts them; run it once after updating. Keep `APP_KEY` safe and backed up: without it the documents can't be read, and an old key belongs in `APP_PREVIOUS_KEYS` when it's rotated. Uploads wait unencrypted on the `plain` disk only while they're checked, and admin code batches are written there too.
 - **Virus scanning of uploads** (optional): with ClamAV running, every upload (a CV or LinkedIn export to import, a profile photo, a workspace logo, a spoken answer) is scanned before it's used. An infected file is turned away, named and deleted. While scanning is on, a ClamAV that can't be reached means no upload goes through. See [Virus scanning with ClamAV](#virus-scanning-with-clamav-optional).
+- **Rate limits:**
+  - Every page and Livewire request: 300 a minute per person, or per address before signing in.
+  - Forms that check a password or send an email (sign-up, forgotten password, password reset, confirming or changing a password): 10 a minute per form and address.
+  - Signing in and two-factor codes: Fortify's own limits.
+  - Emails to employers: 30 an hour per person.
+  - Tests of a typed-in mail server, for sending and reading together: 6 an hour.
+  - Support messages, feedback, invitations and codes keep their own hourly limits, the extension API allows 60 requests a minute, and the data download 3.
 
 ## Plans
 

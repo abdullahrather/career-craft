@@ -10,6 +10,7 @@ use App\Models\ApplicationEmail;
 use App\Models\CoverLetter;
 use App\Models\MailAccount;
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
@@ -25,6 +26,9 @@ final readonly class EmailSender
         return $this->deliver($account, $account->from_address, __('CareerCraft test email'), __('This test email shows that CareerCraft can send applications from your address.'), []);
     }
 
+    /** Emails to employers a person may send in an hour, so the app can't be used for spam. */
+    public const int PER_HOUR = 30;
+
     /** Sends the application, or says why it couldn't. */
     public function send(Application $application, string $to, string $subject, string $body): ?string
     {
@@ -33,6 +37,11 @@ final readonly class EmailSender
         if ($account === null || $account->verified_at === null) {
             return __('Set up your mail account in the settings first.');
         }
+        $key = "employer-emails:{$user->id}";
+        if (RateLimiter::tooManyAttempts($key, self::PER_HOUR)) {
+            return __('You sent many messages in a short time. Try again in :minutes minutes.', ['minutes' => (int) ceil(RateLimiter::availableIn($key) / 60)]);
+        }
+        RateLimiter::hit($key, 3600);
         $files = [];
         if ($application->cv_path !== null) {
             $files[(Str::slug((string) $application->cv_name) ?: 'cv').'.pdf'] = $application->cv_path;
