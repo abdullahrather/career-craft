@@ -64,14 +64,21 @@ function fullAccount(): User
 function exportedFiles(User $user): array
 {
     $response = test()->actingAs($user)->get(route('account.export'))->assertOk()->assertHeader('Content-Type', 'application/zip');
+    $path = $response->baseResponse->getFile()->getPathname();
     $zip = new ZipArchive;
-    $zip->open($response->baseResponse->getFile()->getPathname());
+    $zip->open($path);
     $files = [];
     for ($i = 0; $i < $zip->numFiles; $i++) {
         $name = (string) $zip->getNameIndex($i);
         $files[$name] = (string) $zip->getFromIndex($i);
     }
     $zip->close();
+
+    // The temporary file is gone once the download is sent.
+    ob_start();
+    $response->baseResponse->sendContent();
+    ob_end_clean();
+    expect(file_exists($path))->toBeFalse();
 
     return $files;
 }
