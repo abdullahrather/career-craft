@@ -48,6 +48,14 @@ services:
       - '8080:8080'
     profiles: [realtime]
 
+  # Virus scanning of uploads (optional): ClamAV, started with `docker compose --profile scan up -d`
+  # and CLAMAV_HOST=clamav in .env. Its first start downloads the virus signatures, which takes a few minutes.
+  clamav:
+    image: clamav/clamav:1.5
+    volumes:
+      - clamav:/var/lib/clamav
+    profiles: [scan]
+
   vite:
     image: node:24-alpine
     working_dir: /app
@@ -104,3 +112,4 @@ services:
 
 volumes:
   postgres:
+  clamav:

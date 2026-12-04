@@ -6,6 +6,7 @@ namespace App\Livewire\Profile;
 
 use App\Models\Profile;
 use App\Models\User;
+use App\Rules\VirusFree;
 use GdImage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -33,7 +34,7 @@ final class Photo extends Component
     public function save(): void
     {
         $this->validate(
-            ['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:min_width=150,min_height=200,max_width=8000,max_height=8000']],
+            ['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:min_width=150,min_height=200,max_width=8000,max_height=8000', new VirusFree]],
             attributes: ['photo' => __('Photo')],
         );
         $file = $this->photo;
