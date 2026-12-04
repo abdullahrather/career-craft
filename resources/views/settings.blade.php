@@ -147,6 +147,8 @@
 
         <livewire:settings.workspace-membership />
 
+        <livewire:settings.ai-consent />
+
         @php($usedToday = \App\Models\AiUsage::tokensToday(auth()->user()))
         @php($dailyLimit = \App\Ai\AiSettings::current()->dailyTokens)
         <section class="card">
@@ -220,6 +222,7 @@
             <h2 id="your-data-title" class="card-title">{{ __('Your data') }}</h2>
             <p class="muted mt-4 text-sm">{{ __('Download everything CareerCraft keeps about you: your profile, CVs, letters, applications, emails and settings as JSON files, with your photo and documents.') }}</p>
             <div class="mt-4"><a href="{{ route('account.export') }}" class="button">{{ __('Download your data') }}</a></div>
+            <p class="muted mt-4 text-sm">{{ __('Emails to and from employers, and the copies of the CV and letter sent with an application, are deleted after :months months. CV and LinkedIn import drafts go after :days days. Your profile, CVs and letters stay until you delete them.', ['months' => \App\Account\Retention::EMAIL_MONTHS, 'days' => \App\Account\Retention::IMPORT_DAYS]) }}</p>
 
             <h3 class="mt-8 font-semibold">{{ __('Delete your account') }}</h3>
             <p class="muted mt-2 text-sm">{{ __('This deletes your account and everything in it straight away, and can’t be undone. A paid plan ends with it, without a refund. A workspace you run passes to its longest-serving coach, or is deleted if no one else coaches in it.') }}</p>

@@ -36,6 +36,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $apply_tone The tone of the apply queue's letters.
  * @property int|null $weekly_goal How many applications a week the person aims for.
  * @property string $plan free, pro or lifetime: see config/plans.php. A Pro subscription paid through Stripe is on top of this (see Plans::of).
+ * @property string|null $ai_consent_to The outside AI provider the person allowed their text to go to (AiSettings::destination).
+ * @property Carbon|null $ai_consent_at When they allowed it.
  *
  * Roles (Access::ADMIN, Access::SUPPORT and any made in the admin panel) are given with
  * `php artisan careercraft:admin` or in the panel, never by people themselves.
@@ -180,6 +182,7 @@ final class User extends Authenticatable implements FilamentUser, HasLocalePrefe
             'weekly_goal' => 'integer',
             'reminder_emails' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
+            'ai_consent_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

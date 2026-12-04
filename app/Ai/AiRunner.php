@@ -17,7 +17,8 @@ use Laravel\Ai\Streaming\Events\TextDelta;
 use Throwable;
 
 /**
- * Every AI request in the app goes through here: it checks the person's daily and plan limits,
+ * Every AI request in the app goes through here: it checks the person allowed an outside
+ * provider, and their daily and plan limits,
  * uses the provider and model the admin chose, retries when the provider is briefly
  * unavailable, and records the tokens and cost.
  */
@@ -28,7 +29,7 @@ final class AiRunner
 
     public function prompt(Agent $agent, string $prompt, ?User $user, string $feature): AgentResponse
     {
-        $settings = $this->prepare($user);
+        $settings = $this->prepare($user, $feature);
 
         $response = retry(
             self::ATTEMPTS,
@@ -49,7 +50,7 @@ final class AiRunner
      */
     public function stream(Agent $agent, string $prompt, ?User $user, string $feature, callable $onText): string
     {
-        $settings = $this->prepare($user);
+        $settings = $this->prepare($user, $feature);
         $stream = $agent->stream($prompt, provider: $settings->provider, model: $settings->model(), timeout: $settings->timeout);
 
         $text = '';
@@ -72,14 +73,25 @@ final class AiRunner
         return $limit > 0 ? max(0, $limit - AiUsage::tokensToday($user)) : null;
     }
 
-    /** Why the person can't use the AI now (today's tokens or the month's credits), or null when they can. */
+    /**
+     * Why the person can't use the AI now (an outside provider they haven't allowed, today's
+     * tokens or the month's credits), or null when they can.
+     */
     public function limitReached(User $user): ?string
     {
-        if ($this->remaining($user) === 0) {
-            return (new AiLimitReached)->getMessage();
+        return $this->consentNeeded($user) ?? $this->allowanceReached($user);
+    }
+
+    /** With an outside provider, nobody's text goes to it until they've allowed that provider. */
+    public function consentNeeded(User $user): ?string
+    {
+        $settings = AiSettings::current();
+        $destination = $settings->destination();
+        if ($destination === null || $user->ai_consent_to === $destination) {
+            return null;
         }
 
-        return Plans::aiCreditsReached($user);
+        return __('CareerCraft’s AI runs at :provider, outside CareerCraft. To use it, allow this under “AI and your data” in your settings.', ['provider' => $settings->destinationName()]);
     }
 
     /** US dollars for a request's tokens, at the prices set for its provider. */
@@ -90,9 +102,23 @@ final class AiRunner
         return round(($inputTokens * $input + $outputTokens * $output) / 1_000_000, 6);
     }
 
-    private function prepare(?User $user): AiSettings
+    private function allowanceReached(User $user): ?string
     {
-        $reached = $user !== null ? $this->limitReached($user) : null;
+        if ($this->remaining($user) === 0) {
+            return (new AiLimitReached)->getMessage();
+        }
+
+        return Plans::aiCreditsReached($user);
+    }
+
+    private function prepare(?User $user, string $feature): AiSettings
+    {
+        // The admin's check that the provider answers sends nobody's text, so needs no consent.
+        $reached = match (true) {
+            $user === null => null,
+            $feature === 'provider_check' => $this->allowanceReached($user),
+            default => $this->limitReached($user),
+        };
         if ($reached !== null) {
             throw new AiLimitReached($reached);
         }
