@@ -39,6 +39,11 @@ services:
     <<: *php
     command: php artisan schedule:work
 
+  # CPU, memory and disk for Pulse's Servers card (see /pulse).
+  pulse:
+    <<: *php
+    command: php artisan pulse:check
+
   # "Online now" in the admin panel (optional): the Reverb WebSocket server, started with
   # `docker compose --profile realtime up -d` once the REVERB_* settings in .env are filled in.
   reverb:

@@ -68,6 +68,8 @@ final class AppServiceProvider extends ServiceProvider
         // Admins may do everything, including what later permissions allow (see App\Admin\Access).
         // Accounts become admins with `php artisan careercraft:admin`, or in the admin panel.
         Gate::before(fn (User $user): ?bool => $user->hasRole(Access::ADMIN) ? true : null);
+        // Pulse's own rule lets anyone in while APP_ENV is local.
+        Gate::define('viewPulse', fn (User $user): bool => $user->can(Access::OPERATIONS));
 
         // Parts of the app the team can switch off (see App\Admin\Flags). A part that is off answers "not found".
         foreach (array_keys(Flags::features()) as $feature) {

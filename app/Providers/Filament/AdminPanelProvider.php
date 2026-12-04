@@ -59,6 +59,11 @@ final class AdminPanelProvider extends PanelProvider
                     ->visible(fn (): bool => auth()->user()?->can(Access::SETTINGS) ?? false)
                     ->icon(Heroicon::OutlinedSparkles)
                     ->sort(90),
+                NavigationItem::make(fn (): string => __('How the app is running'))
+                    ->url(fn (): string => route('pulse'))
+                    ->visible(fn (): bool => auth()->user()?->can(Access::OPERATIONS) ?? false)
+                    ->icon(Heroicon::OutlinedSignal)
+                    ->sort(95),
                 NavigationItem::make(fn (): string => __('Back to CareerCraft'))
                     ->url(fn (): string => route('dashboard'))
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
