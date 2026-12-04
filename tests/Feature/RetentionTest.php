@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Account\Retention;
 use App\Models\Application;
 use App\Models\ProfileImport;
 use App\Models\User;
@@ -54,4 +55,17 @@ it('runs every night', function (): void {
 it('tells people how long their data is kept', function (): void {
     $this->actingAs(User::factory()->create())->get(route('settings'))->assertOk()
         ->assertSee('are deleted after 12 months. CV and LinkedIn import drafts go after 30 days.', false);
+});
+
+it('prunes every expired application, however many there are', function (): void {
+    $user = User::factory()->create();
+    $old = now()->subMonths(13);
+    $rows = [];
+    for ($i = 0; $i < 1001; $i++) {
+        $rows[] = ['user_id' => $user->id, 'title' => "Role {$i}", 'company' => 'Nordwind Logistik', 'status' => 'applied', 'position' => $i, 'cv_path' => "applications/{$i}/cv.pdf", 'cv_name' => 'Design roles', 'created_at' => $old, 'updated_at' => $old];
+    }
+    Application::query()->insert($rows);
+
+    expect(Retention::prune()['documents'])->toBe(1001)
+        ->and(Application::query()->whereNotNull('cv_path')->count())->toBe(0);
 });

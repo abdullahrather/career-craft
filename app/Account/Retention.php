@@ -37,7 +37,8 @@ final class Retention
         Application::query()
             ->where('created_at', '<', now()->subMonths(self::DOCUMENT_MONTHS))
             ->where(fn ($query) => $query->whereNotNull('cv_path')->orWhereNotNull('letter_path'))
-            ->each(function (Application $application) use (&$documents): void {
+            // By id, not by page: each row leaves the filter once its paths are cleared.
+            ->eachById(function (Application $application) use (&$documents): void {
                 Storage::disk('local')->deleteDirectory(Application::directory($application->id));
                 // The names stay, so the application still says which CV and letter went.
                 $application->forceFill(['cv_path' => null, 'letter_path' => null])->save();
