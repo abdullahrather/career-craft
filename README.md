@@ -528,6 +528,24 @@ To check it, upload the [EICAR test file](https://www.eicar.org/download-anti-ma
 
 The app reaches the server as `reverb:8080` and the browser as `localhost:8080`; on a server, point the `VITE_REVERB_*` settings at its public address and use `https`.
 
+### Backups
+
+The scheduler backs up the database and every stored document at 02:00 each day, into `storage/app/backups`, and keeps the latest 14. To make one now:
+
+```bash
+docker compose exec app php artisan careercraft:backup
+```
+
+A backup is one ZIP file encrypted with AES-256 under `APP_KEY`, and the documents in it stay encrypted with that key too, so only an app with the same `APP_KEY` can restore it. Keep a copy of `APP_KEY` somewhere safe that isn't next to the backups, and copy the backups off the machine.
+
+To restore one, which replaces every account, document and setting:
+
+```bash
+docker compose exec app php artisan careercraft:restore storage/app/backups/careercraft-2026-12-04-020000.zip
+```
+
+The database is restored in a single transaction, so a restore that fails leaves it as it was. Restore into the same version of the app the backup came from.
+
 ## Checks
 
 The same checks run in CI on every pull request:
