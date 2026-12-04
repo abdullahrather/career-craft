@@ -102,6 +102,38 @@ describe('Talking to clamd', function (): void {
             ->and(file_get_contents($received))->toBe('');
     });
 
+    it('fails, rather than calling a file clean, when reading it breaks off part way', function (): void {
+        fakeClamd('stream: OK');
+        // A file whose first 8 KB read fine, and then can't be read.
+        stream_wrapper_register('brokenupload', new class
+        {
+            public mixed $context;
+
+            private int $reads = 0;
+
+            public function stream_open(): bool
+            {
+                return true;
+            }
+
+            public function stream_read(int $count): string|false
+            {
+                return $this->reads++ === 0 ? str_repeat('x', $count) : false;
+            }
+
+            public function stream_eof(): bool
+            {
+                return false;
+            }
+        }::class);
+
+        try {
+            expect(fn () => app(VirusScanner::class)->scan('brokenupload://cv.pdf'))->toThrow(RuntimeException::class, 'The upload at brokenupload://cv.pdf couldn\'t be read completely.');
+        } finally {
+            stream_wrapper_unregister('brokenupload');
+        }
+    });
+
     it('scans nothing while CLAMAV_HOST isn’t set', function (): void {
         config(['services.clamav.host' => null]);
 

@@ -43,12 +43,23 @@ final class VirusScanner
         }
         stream_set_timeout($socket, 60);
 
-        fwrite($socket, "zINSTREAM\0");
-        while (($chunk = fread($file, self::CHUNK)) !== false && $chunk !== '') {
-            fwrite($socket, pack('N', strlen($chunk)).$chunk);
+        // A file sent only in part could be called clean, so any failed read or write stops here.
+        try {
+            self::send($socket, "zINSTREAM\0");
+            while (($chunk = @fread($file, self::CHUNK)) !== '') {
+                if ($chunk === false) {
+                    throw new RuntimeException("The upload at {$path} couldn't be read completely.");
+                }
+                self::send($socket, pack('N', strlen($chunk)).$chunk);
+            }
+            self::send($socket, pack('N', 0));
+        } catch (RuntimeException $exception) {
+            fclose($socket);
+
+            throw $exception;
+        } finally {
+            fclose($file);
         }
-        fwrite($socket, pack('N', 0));
-        fclose($file);
         $reply = trim((string) stream_get_contents($socket), "\0\n ");
         fclose($socket);
 
@@ -61,5 +72,13 @@ final class VirusScanner
         }
 
         throw new RuntimeException("ClamAV answered: {$reply}");
+    }
+
+    /** @param resource $socket */
+    private static function send($socket, string $data): void
+    {
+        if (@fwrite($socket, $data) !== strlen($data)) {
+            throw new RuntimeException('ClamAV stopped taking the upload part way.');
+        }
     }
 }
