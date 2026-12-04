@@ -95,6 +95,13 @@ describe('Talking to clamd', function (): void {
         expect(fn () => app(VirusScanner::class)->scan($file))->toThrow(RuntimeException::class, "ClamAV at tcp://127.0.0.1:1 can't be reached");
     });
 
+    it('fails plainly, without connecting, when the upload can’t be read', function (): void {
+        [, $received] = fakeClamd('stream: OK');
+
+        expect(fn () => app(VirusScanner::class)->scan('/no/such/upload'))->toThrow(RuntimeException::class, 'The upload at /no/such/upload can\'t be read.')
+            ->and(file_get_contents($received))->toBe('');
+    });
+
     it('scans nothing while CLAMAV_HOST isn’t set', function (): void {
         config(['services.clamav.host' => null]);
 

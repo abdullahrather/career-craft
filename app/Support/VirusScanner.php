@@ -31,9 +31,14 @@ final class VirusScanner
         }
 
         $address = sprintf('tcp://%s:%d', config()->string('services.clamav.host'), config()->integer('services.clamav.port', 3310));
+        $file = @fopen($path, 'rb');
+        if ($file === false) {
+            throw new RuntimeException("The upload at {$path} can't be read.");
+        }
         $socket = @stream_socket_client($address, $code, $error, 5);
-        $file = fopen($path, 'rb');
-        if ($socket === false || $file === false) {
+        if ($socket === false) {
+            fclose($file);
+
             throw new RuntimeException("ClamAV at {$address} can't be reached: {$error}");
         }
         stream_set_timeout($socket, 60);
