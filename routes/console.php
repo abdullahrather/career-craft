@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Account\Retention;
 use App\Admin\Access;
 use App\Applications\DailyReminders;
 use App\Billing\Codes;
@@ -185,6 +186,15 @@ Artisan::command('careercraft:check-mailboxes', function (): int {
     return 0;
 })->purpose('Check connected mailboxes for replies to applications');
 
+// Emails, sent document copies and import drafts go once past their time (see App\Account\Retention).
+Artisan::command('careercraft:prune', function (): int {
+    $pruned = Retention::prune();
+    $this->info("Deleted {$pruned['emails']} emails, the document copies of {$pruned['documents']} applications and {$pruned['imports']} import drafts.");
+
+    return 0;
+})->purpose('Delete what is past its retention period');
+
+Schedule::command('careercraft:prune')->dailyAt('03:00');
 Schedule::command('careercraft:refresh-jobs')->dailyAt('06:00');
 Schedule::command('careercraft:check-mailboxes')->everyFifteenMinutes();
 Schedule::command('careercraft:send-job-alerts')->dailyAt('07:00');

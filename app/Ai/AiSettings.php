@@ -117,6 +117,36 @@ final readonly class AiSettings
         return $this->prices[$provider ?? $this->provider] ?? [0.0, 0.0];
     }
 
+    /**
+     * Where people's text goes when it isn't the local Ollama: the provider, and for an
+     * OpenAI-compatible API its address. A person's consent is tied to this.
+     */
+    public function destination(): ?string
+    {
+        return match ($this->provider) {
+            'ollama' => null,
+            'openai-compatible' => 'openai-compatible:'.$this->compatibleHost(),
+            default => $this->provider,
+        };
+    }
+
+    /** The outside provider by name, for people deciding whether to allow it. */
+    public function destinationName(): string
+    {
+        return match ($this->provider) {
+            'anthropic' => 'Anthropic (Claude)',
+            'openai-compatible' => $this->compatibleHost(),
+            default => 'Ollama',
+        };
+    }
+
+    private function compatibleHost(): string
+    {
+        $host = parse_url($this->compatibleUrl, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? $host : $this->compatibleUrl;
+    }
+
     /** Whether a provider has what it needs: a key in .env, or an address. */
     public function ready(string $provider): bool
     {

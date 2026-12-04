@@ -1558,5 +1558,13 @@
     "Delete my account": "Mein Konto löschen",
     "Type your email address exactly as it is shown.": "Geben Sie Ihre E-Mail-Adresse genau so ein, wie sie angezeigt wird.",
     "Payments could not be reached, so nothing was deleted. Please try again in a moment.": "Der Zahlungsdienst war nicht erreichbar, daher wurde nichts gelöscht. Bitte versuchen Sie es gleich noch einmal.",
-    "Your account and all its data have been deleted.": "Ihr Konto und alle seine Daten wurden gelöscht."
+    "Your account and all its data have been deleted.": "Ihr Konto und alle seine Daten wurden gelöscht.",
+    "CareerCraft’s AI runs at :provider, outside CareerCraft. To use it, allow this under “AI and your data” in your settings.": "Die KI von CareerCraft läuft bei :provider, außerhalb von CareerCraft. Um sie zu nutzen, erlauben Sie das unter „KI und Ihre Daten“ in Ihren Einstellungen.",
+    "AI and your data": "KI und Ihre Daten",
+    "CareerCraft’s AI runs on its own server with Ollama. Your profile, CVs, letters and emails don’t leave it.": "Die KI von CareerCraft läuft mit Ollama auf dem eigenen Server. Ihr Profil, Ihre Lebensläufe, Anschreiben und E-Mails verlassen ihn nicht.",
+    "CareerCraft’s AI runs at :provider, outside CareerCraft. AI features send the text they work on, from your profile, CVs, letters, job posts and emails, to :provider. Nothing is sent until you allow it.": "Die KI von CareerCraft läuft bei :provider, außerhalb von CareerCraft. KI-Funktionen senden den Text, mit dem sie arbeiten, aus Ihrem Profil, Ihren Lebensläufen, Anschreiben, Stellenanzeigen und E-Mails an :provider. Es wird nichts gesendet, bevor Sie es erlauben.",
+    "Allow": "Erlauben",
+    "You allowed AI features to send your text to :provider on :date.": "Sie haben am :date erlaubt, dass KI-Funktionen Ihren Text an :provider senden.",
+    "Stop sending your text to :provider? AI features stop until you allow it again.": "Keinen Text mehr an :provider senden? Die KI-Funktionen sind dann aus, bis Sie es wieder erlauben.",
+    "Emails to and from employers, and the copies of the CV and letter sent with an application, are deleted after :months months. CV and LinkedIn import drafts go after :days days. Your profile, CVs and letters stay until you delete them.": "E-Mails an und von Arbeitgebern sowie die Kopien des Lebenslaufs und Anschreibens, die mit einer Bewerbung verschickt wurden, werden nach :months Monaten gelöscht. Entwürfe aus Lebenslauf- und LinkedIn-Importen nach :days Tagen. Ihr Profil, Ihre Lebensläufe und Anschreiben bleiben, bis Sie sie löschen."
 }
