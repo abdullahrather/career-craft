@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Settings;
 
 use App\Applications\EmailSender;
+use App\Applications\MailServers;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\OutlookConnectController;
 use App\Models\MailAccount as Account;
@@ -79,6 +80,12 @@ final class MailAccount extends Component
             'from_address' => trim($this->mailFrom),
             'from_name' => trim($this->mailName),
         ];
+        // Each test connects to a server and port the person chose, so only a few an hour.
+        if (($wait = MailServers::testWait($user)) !== null) {
+            $this->addError('test', $wait);
+
+            return;
+        }
         $error = $sender->test($user->mailAccount()->make($settings));
         if ($error !== null) {
             $this->addError('test', $error);

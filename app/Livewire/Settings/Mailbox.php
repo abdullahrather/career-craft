@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire\Settings;
 
+use App\Applications\MailServers;
 use App\Http\Controllers\GmailConnectController;
 use App\Http\Controllers\OutlookConnectController;
 use App\Inbox\MailboxCheck;
@@ -74,6 +75,12 @@ final class Mailbox extends Component
             'username' => trim($this->boxUsername),
             'password' => $this->boxPassword !== '' ? $this->boxPassword : $mailbox?->password,
         ];
+        // Each test connects to a server and port the person chose, so only a few an hour.
+        if (($wait = MailServers::testWait($user)) !== null) {
+            $this->addError('boxTest', $wait);
+
+            return;
+        }
         $error = $reader->test($user->mailbox()->make($settings));
         if ($error !== null) {
             $this->addError('boxTest', $error);

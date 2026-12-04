@@ -14,10 +14,13 @@ use App\Models\MailAccount;
 use App\Models\User;
 use App\Support\EncryptedFilesystem;
 use App\Workspaces\Coaching;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\LocalFilesystemAdapter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
@@ -56,6 +59,11 @@ final class AppServiceProvider extends ServiceProvider
         });
         // Uploads are read straight from disk while they're checked, so they wait unencrypted.
         config(['livewire.temporary_file_upload.disk' => 'plain']);
+
+        // A broad limit on every page and Livewire request, per person (or address before
+        // signing in), and a tight one on the forms that check passwords or send emails.
+        RateLimiter::for('web', fn (Request $request): Limit => Limit::perMinute(300)->by($request->user() instanceof User ? 'user:'.$request->user()->id : 'ip:'.$request->ip()));
+        RateLimiter::for('account-forms', fn (Request $request): Limit => Limit::perMinute(10)->by($request->path().'|'.$request->ip()));
 
         // Admins may do everything, including what later permissions allow (see App\Admin\Access).
         // Accounts become admins with `php artisan careercraft:admin`, or in the admin panel.
