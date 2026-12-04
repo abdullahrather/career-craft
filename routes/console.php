@@ -18,6 +18,7 @@ use App\Models\JobListing;
 use App\Models\Mailbox;
 use App\Models\SavedSearch;
 use App\Models\User;
+use App\Operations\Backups;
 use App\Support\EncryptedFilesystem;
 use App\Workspaces\DemoWorkspace;
 use Illuminate\Foundation\Inspiring;
@@ -217,6 +218,24 @@ Artisan::command('careercraft:prune', function (): int {
     return 0;
 })->purpose('Delete what is past its retention period');
 
+// The database and stored documents, kept for two weeks (see App\Operations\Backups).
+Artisan::command('careercraft:backup', function (): int {
+    $this->info('Backed up to '.Backups::create());
+
+    return 0;
+})->purpose('Back up the database and stored documents');
+
+Artisan::command('careercraft:restore {backup : The backup file, such as storage/app/backups/careercraft-2026-12-04-020000.zip} {--force : Don\'t ask first}', function (string $backup): int {
+    if (! $this->option('force') && ! $this->confirm("This replaces every account, document and setting with what is in {$backup}. Continue?")) {
+        return 1;
+    }
+    Backups::restore($backup);
+    $this->info("Restored {$backup}.");
+
+    return 0;
+})->purpose('Replace the database and stored documents with a backup');
+
+Schedule::command('careercraft:backup')->dailyAt('02:00');
 Schedule::command('careercraft:prune')->dailyAt('03:00');
 Schedule::command('careercraft:refresh-jobs')->dailyAt('06:00');
 Schedule::command('careercraft:check-mailboxes')->everyFifteenMinutes();

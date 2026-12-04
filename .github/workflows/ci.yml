@@ -41,6 +41,10 @@ jobs:
           php-version: '8.5'
           extensions: pdo_pgsql, redis, intl, zip, bcmath, pcntl, gd, exif
           coverage: none
+      - name: Install the PostgreSQL 18 client, for the backup tests
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
       - name: Install Composer packages
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Prepare the environment
