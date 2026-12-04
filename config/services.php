@@ -65,6 +65,13 @@ return [
     ],
 
     // Makes the PDF of a CV with headless Chromium.
+    // ClamAV's clamd, which scans uploads (optional): `docker compose --profile scan up -d`
+    // and CLAMAV_HOST=clamav. While it's set, an unreachable clamd means no upload goes through.
+    'clamav' => [
+        'host' => env('CLAMAV_HOST'),
+        'port' => (int) env('CLAMAV_PORT', 3310),
+    ],
+
     'gotenberg' => [
         'url' => env('GOTENBERG_URL', 'http://gotenberg:3000'),
     ],

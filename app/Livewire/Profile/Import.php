@@ -13,6 +13,7 @@ use App\Jobs\ReadCv;
 use App\Models\Profile;
 use App\Models\ProfileImport;
 use App\Models\User;
+use App\Rules\VirusFree;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -51,7 +52,7 @@ final class Import extends Component
 
     public function updatedCv(): void
     {
-        $this->validate(['cv' => ['required', 'file', 'extensions:pdf,docx', 'max:5120']], attributes: ['cv' => __('CV')]);
+        $this->validate(['cv' => ['required', 'file', 'extensions:pdf,docx', 'max:5120', new VirusFree]], attributes: ['cv' => __('CV')]);
         $file = $this->upload($this->cv);
 
         try {
@@ -81,7 +82,7 @@ final class Import extends Component
 
     public function updatedLinkedin(): void
     {
-        $this->validate(['linkedin' => ['required', 'file', 'extensions:zip', 'max:10240']], attributes: ['linkedin' => __('LinkedIn export')]);
+        $this->validate(['linkedin' => ['required', 'file', 'extensions:zip', 'max:10240', new VirusFree]], attributes: ['linkedin' => __('LinkedIn export')]);
         $file = $this->upload($this->linkedin);
 
         try {

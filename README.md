@@ -248,6 +248,7 @@ Visitors end up on the CareerCraft address, so links, the photo and the CV work 
 - **Retention:** a daily job (`careercraft:prune`, 03:00) deletes emails to and from employers after 12 months, the copies of the CV and letter sent with an application 12 months after it was recorded (the application keeps their names), and CV or LinkedIn import drafts after 30 days. The person's own profile, CVs and letters stay until they delete them. The settings page says so.
 - **Consent for outside AI:** with the local Ollama, nobody's text leaves CareerCraft. When an admin switches to an outside provider (Anthropic, or an OpenAI-compatible API), no AI request goes out for a person until they allow that provider under "AI and your data" in their settings. AI features explain why and where to allow it. The consent is tied to the provider, and for an OpenAI-compatible API to its address, so a change asks again. It can be withdrawn at any time, and coaches and admins signed in as someone can't give it.
 - **Documents encrypted at rest:** profile photos, CV versions (PDF and Word), the copies sent with applications and workspace logos are stored encrypted with the app key (AES-256 with a MAC, as Laravel's `Crypt`), and decrypted only when the app serves them. Downloads get the plain file with its real size and type. Files stored before this are read as they are until `php artisan careercraft:encrypt-files` encrypts them; run it once after updating. Keep `APP_KEY` safe and backed up: without it the documents can't be read, and an old key belongs in `APP_PREVIOUS_KEYS` when it's rotated. Uploads wait unencrypted on the `plain` disk only while they're checked, and admin code batches are written there too.
+- **Virus scanning of uploads** (optional): with ClamAV running, every upload (a CV or LinkedIn export to import, a profile photo, a workspace logo, a spoken answer) is scanned before it's used. An infected file is turned away, named and deleted. While scanning is on, a ClamAV that can't be reached means no upload goes through. See [Virus scanning with ClamAV](#virus-scanning-with-clamav-optional).
 
 ## Plans
 
@@ -502,6 +503,13 @@ Payments run on your own [Stripe](https://stripe.com) account. A Stripe account 
    Paying only shows once the signing secret is set, and until then `/stripe/webhook` refuses every request, so nobody can post a made-up payment.
 
 Pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
+
+### Virus scanning with ClamAV (optional)
+
+1. Run `docker compose --profile scan up -d`. ClamAV downloads its virus signatures on the first start, which takes a few minutes, and keeps them up to date. It needs about 1.5 GB of memory.
+2. Set `CLAMAV_HOST=clamav` in `.env` and run `docker compose restart app queue`.
+
+To check it, upload the [EICAR test file](https://www.eicar.org/download-anti-malware-testfile/) as a CV: it's turned away as `Eicar-Test-Signature`. Without `CLAMAV_HOST`, uploads aren't scanned.
 
 ### Online now (optional)
 

@@ -6,6 +6,7 @@ namespace App\Livewire\Workspace;
 
 use App\Models\User;
 use App\Models\Workspace;
+use App\Rules\VirusFree;
 use App\Workspaces\Coaching;
 use GdImage;
 use Illuminate\Contracts\View\View;
@@ -36,7 +37,7 @@ final class Branding extends Component
     {
         $workspace = $this->ownWorkspace();
         $this->validate(
-            ['logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000']],
+            ['logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000', new VirusFree]],
             attributes: ['logo' => __('Logo')],
         );
         $file = $this->logo;

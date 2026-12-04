@@ -12,6 +12,7 @@ use App\Jobs\ReviewInterview;
 use App\Models\Application;
 use App\Models\MockInterview as Interview;
 use App\Models\User;
+use App\Rules\VirusFree;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
@@ -65,7 +66,7 @@ final class MockInterview extends Component
     {
         $interview = $this->interview();
         abort_unless($interview?->awaitsAnswer() === true && Whisper::enabled(), 404);
-        $this->validate(['recording' => ['required', 'file', 'max:12288', 'mimetypes:audio/webm,video/webm,audio/ogg,audio/mp4,video/mp4,audio/mpeg,audio/wav,audio/x-wav']], attributes: ['recording' => __('Recording')]);
+        $this->validate(['recording' => ['required', 'file', 'max:12288', 'mimetypes:audio/webm,video/webm,audio/ogg,audio/mp4,video/mp4,audio/mpeg,audio/wav,audio/x-wav', new VirusFree]], attributes: ['recording' => __('Recording')]);
         $recording = $this->recording;
         abort_unless($recording instanceof TemporaryUploadedFile, 422);
         try {
