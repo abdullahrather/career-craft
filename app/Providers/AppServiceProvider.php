@@ -12,13 +12,18 @@ use App\Mail\GmailTransport;
 use App\Mail\OutlookTransport;
 use App\Models\MailAccount;
 use App\Models\User;
+use App\Support\EncryptedFilesystem;
 use App\Workspaces\Coaching;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Filesystem\LocalFilesystemAdapter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use Laravel\Pennant\Feature;
 use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
+use League\Flysystem\Filesystem;
 use Livewire\Component;
 
 use function Livewire\on;
@@ -42,6 +47,16 @@ final class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The documents disk: Laravel's local disk, with every file encrypted on the way in.
+        Storage::extend('encrypted-local', function (Application $app, array $config): LocalFilesystemAdapter {
+            $local = Storage::createLocalDriver($config);
+            $adapter = new EncryptedFilesystem($local->getAdapter(), $app->make('encrypter'));
+
+            return new LocalFilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+        // Uploads are read straight from disk while they're checked, so they wait unencrypted.
+        config(['livewire.temporary_file_upload.disk' => 'plain']);
+
         // Admins may do everything, including what later permissions allow (see App\Admin\Access).
         // Accounts become admins with `php artisan careercraft:admin`, or in the admin panel.
         Gate::before(fn (User $user): ?bool => $user->hasRole(Access::ADMIN) ? true : null);

@@ -18,6 +18,7 @@ use App\Models\JobListing;
 use App\Models\Mailbox;
 use App\Models\SavedSearch;
 use App\Models\User;
+use App\Support\EncryptedFilesystem;
 use App\Workspaces\DemoWorkspace;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
@@ -119,9 +120,10 @@ Artisan::command('careercraft:codes {name : A name for the batch, such as market
     );
     $file = 'codes/'.Str::slug($name).'.csv';
     $lines = ['code', ...$batch->codes()->orderBy('id')->get()->map(fn (Code $code): string => $code->formatted())];
-    Storage::disk('local')->put($file, implode("\n", $lines)."\n");
+    // On the plain disk, so the admin can open the file.
+    Storage::disk('plain')->put($file, implode("\n", $lines)."\n");
 
-    $this->info('Made '.$count.' '.Str::plural('code', (int) $count)." in the batch {$name}. They are in ".Storage::disk('local')->path($file));
+    $this->info('Made '.$count.' '.Str::plural('code', (int) $count)." in the batch {$name}. They are in ".Storage::disk('plain')->path($file));
 
     return 0;
 })->purpose('Make a batch of redeemable codes for the Lifetime plan or a discount');
@@ -185,6 +187,26 @@ Artisan::command('careercraft:check-mailboxes', function (): int {
 
     return 0;
 })->purpose('Check connected mailboxes for replies to applications');
+
+// Encrypts the documents stored before encryption was turned on; the app reads both meanwhile.
+Artisan::command('careercraft:encrypt-files', function (): int {
+    $disk = Storage::disk('local');
+    $count = 0;
+    foreach ($disk->allFiles() as $file) {
+        // Livewire's old temporary uploads and code batches aren't documents.
+        if (Str::startsWith($file, ['livewire-tmp/', 'codes/'])) {
+            continue;
+        }
+        $stored = (string) file_get_contents($disk->path($file));
+        if (! EncryptedFilesystem::isEncrypted($stored)) {
+            $disk->put($file, $stored);
+            $count++;
+        }
+    }
+    $this->info("Encrypted {$count} ".Str::plural('file', $count).'.');
+
+    return 0;
+})->purpose('Encrypt documents stored before encryption at rest');
 
 // Emails, sent document copies and import drafts go once past their time (see App\Account\Retention).
 Artisan::command('careercraft:prune', function (): int {
