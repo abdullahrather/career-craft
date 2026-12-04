@@ -283,14 +283,14 @@ function oneCode(string $kind = CodeBatch::LIFETIME, ?int $percent = null, int $
 
 describe('Making codes', function (): void {
     it('makes a batch of Lifetime codes and writes them to a CSV file', function (): void {
-        Storage::fake('local');
+        Storage::fake('plain');
 
         $this->artisan('careercraft:codes', ['name' => 'Marketplace 2026', 'count' => 3, '--lifetime' => true, '--expires' => '2027-01-31'])
             ->expectsOutputToContain('Made 3 codes in the batch Marketplace 2026.')
             ->assertSuccessful();
 
         $batch = CodeBatch::query()->sole();
-        $lines = explode("\n", trim((string) Storage::disk('local')->get('codes/marketplace-2026.csv')));
+        $lines = explode("\n", trim((string) Storage::disk('plain')->get('codes/marketplace-2026.csv')));
         expect($batch->only('kind', 'percent_off', 'uses_per_code'))->toBe(['kind' => 'lifetime', 'percent_off' => null, 'uses_per_code' => 1])
             ->and($batch->expires_at->toDateTimeString())->toBe('2027-01-31 23:59:59')
             ->and($lines[0])->toBe('code')

@@ -32,10 +32,21 @@ return [
 
     'disks' => [
 
+        // People's documents (photos, CVs, letters, sent copies, logos), encrypted on disk
+        // with the app key (see App\Support\EncryptedFilesystem).
         'local' => [
-            'driver' => 'local',
+            'driver' => 'encrypted-local',
             'root' => storage_path('app/private'),
             'serve' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Files that have to stay readable as they are: uploads while they're checked (read
+        // straight from disk), and code batches an admin opens.
+        'plain' => [
+            'driver' => 'local',
+            'root' => storage_path('app/plain'),
             'throw' => false,
             'report' => false,
         ],
