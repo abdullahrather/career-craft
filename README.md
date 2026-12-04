@@ -385,6 +385,7 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - A part that is off leaves the menu and the links to it, its pages and the extension's API answer "not found", and job alerts wait until it is back on.
   - Each switch applies at once and goes into the audit log.
   - The flags use [Laravel Pennant](https://laravel.com/docs/pennant): `Feature::active('insights')`, `@feature('insights')` and its route middleware.
+- **How the app is running:** [Laravel Pulse](https://pulse.laravel.com) at `/pulse`, for admins and roles with that permission. It shows the server's CPU, memory and disk (from the `pulse` container), the busiest users, queues, slow requests, queries, jobs and outgoing requests, cache hits and exceptions. Pulse keeps 7 days of figures and records no request contents, only addresses, timings and user ids.
 
 ## Stack
 

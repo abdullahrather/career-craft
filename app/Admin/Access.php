@@ -36,6 +36,8 @@ final class Access
 
     public const string METRICS = 'metrics.view';
 
+    public const string OPERATIONS = 'operations.view';
+
     public const string TICKETS = 'tickets.manage';
 
     public const string CONTENT = 'content.manage';
@@ -56,6 +58,7 @@ final class Access
             self::ROLES => __('Manage roles'),
             self::FLAGS => __('Switch parts of the app on and off'),
             self::METRICS => __('See the platform\'s figures'),
+            self::OPERATIONS => __('See how the app is running'),
             self::TICKETS => __('Handle support tickets and feedback'),
             self::CONTENT => __('Write help articles and updates'),
         ];
