@@ -25,6 +25,7 @@ use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
@@ -38,6 +39,15 @@ use Symfony\Component\Mime\RawMessage;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Live');
+
+// The browser gets the real styles and scripts: the built ones (npm run build), not the Vite
+// dev server it can't reach.
+pest()->extend(TestCase::class)->use(RefreshDatabase::class)
+    ->beforeEach(function (): void {
+        $this->withVite();
+        Vite::useHotFile(storage_path('framework/testing/no-vite-dev-server'));
+    })
+    ->in('Browser');
 
 /** Records AI tokens the person has used, today unless another time is given. */
 function useToday(User $user, int $tokens, ?DateTimeInterface $at = null): void

@@ -3,7 +3,7 @@
 FROM php:8.5-cli-bookworm
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_pgsql redis intl zip bcmath pcntl gd exif opcache \
+RUN install-php-extensions pdo_pgsql redis intl zip bcmath pcntl gd exif opcache sockets \
     && apt-get update && apt-get install -y --no-install-recommends git unzip postgresql-common \
     && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
     && apt-get install -y --no-install-recommends postgresql-client-18 \
@@ -14,6 +14,16 @@ COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Node and the system libraries Chromium needs, for the browser tests (tests/Browser). The
+# browser itself comes with the project's Playwright: `npx playwright install chromium`.
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && npx -y playwright@1 install-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /root/.npm
+ENV PLAYWRIGHT_BROWSERS_PATH=/app/.playwright
 
 # Files the app writes belong to the host user, not root.
 ARG UID=1000
