@@ -2,16 +2,24 @@
 
 declare(strict_types=1);
 
+use App\Models\Application;
+use Illuminate\Http\Client\Request;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Http;
+
+/** A piece of the spark C's drawing, to find the mark in a page. */
+const MARK = '<path d="M46 25.5l1.9 4.6';
+
 /*
  * The logo, the browser and phone icons, and the picture a shared link shows.
  */
 
 it('shows the logo, the spark C and the name, in the header', function (): void {
     $this->get('/')->assertOk()
-        ->assertSee('<path d="M46 25.5l1.9 4.6', false)
+        ->assertSee(MARK, false)
         ->assertSeeInOrder(['aria-hidden="true"', 'Career<span class="text-amber-600 dark:text-amber-400">Craft</span>'], false);
 
-    $this->actingAs(candidate())->get('/dashboard')->assertOk()->assertSee('<path d="M46 25.5l1.9 4.6', false);
+    $this->actingAs(candidate())->get('/dashboard')->assertOk()->assertSee(MARK, false);
 });
 
 it('gives every page the icons and a preview for shared links', function (): void {
@@ -42,4 +50,31 @@ it('ships the icons and the preview at the sizes browsers, phones and networks e
         $sizes[] = $entry['width'];
     }
     expect(substr($ico, 0, 4))->toBe("\0\0\1\0")->and($sizes)->toBe([16, 32, 48]);
+});
+
+it('puts the logo atop every email, with the name as text for when images are blocked', function (): void {
+    $html = (string) (new MailMessage)->line('Your interview with Hafenblick Studio is tomorrow.')->render();
+
+    expect($html)->toContain('<img src="'.url('mail-logo.png').'" width="32" height="32" alt=""')
+        // In one font: the inliner gives every span the theme's sans font unless it has its own.
+        ->toMatch('/serif; font-size: 22px; font-weight: bold; color: #00453f;">Career<span style="[^"]*Georgia, \'Times New Roman\', serif; color: #e17100;">Craft<\/span>/')
+        ->not->toContain('laravel.com/img');
+    expect(getimagesize(public_path('mail-logo.png')))->toMatchArray([64, 64, 'mime' => 'image/png']);
+});
+
+it('prints the logo on the app’s own pages, and never on a candidate’s CV or letter', function (): void {
+    $user = candidate();
+    $application = Application::track($user, ['title' => 'Product designer', 'company' => 'Hafenblick Studio']);
+
+    // Of the sidebar, only the logo row is printed.
+    $this->actingAs($user)->get(route('applications.brief', ['id' => $application->id]))->assertOk()
+        ->assertSeeInOrder(['<aside class="print:border-0', '<a href="'.route('home').'"', MARK, '<nav class="print:hidden'], false)
+        ->assertDontSee('<aside class="print:hidden', false);
+
+    $letter = readyLetter($user);
+    $this->actingAs($user)->get(route('letters.preview', ['id' => $letter->id]))->assertOk()->assertDontSee(MARK, false);
+
+    Http::fake(['gotenberg:3000/*' => Http::response('%PDF-1.7', 200, ['Content-Type' => 'application/pdf'])]);
+    $this->actingAs($user)->get('/resumes/'.resumeFor($user)->id.'/preview')->assertOk();
+    Http::assertSent(fn (Request $request): bool => ! str_contains((string) collect($request->data())->firstWhere('filename', 'index.html')['contents'], MARK));
 });

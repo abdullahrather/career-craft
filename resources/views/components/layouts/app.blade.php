@@ -45,15 +45,16 @@
         @vite('resources/js/online.js')
     @endif
     <div class="lg:flex">
-        <aside class="print:hidden border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
+        {{-- On paper only the logo row prints, so a printed page (the company brief, the progress report) carries the logo. --}}
+        <aside class="print:border-0 print:bg-transparent border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
             <div class="flex items-center justify-between px-5 py-4 lg:py-6">
                 <x-brand />
-                <div class="flex items-center gap-2 lg:hidden">
+                <div class="flex items-center gap-2 lg:hidden print:hidden">
                     <x-theme-toggle />
                 </div>
             </div>
 
-            <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:pb-0" aria-label="{{ __('Main') }}">
+            <nav class="print:hidden flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:pb-0" aria-label="{{ __('Main') }}">
                 @foreach ($links as [$route, $label, $icon])
                     <a href="{{ route($route) }}" class="nav-link shrink-0" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif>
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>
@@ -62,7 +63,7 @@
                 @endforeach
             </nav>
 
-            <div class="hidden border-t border-stone-200 p-4 lg:block dark:border-stone-800">
+            <div class="hidden border-t border-stone-200 p-4 lg:block print:hidden dark:border-stone-800">
                 <p class="truncate text-sm font-semibold">{{ auth()->user()?->name }}</p>
                 <p class="truncate text-xs text-stone-500 dark:text-stone-400">{{ auth()->user()?->email }}</p>
                 <div class="mt-4 flex items-center justify-between gap-2">
