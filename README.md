@@ -386,6 +386,7 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
   - Each switch applies at once and goes into the audit log.
   - The flags use [Laravel Pennant](https://laravel.com/docs/pennant): `Feature::active('insights')`, `@feature('insights')` and its route middleware.
 - **How the app is running:** [Laravel Pulse](https://pulse.laravel.com) at `/pulse`, for admins and roles with that permission. It shows the server's CPU, memory and disk (from the `pulse` container), the busiest users, queues, slow requests, queries, jobs and outgoing requests, cache hits and exceptions. Pulse keeps 7 days of figures and records no request contents, only addresses, timings and user ids.
+- **Alerts:** admins, and roles that may see how the app is running, get an email when something goes wrong, each kind at most once an hour. The scheduler checks every 5 minutes for jobs that failed in the last hour, more than 100 jobs waiting, a queue worker that hasn't run a job for 15 minutes, a latest backup older than 26 hours (or none), and Reverb out of reach while it's in use. An error the app reports is emailed as it happens, with its class, place and message, once an hour for each place. Alerts go straight out, not through the queue, so they arrive while it is down; they need the database and mail. Run the check by hand with `php artisan careercraft:check-health`.
 
 ## Stack
 

@@ -1570,5 +1570,13 @@
     "Files can’t be checked for viruses right now, so this one wasn’t accepted. Please try again in a moment.": "Dateien können gerade nicht auf Viren geprüft werden, daher wurde diese nicht angenommen. Bitte versuchen Sie es gleich noch einmal.",
     "This file contains a virus (:name), so it wasn’t accepted.": "Diese Datei enthält einen Virus (:name), daher wurde sie nicht angenommen.",
     "See how the app is running": "Sehen, wie die App läuft",
-    "How the app is running": "So läuft die App"
+    "How the app is running": "So läuft die App",
+    "CareerCraft alert: :problem": "CareerCraft-Warnung: :problem",
+    "{1} :count job failed in the last hour.|[2,*] :count jobs failed in the last hour.": "{1} :count Hintergrundaufgabe ist in der letzten Stunde fehlgeschlagen.|[2,*] :count Hintergrundaufgaben sind in der letzten Stunde fehlgeschlagen.",
+    ":count jobs are waiting in the queue.": ":count Hintergrundaufgaben warten in der Warteschlange.",
+    "The queue worker hasn’t run a job for :minutes minutes.": "Der Queue-Worker hat seit :minutes Minuten keine Aufgabe ausgeführt.",
+    "There is no backup yet.": "Es gibt noch keine Sicherung.",
+    "The latest backup is :hours hours old.": "Die letzte Sicherung ist :hours Stunden alt.",
+    "Reverb at :address can’t be reached, so “Online now” is stuck.": "Reverb unter :address ist nicht erreichbar, daher bleibt „Gerade online“ stehen.",
+    ":class at :place: :message": ":class in :place: :message"
 }
