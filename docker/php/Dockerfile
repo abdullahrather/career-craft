@@ -1,6 +1,6 @@
 # The development image: PHP 8.5 with the extensions Laravel, PostgreSQL and Redis need,
 # Composer, and the PostgreSQL 18 client for backups. The app code is mounted in, not copied.
-FROM php:8.5-cli-bookworm
+FROM php:8.6-cli-bookworm
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_pgsql redis intl zip bcmath pcntl gd exif opcache sockets \
