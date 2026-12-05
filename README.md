@@ -530,6 +530,23 @@ To check it, upload the [EICAR test file](https://www.eicar.org/download-anti-ma
 
 The app reaches the server as `reverb:8080` and the browser as `localhost:8080`; on a server, point the `VITE_REVERB_*` settings at its public address and use `https`.
 
+### Logs and figures in Grafana (optional)
+
+A [Grafana](https://grafana.com/oss/grafana/) dashboard with the app's figures and logs, all on your machine:
+
+1. Run `docker compose --profile monitoring up -d`. This starts Grafana, [Loki](https://grafana.com/oss/loki/), which stores the logs for 7 days, and [Alloy](https://grafana.com/oss/alloy/), which sends `storage/logs` to Loki.
+2. Open http://localhost:3000 and sign in as `admin` with the password `admin`. Grafana asks you to choose a new password, and then opens the CareerCraft dashboard.
+
+The dashboard shows:
+- requests by signed-in people
+- slow requests, slow queries and errors
+- the queue: queued, done and failed
+- failed jobs in the last 24 hours
+- CPU and memory
+- log messages by level, and the log itself, filterable by level
+
+The figures come from what Pulse keeps in the database (7 days), so the `pulse` container must be running for CPU and memory. Grafana signs in to the database with the app's local login and is reachable only from your machine. On a server, give it a read-only database user. The test suite's own log messages are left out.
+
 ### Backups
 
 The scheduler backs up the database and every stored document at 02:00 each day, into `storage/app/backups`, and keeps the latest 14. To make one now:
