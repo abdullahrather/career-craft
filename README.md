@@ -591,7 +591,7 @@ The database is restored in a single transaction, so a restore that fails leaves
 The same checks run in CI on every pull request:
 
 ```bash
-docker compose run --rm app vendor/bin/pest               # tests
+docker compose run --rm app vendor/bin/pest               # tests, browser tests included
 docker compose run --rm app vendor/bin/phpstan analyse    # static analysis
 docker compose run --rm app vendor/bin/pint --test        # code style
 docker compose run --rm app composer audit                # known security holes in PHP packages
@@ -602,6 +602,15 @@ docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact 
 Static analysis runs at Larastan's strictest level (`max`). CI fails on any known hole in a PHP package, on a high or critical one in a frontend package, and on any secret found in the history.
 
 Tests use their own database, `careercraft_test`, so they never touch your development data.
+
+The browser tests in `tests/Browser` use [Pest's browser testing](https://pestphp.com/docs/browser-testing) with Chromium. They cover signing up, confirming the email, making a CV and taking a job from saved through applied and interviewing to an offer, and check the public pages for JavaScript errors. Before the first run, build the frontend and download Chromium (into `.playwright`, which Git ignores):
+
+```bash
+docker compose exec vite npm run build
+docker compose run --rm app npx playwright install chromium
+```
+
+A failing browser test saves a screenshot in `tests/Browser/Screenshots`.
 
 ## Languages
 

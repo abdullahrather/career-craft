@@ -39,12 +39,21 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: pdo_pgsql, redis, intl, zip, bcmath, pcntl, gd, exif
+          extensions: pdo_pgsql, redis, intl, zip, bcmath, pcntl, gd, exif, sockets
           coverage: none
       - name: Install the PostgreSQL 18 client, for the backup tests
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y --no-install-recommends postgresql-client-18
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build the frontend and install Chromium, for the browser tests
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
       - name: Install Composer packages
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Prepare the environment
