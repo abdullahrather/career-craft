@@ -72,7 +72,8 @@ final class Alerts
         }
 
         if (config('broadcasting.default') === 'reverb') {
-            $host = config()->string('broadcasting.connections.reverb.options.host');
+            $host = config('broadcasting.connections.reverb.options.host');
+            $host = is_string($host) && $host !== '' ? $host : 'localhost';
             // A number from .env comes as text.
             $port = config('broadcasting.connections.reverb.options.port');
             $port = is_numeric($port) ? (int) $port : 443;

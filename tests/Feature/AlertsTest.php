@@ -127,6 +127,16 @@ it('alerts when Reverb is in use and can’t be reached', function (): void {
     expect(alertsFor($operator))->toBe(['Reverb at 127.0.0.1:1 can’t be reached, so “Online now” is stuck.']);
 });
 
+it('still sends the other alerts when Reverb is in use without REVERB_HOST', function (): void {
+    [, $operator] = team();
+    config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.options.host' => null, 'broadcasting.connections.reverb.options.port' => '1']);
+    File::delete(Backups::all());
+
+    Alerts::check();
+
+    expect(alertsFor($operator))->toBe(['There is no backup yet.', 'Reverb at localhost:1 can’t be reached, so “Online now” is stuck.']);
+});
+
 it('emails the team about an error the app reports, once an hour for each place', function (): void {
     [, $operator] = team();
 
