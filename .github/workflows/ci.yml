@@ -60,6 +60,17 @@ jobs:
       - name: Audit Composer packages
         run: composer audit
 
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Every commit, so a key that was added and later removed is caught too.
+      - name: Scan the history for secrets with gitleaks
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner --redact
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

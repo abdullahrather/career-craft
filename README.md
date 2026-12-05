@@ -594,7 +594,12 @@ The same checks run in CI on every pull request:
 docker compose run --rm app vendor/bin/pest               # tests
 docker compose run --rm app vendor/bin/phpstan analyse    # static analysis
 docker compose run --rm app vendor/bin/pint --test        # code style
+docker compose run --rm app composer audit                # known security holes in PHP packages
+docker compose run --rm vite npm audit --omit=dev         # and in the frontend's packages
+docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact   # keys or passwords in any commit
 ```
+
+Static analysis runs at Larastan's strictest level (`max`). CI fails on any known hole in a PHP package, on a high or critical one in a frontend package, and on any secret found in the history.
 
 Tests use their own database, `careercraft_test`, so they never touch your development data.
 
