@@ -34,7 +34,7 @@
     </main>
 
     <footer class="py-8 text-center text-sm text-stone-500 dark:text-stone-400">
-        {{ __('CareerCraft is in development. All people, companies and jobs in the demo are fictional.') }}
+        {{ __('All people, companies and jobs in the demo are fictional.') }}
     </footer>
 </body>
 </html>
