@@ -25,6 +25,7 @@ use App\Workspaces\DemoWorkspace;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -248,6 +249,37 @@ Artisan::command('careercraft:check-health', function (): int {
 
     return 0;
 })->purpose('Check the queue, backups and Reverb, and email the team about problems');
+
+// Fictional accounts for the load test in docker/loadtest, one per virtual user, so the
+// per-person rate limit and the sign-in limit don't decide the result.
+Artisan::command('careercraft:load-test-users {count=20} {--remove : Delete them again}', function (string $count): int {
+    if (app()->isProduction()) {
+        $this->error('Load-test accounts are for a local copy of the app, not production.');
+
+        return 1;
+    }
+    $accounts = User::query()->where('email', 'like', 'load-%@careercraft.test');
+    if ($this->option('remove')) {
+        $ids = $accounts->pluck('id')->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0);
+        $keys = $ids->map(fn (int $id): string => (string) $id);
+        // Their sessions, and Pulse's figures about them, go with them.
+        DB::table('sessions')->whereIn('user_id', $ids)->delete();
+        DB::table('pulse_entries')->where('type', 'user_request')->whereIn('key', $keys)->delete();
+        DB::table('pulse_aggregates')->where('type', 'user_request')->whereIn('key', $keys)->delete();
+        User::query()->whereIn('id', $ids)->delete();
+        $removed = $ids->count();
+        $this->info("Deleted {$removed} load-test ".Str::plural('account', $removed).'.');
+
+        return 0;
+    }
+    foreach (range(1, max(1, (int) $count)) as $n) {
+        $user = User::query()->firstOrCreate(['email' => "load-{$n}@careercraft.test"], ['name' => "Load Test {$n}", 'password' => 'load-test-password', 'locale' => 'en']);
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
+    }
+    $this->info("{$count} load-test accounts are ready: load-1@careercraft.test and on, password load-test-password.");
+
+    return 0;
+})->purpose('Make (or with --remove delete) fictional accounts for the load test');
 
 Schedule::command('careercraft:check-health')->everyFiveMinutes();
 Schedule::command('careercraft:backup')->dailyAt('02:00');

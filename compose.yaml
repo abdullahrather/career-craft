@@ -93,6 +93,13 @@ services:
       - alloy:/var/lib/alloy/data
     profiles: [monitoring]
 
+  # The load test in docker/loadtest (optional): `docker compose run --rm k6 run /scripts/browse.js`.
+  k6:
+    image: grafana/k6:2.4.0
+    volumes:
+      - ./docker/loadtest:/scripts:ro
+    profiles: [loadtest]
+
   vite:
     image: node:24-alpine
     working_dir: /app
