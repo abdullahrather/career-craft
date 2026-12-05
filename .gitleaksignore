@@ -1,0 +1,4 @@
+# Findings gitleaks may skip, each a made-up value checked by hand (commit:file:rule:line).
+# The test password in the first browser test commit, before it got its gitleaks:allow note.
+e0c689c1e81326a337a4dd5a26a76191a1bb1ea9:tests/Browser/SignUpToOfferTest.php:generic-api-key:15
+e0c689c1e81326a337a4dd5a26a76191a1bb1ea9:tests/Browser/SignUpToOfferTest.php:generic-api-key:16
