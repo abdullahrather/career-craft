@@ -393,6 +393,8 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
 The logo is a C with a spark, next to the name. Its source is `public/favicon.svg`, and the header draws the same mark from `resources/views/components/logo-mark.blade.php`. In a workspace with its own logo, coaches and candidates see that logo instead.
 
 - **Browser and phone icons:** `favicon.svg`, `favicon.ico` (16, 32 and 48 pixels) and `apple-touch-icon.png` (180 pixels) in `public/`.
+- **Emails:** every email starts with the mark (`public/mail-logo.png`, as mail clients don't show SVG) and the name as text, so the name still reads when images are blocked. The image loads from `APP_URL`, so recipients see it only when that address is reachable for them. The header is `resources/views/vendor/mail/html/header.blade.php`.
+- **Printed pages:** the app's own pages, such as the company brief and the progress report, print with the logo at the top (only the logo row of the sidebar is printed). CVs and cover letters never carry it: they are the candidate's own documents.
 - **Shared links:** every page carries Open Graph and Twitter card tags, so a link pasted into a chat or social network shows `public/social-preview.png` (1200 × 630) with the page's title.
 
 ## Stack
