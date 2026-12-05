@@ -1,0 +1,2 @@
+{{-- The spark C, as public/favicon.svg; decoration next to the name, so screen readers skip it. --}}
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" {{ $attributes }}><rect width="64" height="64" rx="15" fill="#005b52"/><path d="M43.5 21.5A15 15 0 1 0 43.5 42.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><path d="M46 25.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#fe9a00"/></svg>

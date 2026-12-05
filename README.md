@@ -388,6 +388,13 @@ People on the team get an **Admin panel** link in the sidebar, which opens a [Fi
 - **How the app is running:** [Laravel Pulse](https://pulse.laravel.com) at `/pulse`, for admins and roles with that permission. It shows the server's CPU, memory and disk (from the `pulse` container), the busiest users, queues, slow requests, queries, jobs and outgoing requests, cache hits and exceptions. Pulse keeps 7 days of figures and records no request contents, only addresses, timings and user ids.
 - **Alerts:** admins, and roles that may see how the app is running, get an email when something goes wrong, each kind at most once an hour. The scheduler checks every 5 minutes for jobs that failed in the last hour, more than 100 jobs waiting, a queue worker that hasn't run a job for 15 minutes, a latest backup older than 26 hours (or none), and Reverb out of reach while it's in use. An error the app reports is emailed as it happens, with its class, place and message, once an hour for each place. Alerts go straight out, not through the queue, so they arrive while it is down; they need the database and mail. Run the check by hand with `php artisan careercraft:check-health`.
 
+## Logo
+
+The logo is a C with a spark, next to the name. Its source is `public/favicon.svg`, and the header draws the same mark from `resources/views/components/logo-mark.blade.php`. In a workspace with its own logo, coaches and candidates see that logo instead.
+
+- **Browser and phone icons:** `favicon.svg`, `favicon.ico` (16, 32 and 48 pixels) and `apple-touch-icon.png` (180 pixels) in `public/`.
+- **Shared links:** every page carries Open Graph and Twitter card tags, so a link pasted into a chat or social network shows `public/social-preview.png` (1200 × 630) with the page's title.
+
 ## Stack
 
 | Part | Choice |
