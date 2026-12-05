@@ -77,9 +77,24 @@ it('emails the team about failed jobs, once an hour, in each person’s language
         ->and(alertsFor($admin))->toBe(['2 Hintergrundaufgaben sind in der letzten Stunde fehlgeschlagen.']);
     Notification::assertNotSentTo($someone, OperationsAlert::class);
 
+    // An hour on, a job that failed again alerts again (and only that: the worker ran a job).
     $this->travel(61)->minutes();
+    Cache::forever(Alerts::HEARTBEAT, now()->getTimestamp());
+    DB::table('failed_jobs')->insert(['uuid' => (string) Str::uuid(), 'connection' => 'redis', 'queue' => 'default', 'payload' => '{}', 'exception' => 'RuntimeException', 'failed_at' => now()]);
     Alerts::check();
-    Notification::assertSentToTimes($operator, OperationsAlert::class, 2);
+    expect(alertsFor($operator))->toBe(['2 jobs failed in the last hour.', '1 job failed in the last hour.']);
+});
+
+it('tries again at the next check when an alert couldn’t be sent', function (): void {
+    [, $operator] = team();
+    File::delete(Backups::all());
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('Mail is down'));
+    Alerts::check();
+
+    Notification::fake();
+    Alerts::check();
+
+    expect(alertsFor($operator))->toBe(['There is no backup yet.']);
 });
 
 it('alerts when the queue backs up', function (): void {

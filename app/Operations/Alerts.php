@@ -103,14 +103,19 @@ final class Alerts
     /** @param  Closure(): string  $text */
     private static function send(string $kind, Closure $text): void
     {
+        $key = "operations:alert:{$kind}";
         try {
-            if (! Cache::add("operations:alert:{$kind}", true, now()->addHour())) {
+            if (! Cache::add($key, true, now()->addHour())) {
                 return;
             }
             $team = User::role(Access::ADMIN)->get()->merge(User::permission(Access::OPERATIONS)->get())->unique('id');
             Notification::send($team, new OperationsAlert($text));
         } catch (Throwable) {
-            // An alert that can't go out mustn't become an error of its own.
+            // An alert that can't go out mustn't become an error of its own; the next check tries again.
+            try {
+                Cache::forget($key);
+            } catch (Throwable) {
+            }
         }
     }
 }
