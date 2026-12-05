@@ -612,6 +612,12 @@ docker compose run --rm app npx playwright install chromium
 
 A failing browser test saves a screenshot in `tests/Browser/Screenshots`.
 
+`tests/Feature/PerformanceBudgetTest.php` holds the performance budget for pages:
+- **Database queries:** each main page has a maximum, measured for an account with plenty in it. Adding more applications, CVs, letters and jobs must not add queries, which catches a query per row.
+- **CSS and JavaScript:** what every page loads has a maximum size, gzipped: 12 KB of CSS and 5 KB of JavaScript, plus 30 KB for "Online now" when Reverb is set up.
+
+A page over budget fails the tests with what it measured. Raise a budget only when the extra work is worth it.
+
 ## Languages
 
 Every screen and email is in English and German. Text is written in English inside `__()`, and `lang/de.json` holds the German. Validation and sign-in messages are in `lang/de/*.php`. A test fails when a text has no German, when German is no longer used, when a `:placeholder` differs between the two, or when a German language file is missing a message.
