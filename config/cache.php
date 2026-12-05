@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -133,6 +135,7 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Only what Pulse keeps for a few seconds: its query results, collections of rows and times.
+    'serializable_classes' => [Collection::class, stdClass::class, CarbonImmutable::class],
 
 ];
