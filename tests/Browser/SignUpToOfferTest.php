@@ -8,12 +8,13 @@ use Illuminate\Support\Facades\URL;
 
 it('takes a person from signing up to an offer', function (): void {
     Notification::fake();
+    $password = 'hafenblick-2026'; // A made-up test password. gitleaks:allow
 
     $page = visit('/register')
         ->fill('name', 'Lena Brandt')
         ->fill('email', 'lena@example.com')
-        ->fill('password', 'hafenblick-2026')
-        ->fill('password_confirmation', 'hafenblick-2026')
+        ->fill('password', $password)
+        ->fill('password_confirmation', $password)
         ->click('main form[action$="/register"] button[type=submit]')
         ->assertPathIs('/email/verify');
 
