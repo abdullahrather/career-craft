@@ -21,7 +21,7 @@
     @endif
     <section class="grid items-center gap-12 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
         <div>
-            <span class="badge badge-brand">{{ __('In development') }}</span>
+            <span class="badge badge-brand">{{ __('Open source') }}</span>
             <h1 class="mt-6 text-4xl font-semibold text-stone-900 sm:text-6xl dark:text-white">
                 {{ __('Your whole job search, from one career profile.') }}
             </h1>

@@ -201,7 +201,9 @@ describe('Language', function (): void {
 
 describe('Pages', function (): void {
     it('shows the landing page with sign-up for guests', function (): void {
-        $this->get('/')->assertOk()->assertSee('Create a free account')->assertSee('How it works');
+        $page = $this->get('/')->assertOk()->assertSee('Create a free account')->assertSee('How it works')->assertSee('Open source');
+        // Every planned feature is built and released.
+        expect(stripos((string) $page->getContent(), 'in development'))->toBeFalse();
     });
 
     it('keeps the dashboard and settings for signed-in people', function (): void {

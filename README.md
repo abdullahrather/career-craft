@@ -2,7 +2,7 @@
 
 An AI-assisted job search platform. You keep one structured career profile, and CareerCraft turns it into tailored CVs and cover letters, finds jobs that fit, tracks every application, reads employer replies and helps you prepare for interviews. It's built for the German job market first, in English and German.
 
-**Status:** in development. So far: the foundation (Docker, tests, CI), accounts, the landing page, the career profile, importing an existing CV, the CV builder, an AI writing assistant with a fact guard, and job analysis, in English and German with a dark theme.
+**Status:** complete, v0.16.0. Every planned feature is built, tested and released: the career profile and CV import, the CV builder, an AI writing assistant with a fact guard, job analysis with tailored CVs and cover letters, job search and alerts, the apply queue and browser extension, sending applications and reading employer replies, application tracking, interview prep, a public portfolio, insights, plans, support, workspaces for coaches and agencies, and the admin panel. Production readiness is covered too: data export and deletion, encryption at rest, backups, monitoring and alerts, browser tests, and the logo everywhere. All of it is in English and German, with a dark theme. It runs locally with Docker; there is no hosted version.
 
 ## Career profile
 
