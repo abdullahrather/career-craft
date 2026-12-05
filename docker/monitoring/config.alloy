@@ -1,0 +1,52 @@
+// Sends the app's log file to Loki, one entry per log message (stack traces included),
+// labelled with its level, such as ERROR.
+local.file_match "laravel" {
+  path_targets = [{"__path__" = "/logs/*.log", "app" = "careercraft"}]
+}
+
+loki.source.file "laravel" {
+  targets    = local.file_match.laravel.targets
+  forward_to = [loki.process.laravel.receiver]
+}
+
+loki.process "laravel" {
+  // A message starts with "[2026-12-05 10:00:00] local.ERROR: ...".
+  stage.multiline {
+    firstline     = "^\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\]"
+    max_wait_time = "3s"
+  }
+
+  stage.regex {
+    expression = "^\\[(?P<time>[^\\]]+)\\] \\w+\\.(?P<level>[A-Z]+):"
+  }
+
+  stage.timestamp {
+    source   = "time"
+    format   = "2006-01-02 15:04:05"
+    location = "UTC"
+  }
+
+  // The test suite writes to the same file; its messages aren't the app's.
+  stage.drop {
+    expression          = "^\\[[^\\]]+\\] testing\\."
+    drop_counter_reason = "test_suite"
+  }
+
+  // Loki keeps 7 days, and turns away anything older.
+  stage.drop {
+    older_than          = "167h"
+    drop_counter_reason = "older_than_retention"
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

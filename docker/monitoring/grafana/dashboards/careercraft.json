@@ -1,0 +1,357 @@
+{
+  "uid": "careercraft",
+  "title": "CareerCraft",
+  "tags": [
+    "careercraft"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m"
+    ],
+    "quick_ranges": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "level",
+        "label": "Log level",
+        "type": "custom",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "query": "DEBUG,INFO,NOTICE,WARNING,ERROR,CRITICAL,ALERT,EMERGENCY",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Requests by signed-in people",
+      "description": "How many requests signed-in people made (Pulse doesn't count guests).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, 'requests' AS metric, SUM(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('user_request') AND aggregate = 'count' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Slow requests and errors",
+      "description": "Requests that took over a second, and errors the app reported.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, type AS metric, SUM(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('slow_request', 'exception') AND aggregate = 'count' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Queue",
+      "description": "Jobs queued, done and failed on each queue.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, type AS metric, SUM(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('queued', 'processed', 'failed') AND aggregate = 'count' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Failed jobs, last 24 hours",
+      "description": "Rows in failed_jobs from the last day. Retry them with php artisan queue:retry all.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS value FROM failed_jobs WHERE failed_at > now() - interval '24 hours'"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Slow queries",
+      "description": "Database queries that took over a second.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, 'slow queries' AS metric, SUM(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('slow_query') AND aggregate = 'count' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU",
+      "description": "CPU use of each server, from the pulse container.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, key AS metric, AVG(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('cpu') AND aggregate = 'avg' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Memory",
+      "description": "Memory in use on each server, from the pulse container.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "careercraft-db"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decmbytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "careercraft-db"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT to_timestamp(bucket) AS time, key AS metric, AVG(value) AS value\nFROM pulse_aggregates\nWHERE type IN ('memory') AND aggregate = 'avg' AND period = CASE WHEN $__unixEpochTo() - $__unixEpochFrom() <= 3600 THEN 60 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 21600 THEN 360 WHEN $__unixEpochTo() - $__unixEpochFrom() <= 86400 THEN 1440 ELSE 10080 END AND $__unixEpochFilter(bucket)\nGROUP BY 1, 2\nORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Log messages by level",
+      "description": "From storage/logs, through Alloy and Loki.",
+      "datasource": {
+        "type": "loki",
+        "uid": "careercraft-logs"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "careercraft-logs"
+          },
+          "expr": "sum by (level) (count_over_time({app=\"careercraft\"} [$__auto]))",
+          "legendFormat": "{{level}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Log",
+      "description": "The newest log messages. Pick a level to narrow it down.",
+      "datasource": {
+        "type": "loki",
+        "uid": "careercraft-logs"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 14
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "careercraft-logs"
+          },
+          "expr": "{app=\"careercraft\", level=~\"$level\"}"
+        }
+      ]
+    }
+  ]
+}

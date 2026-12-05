@@ -61,6 +61,38 @@ services:
       - clamav:/var/lib/clamav
     profiles: [scan]
 
+  # Logs and figures in Grafana (optional), started with `docker compose --profile monitoring up -d`.
+  # Open http://localhost:3000 (admin / admin the first time). Alloy sends storage/logs to Loki,
+  # and Grafana reads Loki and the figures Pulse keeps in the database.
+  grafana:
+    image: grafana/grafana:13.3
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - ./docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/careercraft.json
+    profiles: [monitoring]
+
+  loki:
+    image: grafana/loki:3.7
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./docker/monitoring/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki:/loki
+    profiles: [monitoring]
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    command: run --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./docker/monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - ./storage/logs:/logs:ro
+      - alloy:/var/lib/alloy/data
+    profiles: [monitoring]
+
   vite:
     image: node:24-alpine
     working_dir: /app
@@ -118,3 +150,6 @@ services:
 volumes:
   postgres:
   clamav:
+  grafana:
+  loki:
+  alloy:
