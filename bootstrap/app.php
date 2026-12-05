@@ -7,6 +7,7 @@ use App\Http\Middleware\KeepAccountSettingsFromCoaches;
 use App\Http\Middleware\RecordActivity;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleAccountForms;
+use App\Operations\Alerts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['stripe/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Each error is logged as before, and the team gets an email (see App\Operations\Alerts).
+        $exceptions->report(fn (Throwable $e) => Alerts::exception($e));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

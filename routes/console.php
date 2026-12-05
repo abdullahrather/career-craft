@@ -18,6 +18,7 @@ use App\Models\JobListing;
 use App\Models\Mailbox;
 use App\Models\SavedSearch;
 use App\Models\User;
+use App\Operations\Alerts;
 use App\Operations\Backups;
 use App\Support\EncryptedFilesystem;
 use App\Workspaces\DemoWorkspace;
@@ -235,6 +236,20 @@ Artisan::command('careercraft:restore {backup : The backup file, such as storage
     return 0;
 })->purpose('Replace the database and stored documents with a backup');
 
+// Failed jobs, the queue, backups and Reverb, with an email to the team about what is wrong.
+Artisan::command('careercraft:check-health', function (): int {
+    $problems = Alerts::check();
+    foreach ($problems as $text) {
+        $this->warn($text());
+    }
+    if ($problems === []) {
+        $this->info('All is well.');
+    }
+
+    return 0;
+})->purpose('Check the queue, backups and Reverb, and email the team about problems');
+
+Schedule::command('careercraft:check-health')->everyFiveMinutes();
 Schedule::command('careercraft:backup')->dailyAt('02:00');
 Schedule::command('careercraft:prune')->dailyAt('03:00');
 Schedule::command('careercraft:refresh-jobs')->dailyAt('06:00');
