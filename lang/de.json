@@ -1578,5 +1578,6 @@
     "There is no backup yet.": "Es gibt noch keine Sicherung.",
     "The latest backup is :hours hours old.": "Die letzte Sicherung ist :hours Stunden alt.",
     "Reverb at :address can’t be reached, so “Online now” is stuck.": "Reverb unter :address ist nicht erreichbar, daher bleibt „Gerade online“ stehen.",
-    ":class at :place: :message": ":class in :place: :message"
+    ":class at :place: :message": ":class in :place: :message",
+    "The CareerCraft logo: your whole job search, from one career profile.": "Das CareerCraft-Logo: Ihre gesamte Jobsuche, aus einem einzigen Karriereprofil."
 }
