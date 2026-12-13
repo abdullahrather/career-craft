@@ -2769,16 +2769,16 @@
         },
         {
             "name": "laravel/ai",
-            "version": "v1.5.0",
+            "version": "v1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/ai.git",
-                "reference": "aaf12499d0bccd626a52cd5f276532432321dd28"
+                "reference": "1cd801e39fb580684173cdfa10f76f86eba84f3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/ai/zipball/aaf12499d0bccd626a52cd5f276532432321dd28",
-                "reference": "aaf12499d0bccd626a52cd5f276532432321dd28",
+                "url": "https://api.github.com/repos/laravel/ai/zipball/1cd801e39fb580684173cdfa10f76f86eba84f3d",
+                "reference": "1cd801e39fb580684173cdfa10f76f86eba84f3d",
                 "shasum": ""
             },
             "require": {
@@ -2847,7 +2847,8 @@
                 "issues": "https://github.com/laravel/ai/issues",
                 "source": "https://github.com/laravel/ai"
             },
-            "time": "2026-12-02T17:10:37+00:00"
+            "time": "2026-12-08T16:22:02+00:00",
+            "published-time": "2026-12-08T16:29:30+00:00"
         },
         {
             "name": "laravel/cashier",
