@@ -30,9 +30,9 @@
         <div class="grid gap-6 lg:grid-cols-2">
             <section class="card" aria-labelledby="from-cv">
                 <h2 id="from-cv" class="card-title">{{ __('From your CV') }}</h2>
-                <p class="muted mt-2 text-sm">{{ __('A PDF or Word file, up to 5 MB. The AI reads it and suggests what to fill in. The file itself is not kept.') }}</p>
+                <p class="muted mt-2 text-sm">{{ __('A PDF, a Word file or a photo, up to 5 MB. The AI reads it and suggests what to fill in. The file itself is not kept.') }}</p>
                 <label class="button button-primary mt-5 cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600">
-                    <input type="file" wire:model="cv" accept=".pdf,.docx" class="sr-only">
+                    <input type="file" wire:model="cv" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp" class="sr-only">
                     {{ __('Choose a CV file') }}
                 </label>
                 <p wire:loading wire:target="cv" class="muted mt-3 text-sm" role="status">{{ __('Uploading…') }}</p>

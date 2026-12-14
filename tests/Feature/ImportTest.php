@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\Agents\CvReader;
+use App\Ai\AiSettings;
 use App\Import\CvText;
 use App\Import\ProfileDraft;
 use App\Import\UnreadableFile;
@@ -11,6 +12,8 @@ use App\Livewire\Profile\Import;
 use App\Models\ProfileImport;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Laravel\Ai\Files\Base64Document;
+use Laravel\Ai\Files\Base64Image;
 use Livewire\Livewire;
 
 /** A Word file with one paragraph per line. */
@@ -206,6 +209,35 @@ describe('Importing a CV', function (): void {
         expect($user->careerProfile()->import)->toBeNull();
     });
 
+    it('has the AI read a photo of a CV from the picture itself', function (): void {
+        CvReader::fake([aiAnswer()]);
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)->test(Import::class)
+            ->set('cv', UploadedFile::fake()->image('cv-photo.jpg', 600, 800))
+            ->assertHasNoErrors()
+            ->assertSee('Nordlicht Logistik');
+
+        CvReader::assertPrompted(fn ($prompt): bool => $prompt->attachments->sole() instanceof Base64Image
+            && $prompt->attachments->sole()->mimeType() === 'image/jpeg');
+        expect($user->careerProfile()->import)->file->toBeNull()->file_type->toBeNull();
+    });
+
+    it('has Claude read a scanned PDF from the file itself', function (): void {
+        CvReader::fake([aiAnswer()]);
+        (new AiSettings(provider: 'anthropic'))->save();
+        $user = User::factory()->create(['ai_consent_to' => 'anthropic']);
+
+        Livewire::actingAs($user)->test(Import::class)
+            ->set('cv', UploadedFile::fake()->createWithContent('scan.pdf', pdfWith(['Jonas'])))
+            ->assertHasNoErrors()
+            ->assertSee('Nordlicht Logistik');
+
+        CvReader::assertPrompted(fn ($prompt): bool => $prompt->attachments->sole() instanceof Base64Document
+            && str_starts_with(base64_decode($prompt->attachments->sole()->base64), '%PDF-'));
+        expect($user->careerProfile()->import->file)->toBeNull();
+    });
+
     it('drops what the profile would refuse, and says what was left out', function (): void {
         $draft = ProfileDraft::normalise(aiAnswer([
             'personal' => ['headline' => str_repeat('Developer ', 30), 'email' => 'not an email', 'country' => 'Germany', 'city' => "  Ham\nburg "],
@@ -237,11 +269,11 @@ describe('Importing a CV', function (): void {
     });
 
     it('marks the import as failed when the AI gives up, and forgets the text', function (): void {
-        $import = User::factory()->create()->careerProfile()->import()->create(['source' => 'cv', 'filename' => 'cv.pdf', 'text' => 'Jonas Weber']);
+        $import = User::factory()->create()->careerProfile()->import()->create(['source' => 'cv', 'filename' => 'cv.pdf', 'text' => 'Jonas Weber', 'file' => 'JVBERi0=', 'file_type' => 'application/pdf']);
 
         (new ReadCv($import))->failed(new RuntimeException('Timed out'));
 
-        expect($import->fresh())->status->toBe(ProfileImport::FAILED)->text->toBeNull();
+        expect($import->fresh())->status->toBe(ProfileImport::FAILED)->text->toBeNull()->file->toBeNull();
     });
 });
 

@@ -21,10 +21,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $filename
  * @property string $status
  * @property string|null $text
+ * @property string|null $file The file itself, base64, for a scan or a photo with no text.
+ * @property string|null $file_type
  * @property Draft|null $data
  * @property-read Profile $profile
  */
-#[Fillable(['source', 'filename', 'status', 'text', 'data'])]
+#[Fillable(['source', 'filename', 'status', 'text', 'file', 'file_type', 'data'])]
 final class ProfileImport extends Model
 {
     public const string READING = 'reading';
@@ -42,6 +44,6 @@ final class ProfileImport extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['data' => 'array'];
+        return ['data' => 'array', 'file' => 'encrypted'];
     }
 }

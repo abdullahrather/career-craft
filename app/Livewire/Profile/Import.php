@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Profile;
 
 use App\Ai\AiRunner;
+use App\Ai\AiSettings;
 use App\Import\CvText;
 use App\Import\LinkedInExport;
 use App\Import\ProfileDraft;
@@ -52,19 +53,25 @@ final class Import extends Component
 
     public function updatedCv(): void
     {
-        $this->validate(['cv' => ['required', 'file', 'extensions:pdf,docx', 'max:5120', new VirusFree]], attributes: ['cv' => __('CV')]);
+        $this->validate(['cv' => ['required', 'file', 'extensions:pdf,docx,jpg,jpeg,png,webp', 'max:5120', new VirusFree]], attributes: ['cv' => __('CV')]);
         $file = $this->upload($this->cv);
+        $type = (string) $file->getMimeType();
 
         try {
-            $text = CvText::from($file->getRealPath(), $file->getClientOriginalExtension());
+            $text = str_starts_with($type, 'image/') ? '' : CvText::from($file->getRealPath(), $file->getClientOriginalExtension());
         } catch (UnreadableFile) {
             $text = '';
         }
+        $content = (string) $file->get();
         $file->delete();
         $this->cv = null;
-        // Under a few lines means a scan or a picture of a CV, which has no text to read.
-        if (mb_strlen($text) < 100) {
-            $this->addError('cv', __('We could not find any text in this file. If it is a scan or a picture, upload the Word file or a PDF exported from your CV tool instead.'));
+        // Under a few lines means a scan or a photo of a CV: the AI reads the file itself, if it can.
+        if (mb_strlen($text) >= 100) {
+            $attributes = ['text' => $text];
+        } elseif (in_array($type, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true) && AiSettings::current()->readsFile($type)) {
+            $attributes = ['file' => base64_encode($content), 'file_type' => $type];
+        } else {
+            $this->addError('cv', __('We could not find any text in this file. Upload the Word file, a PDF exported from your CV tool, or a photo of your CV instead.'));
 
             return;
         }
@@ -75,7 +82,7 @@ final class Import extends Component
             return;
         }
 
-        $import = $this->start('cv', $file->getClientOriginalName(), ['status' => ProfileImport::READING, 'text' => $text]);
+        $import = $this->start('cv', $file->getClientOriginalName(), ['status' => ProfileImport::READING, ...$attributes]);
         ReadCv::dispatch($import);
         $this->refresh();
     }
