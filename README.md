@@ -1,4 +1,4 @@
-# CareerCraft
+# <img src="public/favicon.svg" width="40" alt=""> CareerCraft
 
 An AI-assisted job search platform. You keep one structured career profile, and CareerCraft turns it into tailored CVs and cover letters, finds jobs that fit, tracks every application, reads employer replies and helps you prepare for interviews. It's built for the German job market first, in English and German.
 
