@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
+use App\Ai\AiSettings;
 use App\Ai\OllamaOptions;
 use App\Ai\Prompts;
 use App\Models\ReceivedEmail;
@@ -24,8 +25,8 @@ final class ReplyReader implements Agent, HasProviderOptions, HasStructuredOutpu
 {
     use Promptable;
 
-    /** The most email text the AI gets; the decisive lines of a reply come early. */
-    public const int TEXT_LENGTH = 6000;
+    /** The most email text a local model gets; the decisive lines of a reply come early. */
+    public const int LOCAL_TEXT_LENGTH = 6000;
 
     public function instructions(): string
     {
@@ -54,7 +55,7 @@ final class ReplyReader implements Agent, HasProviderOptions, HasStructuredOutpu
      */
     public static function input(ReceivedEmail $email): string
     {
-        $text = "Received: {$email->received_at->format('Y-m-d (l)')}\nFrom: {$email->from_name} <{$email->from_address}>\nSubject: {$email->subject}\n\n".mb_substr($email->body, 0, self::TEXT_LENGTH);
+        $text = "Received: {$email->received_at->format('Y-m-d (l)')}\nFrom: {$email->from_name} <{$email->from_address}>\nSubject: {$email->subject}\n\n".(AiSettings::current()->provider === 'ollama' ? mb_substr($email->body, 0, self::LOCAL_TEXT_LENGTH) : $email->body);
 
         return '<email>'.str_replace(['<', '>'], ['‹', '›'], $text).'</email>';
     }

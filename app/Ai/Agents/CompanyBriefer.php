@@ -8,7 +8,6 @@ use App\Ai\OllamaOptions;
 use App\Ai\Prompts;
 use App\Models\JobPost;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Str;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasProviderOptions;
@@ -44,7 +43,7 @@ final class CompanyBriefer implements Agent, HasProviderOptions, HasStructuredOu
 
         return '<job>'.$mark($post->title).'</job>'
             ."\n<company>".$mark($post->company).'</company>'
-            ."\n<post>\n".$mark(Str::limit((string) $post->text, InterviewQuestioner::POST_LENGTH))."\n</post>"
+            ."\n<post>\n".$mark(InterviewQuestioner::postText($post))."\n</post>"
             ."\n\nWrite in ".($post->language === 'de' ? 'German' : 'English').'.';
     }
 
