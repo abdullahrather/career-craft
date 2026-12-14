@@ -11,6 +11,7 @@ use Laravel\Ai\AiManager;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Exceptions\FailoverableException;
 use Laravel\Ai\Exceptions\InsufficientCreditsException;
+use Laravel\Ai\Files\File;
 use Laravel\Ai\Responses\AgentResponse;
 use Laravel\Ai\Responses\Data\Usage;
 use Laravel\Ai\Streaming\Events\TextDelta;
@@ -27,13 +28,14 @@ final class AiRunner
     /** Tries for a dropped connection, an overloaded provider or a rate limit. */
     private const int ATTEMPTS = 3;
 
-    public function prompt(Agent $agent, string $prompt, ?User $user, string $feature): AgentResponse
+    /** @param  array<int, File>  $attachments  Files the model reads along with the prompt. */
+    public function prompt(Agent $agent, string $prompt, ?User $user, string $feature, array $attachments = []): AgentResponse
     {
         $settings = $this->prepare($user, $feature);
 
         $response = retry(
             self::ATTEMPTS,
-            fn (): AgentResponse => $agent->prompt($prompt, provider: $settings->provider, model: $settings->model(), timeout: $settings->timeout),
+            fn (): AgentResponse => $agent->prompt($prompt, $attachments, provider: $settings->provider, model: $settings->model(), timeout: $settings->timeout),
             fn (int $attempt): int => $attempt * 2000,
             fn (Throwable $exception): bool => self::retryable($exception),
         );

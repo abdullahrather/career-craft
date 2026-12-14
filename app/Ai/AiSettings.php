@@ -147,6 +147,15 @@ final readonly class AiSettings
         return is_string($host) && $host !== '' ? $host : $this->compatibleUrl;
     }
 
+    /**
+     * Whether the AI can read a CV from the file itself, for a scan or a photo with no text
+     * in it. Every provider takes pictures (with a model that sees them); Claude takes PDFs too.
+     */
+    public function readsFile(string $mimeType): bool
+    {
+        return str_starts_with($mimeType, 'image/') || ($mimeType === 'application/pdf' && $this->provider === 'anthropic');
+    }
+
     /** Whether a provider has what it needs: a key in .env, or an address. */
     public function ready(string $provider): bool
     {
