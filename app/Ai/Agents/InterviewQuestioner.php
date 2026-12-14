@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
+use App\Ai\AiSettings;
 use App\Ai\OllamaOptions;
 use App\Ai\Prompts;
 use App\Models\JobPost;
@@ -26,8 +27,16 @@ final class InterviewQuestioner implements Agent, HasProviderOptions, HasStructu
 {
     use Promptable;
 
-    /** The longest part of the post's text the AI gets. */
-    public const int POST_LENGTH = 8000;
+    /** The longest part of the post's text a local model gets; it slows down on long input. */
+    public const int LOCAL_POST_LENGTH = 8000;
+
+    /** The post's text as the model gets it: the whole post, or its start for a local model. */
+    public static function postText(JobPost $post): string
+    {
+        $text = (string) $post->text;
+
+        return AiSettings::current()->provider === 'ollama' ? Str::limit($text, self::LOCAL_POST_LENGTH) : $text;
+    }
 
     public function __construct(private JobPost $post) {}
 
@@ -50,7 +59,7 @@ final class InterviewQuestioner implements Agent, HasProviderOptions, HasStructu
             ."\n<seniority>".$mark($post->seniority !== '' ? $post->seniority : 'unknown').'</seniority>'
             ."\n<required>".$mark(self::skills($post->required_skills)).'</required>'
             ."\n<nice>".$mark(self::skills($post->nice_skills)).'</nice>'
-            ."\n<post>\n".$mark(Str::limit((string) $post->text, self::POST_LENGTH))."\n</post>"
+            ."\n<post>\n".$mark(self::postText($post))."\n</post>"
             ."\n\nWrite in ".($post->language === 'de' ? 'German' : 'English').'.';
     }
 
