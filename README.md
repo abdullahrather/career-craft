@@ -1,5 +1,18 @@
 # <img src="public/favicon.svg" width="40" alt=""> CareerCraft
 
+[![CI](https://github.com/abdullahrather/career-craft/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/career-craft/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/abdullahrather/career-craft)](https://github.com/abdullahrather/career-craft/releases)
+[![License: MIT](https://img.shields.io/github/license/abdullahrather/career-craft)](./LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/abdullahrather/career-craft)](https://github.com/abdullahrather/career-craft/commits/main)
+
+![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![Livewire 4](https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white)
+![Filament 5](https://img.shields.io/badge/Filament-5-FDAE4B)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
 An AI-assisted job search platform. You keep one structured career profile, and CareerCraft turns it into tailored CVs and cover letters, finds jobs that fit, tracks every application, reads employer replies and helps you prepare for interviews. It's built for the German job market first, in English and German.
 
 **Status:** complete, v0.16.0. Every planned feature is built, tested and released: the career profile and CV import, the CV builder, an AI writing assistant with a fact guard, job analysis with tailored CVs and cover letters, job search and alerts, the apply queue and browser extension, sending applications and reading employer replies, application tracking, interview prep, a public portfolio, insights, plans, support, workspaces for coaches and agencies, and the admin panel. Production readiness is covered too: data export and deletion, encryption at rest, backups, monitoring and alerts, browser tests, and the logo everywhere. All of it is in English and German, with a dark theme. It runs locally with Docker; there is no hosted version.
