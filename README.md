@@ -4,6 +4,14 @@ An AI-assisted job search platform. You keep one structured career profile, and 
 
 **Status:** complete, v0.16.0. Every planned feature is built, tested and released: the career profile and CV import, the CV builder, an AI writing assistant with a fact guard, job analysis with tailored CVs and cover letters, job search and alerts, the apply queue and browser extension, sending applications and reading employer replies, application tracking, interview prep, a public portfolio, insights, plans, support, workspaces for coaches and agencies, and the admin panel. Production readiness is covered too: data export and deletion, encryption at rest, backups, monitoring and alerts, browser tests, and the logo everywhere. All of it is in English and German, with a dark theme. It runs locally with Docker; there is no hosted version.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Job analysis: the required skills found in the profile, and a calculated match](docs/screenshots/1-job-analysis.webp) | ![The CV builder with the German Lebenslauf and its live A4 preview](docs/screenshots/2-cv-builder.webp) |
+| ![A cover letter in DIN 5008 layout, next to its editor](docs/screenshots/3-cover-letter.webp) | ![The company brief, to read and print before the interview](docs/screenshots/4-company-brief.webp) |
+| ![Mock interview feedback: a score per answer, the STAR parts and a stronger answer](docs/screenshots/5-mock-interview.webp) | ![A coach's workspace with the candidates it looks after](docs/screenshots/6-workspace.webp) |
+
 ## Career profile
 
 One structured record of everything you have done, which every CV, cover letter and job match will be built from:
