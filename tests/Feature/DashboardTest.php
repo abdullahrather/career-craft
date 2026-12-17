@@ -61,4 +61,3 @@ it('skips an interview that already happened today, and leaves the card out when
     $this->actingAs($user)->get(route('dashboard'))->assertOk()
         ->assertSeeInOrder(['id="next-interview"', 'UX Researcher · Hafenblick Studio', 'Your applications'], false);
 });
-
