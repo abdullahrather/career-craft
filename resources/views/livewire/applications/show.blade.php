@@ -157,6 +157,6 @@
             </ol>
         </section>
 
-        <button type="button" wire:click="delete" wire:confirm="{{ __('Delete this application and its copies?') }}" class="button button-danger self-start">{{ __('Delete') }}</button>
+        <button type="button" wire:click="delete" data-hold="{{ __('Delete this application and its copies?') }}" data-hint="{{ __('Hold to confirm') }}" class="button button-danger hold self-start">{{ __('Delete') }}</button>
     </div>
 </div>

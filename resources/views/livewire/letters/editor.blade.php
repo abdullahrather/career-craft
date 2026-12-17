@@ -95,7 +95,7 @@
                     @else
                         <p class="muted text-sm">{{ __('Confirm or remove what is marked above first.') }}</p>
                     @endif
-                    <button type="button" wire:click="delete" wire:confirm="{{ __('Delete this cover letter?') }}" class="button button-danger button-small self-start">{{ __('Delete') }}</button>
+                    <button type="button" wire:click="delete" data-hold="{{ __('Delete this cover letter?') }}" data-hint="{{ __('Hold to confirm') }}" class="button button-danger hold button-small self-start">{{ __('Delete') }}</button>
                 </section>
             </div>
 

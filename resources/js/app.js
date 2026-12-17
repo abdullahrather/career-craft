@@ -483,3 +483,43 @@ document.addEventListener('pointerdown', (event) => {
         setSplit(handle, splitWidth(), true);
     }, { once: true });
 });
+
+// Hold to confirm: a destructive button acts only after it is held down for a moment, while a fill
+// runs across it. Let go early and nothing happens, with a hint to hold. From the keyboard or a
+// screen reader (a click with no pointer) it asks in a dialog instead, since holding is hard there.
+const HOLD_MS = 900;
+let holdTimer = null;
+
+document.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-hold]');
+    if (!button) return;
+    if (button.dataset.held === 'yes') {
+        delete button.dataset.held;
+        return;
+    }
+    if (event.detail === 0 && confirm(button.dataset.hold)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.detail !== 0) {
+        button.classList.add('hold-hint');
+        setTimeout(() => button.classList.remove('hold-hint'), 1600);
+    }
+}, true);
+
+document.addEventListener('pointerdown', (event) => {
+    const button = event.target.closest?.('[data-hold]');
+    if (!button || event.button !== 0) return;
+    button.classList.remove('hold-hint');
+    button.classList.add('is-holding');
+    holdTimer = setTimeout(() => {
+        button.classList.remove('is-holding');
+        button.dataset.held = 'yes';
+        button.click();
+    }, HOLD_MS);
+    const stop = () => {
+        clearTimeout(holdTimer);
+        button.classList.remove('is-holding');
+    };
+    button.addEventListener('pointerup', stop, { once: true });
+    button.addEventListener('pointerleave', stop, { once: true });
+});

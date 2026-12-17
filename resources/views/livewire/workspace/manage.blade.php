@@ -26,16 +26,19 @@
                     <ul class="flex flex-col divide-y divide-stone-200 dark:divide-stone-800">
                         @foreach ($candidates as $candidate)
                             <li wire:key="candidate-{{ $candidate->id }}" class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                                <div class="min-w-0">
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <x-avatar :name="$candidate->name" :seed="$candidate->id" />
+                                    <div class="min-w-0">
                                     <p class="font-semibold wrap-break-word">{{ $candidate->name }}</p>
                                     <p class="muted text-sm wrap-break-word">{{ $candidate->profile?->headline ?: $candidate->email }}</p>
                                     <p class="muted mt-1 text-xs">
                                         {{ trans_choice('{0} No CVs|{1} 1 CV|[2,*] :count CVs', $candidate->resumes_count, ['count' => $candidate->resumes_count]) }}
                                         · {{ trans_choice('{0} no applications|{1} 1 application|[2,*] :count applications', $candidate->applications_count, ['count' => $candidate->applications_count]) }}
                                     </p>
+                                    </div>
                                 </div>
                                 <div class="flex items-center gap-3">
-                                    <button type="button" wire:click="removeCandidate({{ $candidate->id }})" wire:confirm="{{ __('Take :name out of the workspace? Their account stays, but you can no longer open it.', ['name' => $candidate->name]) }}" class="link text-sm" aria-label="{{ __('Remove :name from the workspace', ['name' => $candidate->name]) }}">{{ __('Remove') }}</button>
+                                    <button type="button" wire:click="removeCandidate({{ $candidate->id }})" data-hold="{{ __('Take :name out of the workspace? Their account stays, but you can no longer open it.', ['name' => $candidate->name]) }}" data-hint="{{ __('Hold to confirm') }}" class="button button-danger button-small hold" aria-label="{{ __('Remove :name from the workspace', ['name' => $candidate->name]) }}">{{ __('Remove') }}</button>
                                     <form method="POST" action="{{ route('coaching.open', ['candidate' => $candidate->id]) }}">
                                         @csrf
                                         <button type="submit" class="button" aria-label="{{ __('Open :name\'s account', ['name' => $candidate->name]) }}">{{ __('Open') }}</button>
@@ -59,7 +62,10 @@
                 </section>
 
                 <section class="card flex flex-col gap-4" aria-labelledby="coaches">
-                    <h3 id="coaches" class="card-title">{{ __('Coaches') }} <span class="muted font-normal">({{ __(':taken of :seats seats', ['taken' => $seatsTaken, 'seats' => $workspace->seats]) }})</span></h3>
+                    <div>
+                        <h3 id="coaches" class="card-title">{{ __('Coaches') }} <span class="muted font-normal">({{ __(':taken of :seats seats', ['taken' => $seatsTaken, 'seats' => $workspace->seats]) }})</span></h3>
+                        <div class="skill-meter mt-2" role="meter" aria-label="{{ __('Seats used') }}" aria-valuemin="0" aria-valuemax="{{ $workspace->seats }}" aria-valuenow="{{ $seatsTaken }}"><span style="--fill: {{ $workspace->seats > 0 ? min(1, $seatsTaken / $workspace->seats) : 0 }}"></span></div>
+                    </div>
                     <ul class="flex flex-col gap-2 text-sm">
                         @foreach ($coaches as $coach)
                             <li wire:key="coach-{{ $coach->id }}" class="flex items-center justify-between gap-3">
