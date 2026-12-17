@@ -29,6 +29,25 @@
     if (auth()->user()?->isStaff()) {
         $links[] = ['filament.admin.pages.dashboard', __('Admin panel'), 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z'];
     }
+
+    // The sidebar in groups, in the order of a job search; Support and Settings sit at the bottom.
+    $groupOf = [
+        'jobs' => __('Job search'), 'discover' => __('Job search'), 'apply-queue' => __('Job search'), 'applications' => __('Job search'),
+        'resumes' => __('Documents'), 'portfolio' => __('Documents'),
+        'profile' => __('About you'), 'insights' => __('About you'),
+        'workspace' => __('Manage'), 'admin.ai' => __('Manage'), 'filament.admin.pages.dashboard' => __('Manage'),
+    ];
+    $order = ['dashboard', 'jobs', 'discover', 'apply-queue', 'applications', 'resumes', 'portfolio', 'profile', 'insights', 'workspace', 'admin.ai', 'filament.admin.pages.dashboard'];
+    $bottom = ['support', 'settings'];
+    $groups = [];
+    foreach ($order as $route) {
+        foreach ($links as $link) {
+            if ($link[0] === $route) {
+                $groups[$groupOf[$route] ?? ''][] = $link;
+            }
+        }
+    }
+    $footerLinks = array_values(array_filter($links, fn (array $link): bool => in_array($link[0], $bottom, true)));
 @endphp
 
 {{-- For signed-in people: a sidebar with the whole workflow, which collapses to a top bar on phones. --}}
@@ -46,39 +65,59 @@
     @endif
     <div class="lg:flex">
         {{-- On paper only the logo row prints, so a printed page (the company brief, the progress report) carries the logo. --}}
-        <aside class="print:border-0 print:bg-transparent border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900">
-            <div class="flex items-center justify-between px-5 py-4 lg:py-6">
+        <aside class="print:border-0 print:bg-transparent border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900" data-sidebar>
+            <div class="brand-row flex items-center justify-between gap-2 px-5 py-4 lg:py-6">
                 <x-brand />
+                <button type="button" data-sidebar-collapse data-collapse="{{ __('Collapse sidebar') }}" data-expand="{{ __('Expand sidebar') }}" class="collapse-button hidden lg:grid print:hidden" aria-label="{{ __('Collapse sidebar') }}" title="{{ __('Collapse sidebar') }}">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M10 12h10M14 8l-4 4 4 4"/></svg>
+                    <span class="sidebar-label sr-only">{{ __('Collapse sidebar') }}</span>
+                </button>
                 <div class="flex items-center gap-2 lg:hidden print:hidden">
                     <x-theme-toggle />
                 </div>
             </div>
 
-            <nav class="print:hidden flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:pb-0" aria-label="{{ __('Main') }}">
-                @foreach ($links as [$route, $label, $icon])
-                    <a href="{{ route($route) }}" class="nav-link shrink-0" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif>
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $icon }}"/></svg>
-                        {{ $label }}
-                    </a>
+            <button type="button" data-palette-open class="palette-trigger mx-3 mb-3 hidden lg:flex print:hidden" aria-label="{{ __('Search or jump to…') }}" title="{{ __('Search or jump to…') }}">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg>
+                <span class="sidebar-label truncate">{{ __('Search') }}</span>
+                <kbd class="sidebar-label ml-auto">Ctrl K</kbd>
+            </button>
+
+            <nav class="print:hidden flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pb-3" aria-label="{{ __('Main') }}">
+                @foreach ($groups as $heading => $groupLinks)
+                    @if ($heading !== '')
+                        <p class="nav-heading sidebar-label hidden lg:block">{{ $heading }}</p>
+                    @endif
+                    @foreach ($groupLinks as [$route, $label, $icon])
+                        <x-nav-link :route="$route" :label="$label" :icon="$icon" />
+                    @endforeach
                 @endforeach
+                @if ($footerLinks !== [])
+                    <div class="flex gap-1 lg:mt-auto lg:flex-col lg:pt-3">
+                        @foreach ($footerLinks as [$route, $label, $icon])
+                            <x-nav-link :route="$route" :label="$label" :icon="$icon" />
+                        @endforeach
+                    </div>
+                @endif
             </nav>
 
-            <div class="hidden border-t border-stone-200 p-4 lg:block print:hidden dark:border-stone-800">
+            <div class="sidebar-account hidden border-t border-stone-200 p-4 lg:block print:hidden dark:border-stone-800">
                 <p class="truncate text-sm font-semibold">{{ auth()->user()?->name }}</p>
                 <p class="truncate text-xs text-stone-500 dark:text-stone-400">{{ auth()->user()?->email }}</p>
-                <div class="mt-4 flex items-center justify-between gap-2">
+                <div class="mt-3 flex items-center justify-between gap-2">
                     <x-language-switcher />
                     <x-theme-toggle />
                 </div>
-                <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                    @csrf
-                    <button type="submit" class="text-sm font-semibold text-stone-600 hover:underline dark:text-stone-400">{{ __('Sign out') }}</button>
-                </form>
-                <p class="mt-3 flex gap-3 text-xs font-semibold text-stone-600 dark:text-stone-400">
+                <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-stone-600 dark:text-stone-400">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="hover:underline">{{ __('Sign out') }}</button>
+                    </form>
                     <a href="{{ route('help') }}" class="hover:underline">{{ __('Help center') }}</a>
                     <a href="{{ route('updates') }}" class="hover:underline">{{ __('Updates') }}</a>
-                </p>
+                </div>
             </div>
+
         </aside>
 
         <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-10 lg:py-10">
@@ -95,5 +134,7 @@
             </div>
         </main>
     </div>
+
+    <x-command-palette :links="$links" />
 </body>
 </html>
