@@ -85,7 +85,8 @@
                 </div>
 
                 @if ($reviewed !== [])
-                    <p class="text-sm font-medium">{{ __('Fit to the job: :score of 5 on average over :count answers.', ['score' => number_format(collect($reviewed)->avg('fit'), 1), 'count' => count($reviewed)]) }}</p>
+                    @php($average = collect($reviewed)->avg('fit'))
+                    <x-fit-bar :score="$average" :label="__('Fit to the job: :score of 5 on average over :count answers.', ['score' => number_format($average, 1), 'count' => count($reviewed)])" class="text-sm font-medium" />
                 @endif
                 @if ($interview->feedback_status === 'writing')
                     <p class="flex items-center gap-2 text-sm" role="status">
@@ -110,22 +111,22 @@
                                 <summary class="cursor-pointer">{{ __('Your answer') }}</summary>
                                 <p class="muted mt-1 whitespace-pre-line wrap-break-word">{{ $answers[$item['index']]['answer'] ?? '' }}</p>
                             </details>
-                            <ul class="flex flex-wrap gap-2">
-                                <li class="rounded-full bg-stone-100 px-3 py-1 dark:bg-stone-800">{{ __('Fit to the job: :score of 5', ['score' => $item['fit']]) }}</li>
-                                @if ($item['story'])
+                            <x-fit-bar :score="$item['fit']" :label="__('Fit to the job: :score of 5', ['score' => $item['fit']])" />
+                            @if ($item['story'])
+                                <ul class="flex flex-wrap gap-2">
                                     @foreach ($parts as $part => $label)
-                                        <li @class(['rounded-full px-3 py-1', 'bg-brand-50 dark:bg-brand-950' => $item['star'][$part], 'bg-stone-100 dark:bg-stone-800' => ! $item['star'][$part]])>
+                                        <li @class(['star-chip', 'star-'.$part => $item['star'][$part], 'is-missing' => ! $item['star'][$part]])>
                                             {{ $item['star'][$part] ? __(':part: there', ['part' => $label]) : __(':part: missing', ['part' => $label]) }}
                                         </li>
                                     @endforeach
-                                @endif
-                            </ul>
+                                </ul>
+                            @endif
                             <p class="whitespace-pre-line wrap-break-word">{{ $item['feedback'] }}</p>
-                            <div>
-                                <p class="font-medium">{{ __('A stronger answer') }}</p>
-                                <p class="whitespace-pre-line wrap-break-word">{{ $item['example'] }}</p>
+                            <details class="raised px-3 py-2">
+                                <summary class="cursor-pointer font-medium">{{ __('A stronger answer') }}</summary>
+                                <p class="mt-2 whitespace-pre-line wrap-break-word">{{ $item['example'] }}</p>
                                 <p class="muted mt-1">{{ __('Built from your answer, but the AI may add details: keep only what is true for you, and fill in the parts in [brackets].') }}</p>
-                            </div>
+                            </details>
                         </li>
                     @endforeach
                 </ol>
