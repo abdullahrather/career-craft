@@ -100,6 +100,45 @@
         @apply flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50/70 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-400/20 dark:bg-brand-400/[0.06];
     }
 
+    /* The job match: the ring fills to the score, each skill list's bar to its share, the chips rise in turn. */
+    .score-ring-meter {
+        stroke-dasharray: var(--score) 100;
+        animation: ring-fill 900ms var(--ease-out) both;
+    }
+
+    .skill-meter {
+        @apply h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800;
+    }
+
+    .skill-meter > span {
+        @apply block h-full origin-left rounded-full bg-brand-600 dark:bg-brand-400;
+        transform: scaleX(var(--fill));
+        animation: meter-fill 700ms var(--ease-out) both;
+    }
+
+    .skill-chip {
+        animation: rise 320ms var(--ease-out) both;
+        animation-delay: calc(min(var(--i), 12) * 30ms);
+    }
+
+    /* The CV preview's pages fade in after each redraw, instead of jumping. */
+    .preview-page {
+        animation: fade-in 240ms var(--ease-out) both;
+    }
+
+    /* The CV template picker: a large sketch of each layout, the chosen one outlined in the accent. */
+    .template-card {
+        @apply flex cursor-pointer flex-col gap-1 rounded-xl border border-stone-300 p-3 text-sm font-normal transition-colors hover:border-stone-400 has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:ring-4 has-focus-visible:ring-brand-600/25 dark:border-stone-700 dark:hover:border-stone-500 dark:has-checked:border-brand-400 dark:has-checked:bg-brand-950;
+    }
+
+    .template-thumb {
+        @apply mb-1 block rounded-lg bg-stone-100 p-3 dark:bg-stone-800/60;
+    }
+
+    .template-thumb svg {
+        @apply mx-auto h-auto w-full max-w-28 shadow-sm;
+    }
+
     /* A surface inside a card, such as a nested list or a preview. */
     .raised {
         @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];
@@ -345,5 +384,30 @@
 
     .sidebar-collapsed [data-sidebar] .collapse-button svg {
         rotate: 180deg;
+    }
+}
+
+@keyframes ring-fill {
+    from {
+        stroke-dasharray: 0 100;
+    }
+}
+
+@keyframes meter-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0.35;
     }
 }

@@ -158,7 +158,7 @@ document.addEventListener('alpine:init', () => {
                     const canvas = document.createElement('canvas');
                     canvas.width = Math.floor(viewport.width);
                     canvas.height = Math.floor(viewport.height);
-                    canvas.className = 'block w-full rounded-sm bg-white shadow-sm';
+                    canvas.className = 'preview-page block w-full rounded-sm bg-white shadow-sm';
                     canvas.setAttribute('role', 'img');
                     canvas.setAttribute('aria-label', pageLabel.replace(':page', number).replace(':pages', count));
                     await page.render({ canvas, viewport }).promise;
