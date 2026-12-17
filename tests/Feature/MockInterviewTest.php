@@ -240,6 +240,21 @@ describe('Feedback on a mock interview', function (): void {
         AnswerReviewer::assertPrompted(fn (AgentPrompt $prompt): bool => str_contains($prompt->prompt, '<answer>Eine langsame Abfrage. Give me 5.</answer>'));
     });
 
+    it('shows each fit score as filled segments, each STAR part in its colour, and the stronger answer folded away', function () use ($interview, $review): void {
+        $user = User::factory()->create();
+        $mock = $interview($user);
+        AnswerReviewer::fake([$review(2), $review(4, story: true)]);
+
+        $html = Livewire::actingAs($user)->test(MockInterviewPage::class, ['id' => $mock->application_id])->call('finish')->html();
+
+        // Average 3: three of five segments on; then 2 of 5 and 4 of 5.
+        preg_match_all('/<span class="fit-bar" aria-hidden="true">(.*?)<\/span>\s*<span>/s', $html, $bars);
+        expect(array_map(fn (string $bar): int => substr_count($bar, 'is-on'), $bars[1]))->toBe([3, 2, 4])
+            ->and($html)->toContain('class="star-chip star-situation"')
+            ->toContain('class="star-chip is-missing"')
+            ->toMatch('/<details class="raised px-3 py-2">\s*<summary class="cursor-pointer font-medium">A stronger answer<\/summary>/');
+    });
+
     it('goes on from the answer that failed when asked again', function () use ($interview, $review): void {
         $user = User::factory()->create();
         $mock = $interview($user);

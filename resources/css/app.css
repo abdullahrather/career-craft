@@ -221,6 +221,46 @@
         @apply bg-rose-500;
     }
 
+    /* Interview feedback: the fit score as five segments that fill in turn, STAR parts each in a colour. */
+    .fit-bar {
+        @apply inline-flex gap-0.5;
+    }
+
+    .fit-bar > span {
+        @apply h-2 w-4 rounded-full bg-stone-200 dark:bg-stone-800;
+    }
+
+    .fit-bar > .is-on {
+        @apply bg-brand-600 dark:bg-brand-400;
+        animation: meter-fill 300ms var(--ease-out) both;
+        animation-delay: calc(var(--i) * 60ms);
+        transform-origin: left;
+    }
+
+    .star-chip {
+        @apply rounded-full px-3 py-1;
+    }
+
+    .star-chip.is-missing {
+        @apply border border-dashed border-stone-400 text-stone-600 dark:border-stone-600 dark:text-stone-400;
+    }
+
+    .star-situation {
+        @apply bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200;
+    }
+
+    .star-task {
+        @apply bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200;
+    }
+
+    .star-action {
+        @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+
+    .star-result {
+        @apply bg-brand-100 text-brand-900 dark:bg-brand-900 dark:text-brand-100;
+    }
+
     /* A surface inside a card, such as a nested list or a preview. */
     .raised {
         @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];
