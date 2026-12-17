@@ -24,8 +24,9 @@
         @endforeach
     </dl>
 
-    @if ($interviews->isNotEmpty())
-        @php($next = $interviews->first())
+    {{-- The week's list starts at midnight, so an interview earlier today is past: the card shows the first still to come. --}}
+    @php($next = $interviews->first(fn ($interview) => $interview->starts_at->isFuture()))
+    @if ($next !== null)
         <section class="next-interview mt-6" aria-labelledby="next-interview">
             <div class="min-w-0">
                 <h2 id="next-interview" class="text-sm font-medium text-brand-700 dark:text-brand-300">{{ __('Next interview') }}</h2>

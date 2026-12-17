@@ -46,3 +46,19 @@ it('leaves the next interview card out when nothing is booked this week', functi
 
     $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee('id="next-interview"', false);
 });
+
+it('skips an interview that already happened today, and leaves the card out when none is still to come', function (): void {
+    $this->travelTo(today()->setTime(15, 0));
+    $user = User::factory()->create();
+    $morning = Application::track($user, ['title' => 'Product Designer', 'company' => 'Nordwind Logistik']);
+    $morning->interviews()->create(['starts_at' => today()->setTime(9, 0), 'minutes' => 60]);
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee('id="next-interview"', false);
+
+    $later = Application::track($user, ['title' => 'UX Researcher', 'company' => 'Hafenblick Studio']);
+    $later->interviews()->create(['starts_at' => today()->addDays(2)->setTime(11, 0), 'minutes' => 60]);
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk()
+        ->assertSeeInOrder(['id="next-interview"', 'UX Researcher · Hafenblick Studio', 'Your applications'], false);
+});
+
