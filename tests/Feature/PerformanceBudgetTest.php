@@ -28,7 +28,8 @@ const QUERY_BUDGET = [
 
 /** Most kilobytes, gzipped, of what the layouts load (see @vite in resources/views). */
 const ASSET_BUDGET_KB = [
-    'resources/css/app.css' => 12,
+    // 13 since the 2026 design system (larger type, surfaces, button styles, motion).
+    'resources/css/app.css' => 13,
     'resources/js/app.js' => 5,
     // Only for those who join "Online now", when Reverb is set up.
     'resources/js/online.js' => 30,

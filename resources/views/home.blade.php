@@ -70,7 +70,7 @@
     </section>
 
     <section class="py-14" aria-labelledby="how-it-works">
-        <h2 id="how-it-works" class="text-3xl font-semibold">{{ __('How it works') }}</h2>
+        <h2 id="how-it-works" class="font-display text-3xl font-semibold">{{ __('How it works') }}</h2>
         <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($steps as $index => [$title, $text])
                 <li class="card">
@@ -83,7 +83,7 @@
     </section>
 
     <section class="py-14" aria-labelledby="features">
-        <h2 id="features" class="text-3xl font-semibold">{{ __('What it does') }}</h2>
+        <h2 id="features" class="font-display text-3xl font-semibold">{{ __('What it does') }}</h2>
         <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($features as [$title, $text])
                 <li class="card">
@@ -96,7 +96,7 @@
 
     <section class="py-14" aria-labelledby="control">
         <div class="rounded-3xl bg-brand-800 p-8 text-brand-50 sm:p-12 dark:bg-brand-900">
-            <h2 id="control" class="text-3xl font-semibold text-white">{{ __('You stay in control') }}</h2>
+            <h2 id="control" class="font-display text-3xl font-semibold text-white">{{ __('You stay in control') }}</h2>
             <ul class="mt-6 grid gap-6 sm:grid-cols-3">
                 <li>{{ __('Nothing is sent to an employer until you approve it.') }}</li>
                 <li>{{ __('A free AI model can run on your own machine, so your CV never has to leave it.') }}</li>
