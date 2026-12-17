@@ -392,8 +392,8 @@
     }
 
     /* A short bar marks the page you are on. */
-    .nav-link[aria-current='page']::before {
-        @apply absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-brand-600 content-[''] max-lg:hidden dark:bg-brand-400;
+    .nav-indicator {
+        @apply absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-brand-600 max-lg:hidden dark:bg-brand-400;
     }
 
     .nav-heading {
@@ -599,5 +599,59 @@
     from {
         clip-path: inset(0 0 100% 0);
         opacity: 0.6;
+    }
+}
+
+/*
+ * Between pages: the sidebar stays still, the page's content fades and rises, and the bar marking
+ * the current page slides to its new link. For full page loads in browsers with cross-document
+ * view transitions, and for Livewire's wire:navigate links. Off with reduced motion.
+ */
+@view-transition {
+    navigation: auto;
+}
+
+.page-main {
+    view-transition-name: page;
+}
+
+.nav-indicator {
+    view-transition-name: nav-indicator;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(page) {
+    animation: page-out 120ms ease-in both;
+}
+
+::view-transition-new(page) {
+    animation: page-in 280ms var(--ease-out) 60ms both;
+}
+
+::view-transition-group(nav-indicator) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+@keyframes page-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
     }
 }

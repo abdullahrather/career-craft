@@ -25,3 +25,13 @@ it('keeps the sidebar collapsed after a reload, with its link names still there 
         ->assertAttribute('[data-sidebar-collapse]', 'aria-label', 'Expand sidebar')
         ->assertScript("document.querySelector('[data-sidebar] a[href$=\"/jobs\"]').textContent.trim()", __('Jobs'));
 });
+
+it('names the page content and the current-page bar for view transitions between pages', function (): void {
+    $this->actingAs(candidate());
+
+    visit('/dashboard')->resize(1440, 900)
+        ->assertScript("getComputedStyle(document.querySelector('main')).viewTransitionName", 'page')
+        ->assertScript("getComputedStyle(document.querySelector('.nav-indicator')).viewTransitionName", 'nav-indicator')
+        ->assertScript("document.querySelector('.nav-indicator').closest('a').getAttribute('aria-current')", 'page')
+        ->assertNoSmoke();
+});
