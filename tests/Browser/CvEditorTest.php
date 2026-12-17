@@ -14,7 +14,7 @@ it('picks a CV template by clicking its card, with the radio inside it still rea
     while ($page->script('Boolean(window.Livewire?.all?.().length)') !== true && microtime(true) < $until) {
         usleep(100_000);
     }
-    $page->script("window.__requests = []; Livewire.hook('request', ({ respond, fail }) => { window.__requests.push('sent'); respond(({ status }) => window.__requests.push(status)); fail(({ status }) => window.__requests.push('failed ' + status)); })");
+    $page->script("window.__requests = []; const send = window.fetch; window.fetch = (...args) => { const url = String(args[0]); window.__requests.push('sent ' + url.split('/').pop()); return send(...args).then((response) => { window.__requests.push(response.status); return response; }, (error) => { window.__requests.push('failed'); throw error; }); }");
     $page->click('.template-card:has(input[value="modern"])')
         ->assertChecked('input[value="modern"]')
         ->assertScript("getComputedStyle(document.querySelector('.template-card:has(input[value=\"modern\"])')).borderColor !== getComputedStyle(document.querySelector('.template-card:has(input[value=\"classic\"])')).borderColor")
