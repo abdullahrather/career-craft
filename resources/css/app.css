@@ -162,6 +162,65 @@
         @apply absolute top-0 -right-4 bottom-0 w-2 cursor-col-resize rounded-full transition-colors outline-hidden hover:bg-brand-600/30 focus-visible:bg-brand-600/50 active:bg-brand-600/50;
     }
 
+    /* The applications board: columns with a coloured dot, cards that lift when picked up. */
+    .board-column {
+        @apply flex min-w-0 flex-col gap-3 rounded-2xl bg-stone-100 p-3 dark:bg-stone-900/60;
+    }
+
+    .board-list {
+        @apply flex min-h-20 flex-col gap-3 rounded-xl;
+    }
+
+    .board-list:not(:has(li))::before {
+        @apply grid min-h-20 place-items-center rounded-xl border border-dashed border-stone-300 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400;
+        content: attr(data-empty);
+    }
+
+    .board-card {
+        @apply flex cursor-grab flex-col gap-2 rounded-xl border border-stone-200 bg-white p-3 shadow-sm transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-px hover:shadow-md active:cursor-grabbing dark:border-stone-800 dark:bg-stone-950;
+    }
+
+    /* Picked up: lifted and tilted a little. Its place in the list shows as a dashed outline. */
+    .board-card.sortable-chosen {
+        @apply scale-[1.02] -rotate-1 shadow-xl;
+    }
+
+    .board-card.sortable-ghost {
+        @apply rotate-0 scale-100 border-dashed border-brand-600 bg-brand-50/60 shadow-none dark:border-brand-400 dark:bg-brand-400/10;
+    }
+
+    .board-card.sortable-ghost > * {
+        @apply opacity-0;
+    }
+
+    .count-pill {
+        @apply ml-auto rounded-full bg-white px-2 py-0.5 text-xs font-medium tabular-nums text-stone-600 dark:bg-stone-800 dark:text-stone-300;
+    }
+
+    .status-dot {
+        @apply size-2 shrink-0 rounded-full;
+    }
+
+    .status-saved {
+        @apply bg-stone-400;
+    }
+
+    .status-applied {
+        @apply bg-sky-500;
+    }
+
+    .status-interviewing {
+        @apply bg-violet-500;
+    }
+
+    .status-offer {
+        @apply bg-brand-500;
+    }
+
+    .status-rejected {
+        @apply bg-rose-500;
+    }
+
     /* A surface inside a card, such as a nested list or a preview. */
     .raised {
         @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];

@@ -31,6 +31,21 @@ describe('The board', function (): void {
             ->assertDontSee('Someone else\'s job');
     });
 
+    it('heads each column with its colour dot and a count, and gives empty columns a drop hint', function (): void {
+        $user = User::factory()->create();
+        Application::track($user, ['title' => 'Product Designer']);
+        Application::track($user, ['title' => 'UX Researcher']);
+
+        $html = $this->actingAs($user)->get(route('applications'))->assertOk()->getContent();
+
+        expect($html)->toContain('<span class="status-dot status-saved" aria-hidden="true"></span>')
+            ->toContain('<span class="status-dot status-rejected" aria-hidden="true"></span>')
+            ->toContain('<span class="count-pill"><span class="sr-only">(</span>2<span class="sr-only">)</span></span>')
+            ->and(substr_count($html, 'data-empty="Drop a card here"'))->toBe(5)
+            // Keeps the dragged card's place visible, as a dashed outline, instead of a blank gap.
+            ->and(substr_count($html, 'wire:sort.ghost="move"'))->toBe(5);
+    });
+
     it('adds a job found elsewhere at the end of Saved', function (): void {
         $user = User::factory()->create();
         Application::track($user, ['title' => 'First']);

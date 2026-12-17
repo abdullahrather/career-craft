@@ -14,11 +14,15 @@
 
     <div class="mt-3 grid gap-4 lg:grid-cols-5">
         @foreach ($statuses as $status => $name)
-            <section class="flex min-w-0 flex-col gap-3 rounded-2xl bg-stone-100 p-3 dark:bg-stone-900/60" aria-labelledby="column-{{ $status }}">
-                <h2 id="column-{{ $status }}" class="px-1 font-semibold">{{ $name }} <span class="muted font-normal">({{ $columns[$status]->count() }})</span></h2>
-                <ol wire:sort="move" wire:sort:group="board" wire:sort:group-id="{{ $status }}" class="flex min-h-20 flex-col gap-3">
+            <section class="board-column" aria-labelledby="column-{{ $status }}">
+                <h2 id="column-{{ $status }}" class="flex items-center gap-2 px-1 font-semibold">
+                    <span class="status-dot status-{{ $status }}" aria-hidden="true"></span>
+                    {{ $name }}
+                    <span class="count-pill"><span class="sr-only">(</span>{{ $columns[$status]->count() }}<span class="sr-only">)</span></span>
+                </h2>
+                <ol wire:sort.ghost="move" wire:sort:group="board" wire:sort:group-id="{{ $status }}" data-empty="{{ __('Drop a card here') }}" class="board-list">
                     @foreach ($columns[$status] as $application)
-                        <li wire:key="application-{{ $application->id }}" wire:sort:item="{{ $application->id }}" class="flex cursor-grab flex-col gap-2 rounded-xl border border-stone-200 bg-white p-3 shadow-sm active:cursor-grabbing dark:border-stone-800 dark:bg-stone-950">
+                        <li wire:key="application-{{ $application->id }}" wire:sort:item="{{ $application->id }}" class="board-card">
                             <a href="{{ route('applications.show', ['id' => $application->id]) }}" class="link wrap-break-word" wire:navigate wire:sort:ignore>{{ $application->title }}</a>
                             @if ($application->company !== '')
                                 <p class="muted text-sm wrap-break-word">{{ $application->company }}</p>
