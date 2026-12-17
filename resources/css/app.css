@@ -117,7 +117,7 @@
     .field input,
     .field select,
     .field textarea {
-        @apply rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus:border-brand-400 dark:focus:ring-brand-400/20;
+        @apply rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:outline-hidden focus:ring-4 focus:ring-brand-600/15 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus:border-brand-400 dark:focus:ring-brand-400/20;
     }
 
     .field-hint {
