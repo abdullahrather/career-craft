@@ -98,6 +98,8 @@
 
     .next-interview {
         @apply flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50/70 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-400/20 dark:bg-brand-400/[0.06];
+    }
+
     /* The job match: the ring fills to the score, each skill list's bar to its share, the chips rise in turn. */
     .score-ring-meter {
         stroke-dasharray: var(--score) 100;
