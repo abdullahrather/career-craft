@@ -415,3 +415,20 @@ function sidebarButton(button, collapsed) {
 
 const collapseButton = document.querySelector('[data-sidebar-collapse]');
 if (collapseButton) sidebarButton(collapseButton, document.documentElement.classList.contains('sidebar-collapsed'));
+
+// The dashboard's numbers count up from zero once; the final number is in the page already,
+// so without script or with reduced motion it simply shows.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const element of document.querySelectorAll('[data-count-up]')) {
+        const target = Number(element.textContent);
+        if (!(target > 0)) continue;
+        const start = performance.now();
+        const step = (time) => {
+            const progress = Math.min((time - start) / 700, 1);
+            element.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        element.textContent = '0';
+        requestAnimationFrame(step);
+    }
+}
