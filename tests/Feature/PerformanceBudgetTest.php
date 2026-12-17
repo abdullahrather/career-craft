@@ -28,9 +28,9 @@ const QUERY_BUDGET = [
 
 /** Most kilobytes, gzipped, of what the layouts load (see @vite in resources/views). */
 const ASSET_BUDGET_KB = [
-    // 13 since the 2026 design system (larger type, surfaces, button styles, motion). Measure with an
-    // empty storage/framework/views: stale compiled views there add classes the real build doesn't have.
-    'resources/css/app.css' => 13,
+    // 15 since the 2026 makeover's screen styles (13.5 measured). Measure with an empty
+    // storage/framework/views: stale compiled views there add classes the real build doesn't have.
+    'resources/css/app.css' => 15,
     'resources/js/app.js' => 5,
     // Only for those who join "Online now", when Reverb is set up.
     'resources/js/online.js' => 30,
