@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+it('opens a page from the command palette with Ctrl K, a few letters and Enter', function (): void {
+    $this->actingAs(candidate());
+
+    visit('/dashboard')
+        ->keys('[data-palette-open]', 'Control+k')
+        ->assertVisible('[data-palette-input]')
+        ->typeSlowly('[data-palette-input]', 'applic', 20)
+        ->assertAttribute('[role=option][aria-selected=true]', 'data-url', route('applications'))
+        ->keys('[data-palette-input]', 'Enter')
+        ->assertPathIs('/applications')
+        ->assertNoSmoke();
+});
+
+it('keeps the sidebar collapsed after a reload, with its link names still there for screen readers', function (): void {
+    $this->actingAs(candidate());
+
+    $page = visit('/dashboard')->click('[data-sidebar-collapse]');
+    $page->refresh()
+        ->assertScript("document.documentElement.classList.contains('sidebar-collapsed')")
+        ->assertAttribute('[data-sidebar-collapse]', 'aria-pressed', 'true')
+        ->assertScript("document.querySelector('[data-sidebar] a[href$=\"/jobs\"]').textContent.trim()", __('Jobs'));
+});

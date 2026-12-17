@@ -21,6 +21,9 @@
         if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         }
+        if (localStorage.getItem('sidebar') === 'collapsed') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
     } catch {}
 </script>
 @fonts(['instrument-sans', 'fraunces'])

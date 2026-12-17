@@ -325,3 +325,93 @@ document.addEventListener('click', (event) => {
         // Without storage the choice lasts for this page only.
     }
 });
+
+// The command palette: Ctrl K (⌘ K on a Mac) or the sidebar's search button opens it.
+const palette = document.querySelector('[data-palette]');
+if (palette) {
+    const input = palette.querySelector('[data-palette-input]');
+    const items = [...palette.querySelectorAll('[role=option]')];
+    const empty = palette.querySelector('[data-palette-empty]');
+    let active = 0;
+
+    const visible = () => items.filter((item) => !item.hidden);
+    const highlight = (index) => {
+        const shown = visible();
+        active = shown.length ? (index + shown.length) % shown.length : 0;
+        items.forEach((item) => item.setAttribute('aria-selected', 'false'));
+        const current = shown[active];
+        if (current) {
+            current.setAttribute('aria-selected', 'true');
+            current.scrollIntoView({ block: 'nearest' });
+            input.setAttribute('aria-activedescendant', current.id);
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
+    };
+    const filter = () => {
+        const query = input.value.trim().toLowerCase();
+        items.forEach((item) => (item.hidden = !item.dataset.label.includes(query)));
+        empty.hidden = visible().length > 0;
+        highlight(0);
+    };
+    const open = () => {
+        if (palette.open) return;
+        input.value = '';
+        filter();
+        palette.showModal();
+        input.focus();
+    };
+    const go = (item) => {
+        if (item) window.location.assign(item.dataset.url);
+    };
+
+    document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            open();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-palette-open]')) open();
+    });
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            highlight(active + (event.key === 'ArrowDown' ? 1 : -1));
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            go(visible()[active]);
+        }
+    });
+    palette.addEventListener('click', (event) => {
+        const item = event.target.closest('[role=option]');
+        if (item) go(item);
+        // A click on the backdrop, outside the panel, closes it.
+        else if (event.target === palette) palette.close();
+    });
+}
+
+// Collapsing the sidebar to its icons; the choice is kept for the next visit.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-sidebar-collapse]');
+    if (!button) return;
+    const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+    try {
+        localStorage.setItem('sidebar', collapsed ? 'collapsed' : 'open');
+    } catch {
+        // Without storage the choice lasts for this page only.
+    }
+    sidebarButton(button, collapsed);
+});
+
+function sidebarButton(button, collapsed) {
+    button.setAttribute('aria-pressed', String(collapsed));
+    const label = collapsed ? button.dataset.expand : button.dataset.collapse;
+    button.querySelector('.sidebar-label').textContent = label;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+}
+
+const collapseButton = document.querySelector('[data-sidebar-collapse]');
+if (collapseButton) sidebarButton(collapseButton, document.documentElement.classList.contains('sidebar-collapsed'));
