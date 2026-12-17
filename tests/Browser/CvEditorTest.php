@@ -7,22 +7,25 @@ it('picks a CV template by clicking its card, with the radio inside it still rea
     $resume = resumeFor($user);
     $this->actingAs($user);
 
-    // Kept in a variable, so the page stays open while Livewire saves the change. The click waits
-    // until Livewire has set the page up, or the radio would change without a request.
+    // The test's web server runs in this process: wait with the page (which lets it answer
+    // requests), never with usleep, or Livewire's request can't be answered until the wait ends.
     $page = visit(route('resumes.edit', ['id' => $resume->id]));
-    $until = microtime(true) + 5;
-    while ($page->script('Boolean(window.Livewire?.all?.().length)') !== true && microtime(true) < $until) {
-        usleep(100_000);
-    }
-    $page->script("window.__requests = []; const send = window.fetch; window.fetch = (...args) => { const url = String(args[0]); window.__requests.push('sent ' + url.split('/').pop()); return send(...args).then((response) => { window.__requests.push(response.status); return response; }, (error) => { window.__requests.push('failed'); throw error; }); }");
+    $waitFor = function (string $script) use ($page): void {
+        foreach (range(1, 50) as $attempt) {
+            if ($page->script($script) === true) {
+                return;
+            }
+            $page->wait(0.1);
+        }
+    };
+    // Livewire set up first, or the radio would change without a request.
+    $waitFor('Boolean(window.Livewire?.all?.().length)');
     $page->click('.template-card:has(input[value="modern"])')
         ->assertChecked('input[value="modern"]')
-        ->assertScript("getComputedStyle(document.querySelector('.template-card:has(input[value=\"modern\"])')).borderColor !== getComputedStyle(document.querySelector('.template-card:has(input[value=\"classic\"])')).borderColor")
-        ->assertNoSmoke();
+        ->assertScript("getComputedStyle(document.querySelector('.template-card:has(input[value=\"modern\"])')).borderColor !== getComputedStyle(document.querySelector('.template-card:has(input[value=\"classic\"])')).borderColor");
+    // The new template's font arrives with Livewire's answer, once the change is saved.
+    $waitFor("document.getElementById('cv-font').value === 'instrument-sans'");
+    $page->assertNoSmoke();
 
-    $until = microtime(true) + 5;
-    while ($resume->fresh()->template !== 'modern' && microtime(true) < $until) {
-        usleep(100_000);
-    }
-    expect($resume->fresh()->template)->toBe('modern', 'In the browser: '.json_encode($page->script("({ livewire: window.Livewire?.all?.().length ?? null, checked: document.querySelector('input[value=\"modern\"]').checked, font: document.getElementById('cv-font')?.value, errors: [...document.querySelectorAll('.field-error')].map((e) => e.textContent.trim()), requests: window.__requests })")));
+    expect($resume->fresh()->template)->toBe('modern');
 });
