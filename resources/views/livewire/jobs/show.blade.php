@@ -72,16 +72,18 @@
                         @if ($match[$list] === [])
                             <p class="muted mt-2 text-sm">{{ __('The post names none.') }}</p>
                         @else
+                            {{-- How much of the list the profile covers, as a bar that fills once on load. --}}
+                            <div class="skill-meter mt-3" aria-hidden="true"><span style="--fill: {{ \App\JobSearch\JobMatch::matched($match[$list]) / count($match[$list]) }}"></span></div>
                             <ul class="mt-3 flex flex-wrap gap-2">
                                 @foreach ($match[$list] as $item)
                                     @if ($item['where'] !== null)
-                                        <li class="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-900 dark:bg-brand-900 dark:text-brand-100">
+                                        <li style="--i: {{ $loop->index }}" class="skill-chip inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-900 dark:bg-brand-900 dark:text-brand-100">
                                             <span aria-hidden="true">✓</span>
                                             <span><span class="sr-only">{{ __('You have:') }}</span> {{ $item['skill'] }}</span>
                                             <span class="text-xs opacity-75">{{ $item['where'] === 'skills' ? __('in your skills') : __('in your profile') }}</span>
                                         </li>
                                     @else
-                                        <li class="inline-flex items-center gap-1.5 rounded-full border border-dashed border-stone-400 px-3 py-1 text-sm dark:border-stone-600">
+                                        <li style="--i: {{ $loop->index }}" class="skill-chip inline-flex items-center gap-1.5 rounded-full border border-dashed border-stone-400 px-3 py-1 text-sm dark:border-stone-600">
                                             <span aria-hidden="true">–</span>
                                             <span><span class="sr-only">{{ __('Missing:') }}</span> {{ $item['skill'] }}</span>
                                         </li>
@@ -135,7 +137,10 @@
                         @error('tailor')
                             <p class="field-error text-sm" role="alert">{{ $message }}</p>
                         @enderror
-                        <button type="button" x-on:click="$wire.tailor(resume)" wire:loading.attr="disabled" wire:target="tailor" class="button button-primary self-start">{{ __('Tailor this CV') }}</button>
+                        <button type="button" x-on:click="$wire.tailor(resume)" wire:loading.attr="disabled" wire:target="tailor" class="button button-primary self-start">
+                            <span wire:loading.remove wire:target="tailor">{{ __('Tailor this CV') }}</span>
+                            <span wire:loading wire:target="tailor" class="inline-flex items-center gap-2"><span class="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span>{{ __('Tailoring…') }}</span>
+                        </button>
                     @endif
                     @php($tailored = $resumes->where('job_post_id', $post->id))
                     @if ($tailored->isNotEmpty())

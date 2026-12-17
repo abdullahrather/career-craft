@@ -306,6 +306,36 @@ describe('The jobs pages', function (): void {
         $this->actingAs($user)->get(route('jobs.show', ['id' => $post->id]))->assertOk()->assertSee('Backend developer');
     });
 
+    it('draw the match as a ring filled to the score, with a bar per skill list filled to its share', function (): void {
+        $user = User::factory()->create();
+        $user->careerProfile()->skills()->create(['name' => 'PHP']);
+        $post = $user->jobPosts()->create(['status' => JobPost::READY, 'title' => 'Backend developer', 'required_skills' => ['PHP', 'Go', 'Rust', 'SQL'], 'nice_skills' => ['Redis']]);
+
+        $html = $this->actingAs($user)->get(route('jobs.show', ['id' => $post->id]))->assertOk()->getContent();
+
+        expect($html)->toContain('aria-label="Match: 23 %" style="--score: 23"')
+            ->toContain('class="score-ring-meter')
+            ->toContain('<span style="--fill: 0.25">')
+            ->toContain('<span style="--fill: 0">');
+    });
+
+    it('leave the ring empty at a score of 0, without a dot where the meter starts', function (): void {
+        $user = User::factory()->create();
+        $post = $user->jobPosts()->create(['status' => JobPost::READY, 'title' => 'Backend developer', 'required_skills' => ['Go']]);
+
+        $this->actingAs($user)->get(route('jobs.show', ['id' => $post->id]))->assertOk()
+            ->assertSee('style="--score: 0"', false)->assertDontSee('score-ring-meter');
+    });
+
+    it('show progress on the tailor button while the CV is tailored', function (): void {
+        $user = User::factory()->create();
+        resumeFor($user);
+        $post = $user->jobPosts()->create(['status' => JobPost::READY, 'title' => 'Backend developer', 'required_skills' => ['PHP']]);
+
+        $this->actingAs($user)->get(route('jobs.show', ['id' => $post->id]))->assertOk()
+            ->assertSeeInOrder(['wire:loading.remove wire:target="tailor"', 'Tailor this CV', 'wire:loading wire:target="tailor"', 'Tailoring…'], false);
+    });
+
     it('explain a failure, and try again', function (): void {
         Queue::fake();
         $user = User::factory()->create();

@@ -51,13 +51,17 @@
                 <p class="muted text-sm">{{ __('A new template also brings the section order that suits it. You can change it again below.') }}</p>
                 @foreach (Resume::templateGroups() as $group => $options)
                     <p class="muted mt-1 text-xs font-semibold tracking-wide uppercase">{{ $group }}</p>
-                    @foreach ($options as $key => $option)
-                        <label class="{{ $choice }} items-start">
-                            <input type="radio" wire:model.live="template" value="{{ $key }}" class="mt-1">
-                            @include('resumes.thumbnail', ['key' => $key])
-                            <span><span class="block font-semibold">{{ $option['name'] }}</span><span class="muted block">{{ $option['description'] }}</span>@if (in_array($key, \App\Models\Resume::TWO_COLUMN, true))<span class="mt-1 block text-xs text-amber-700 dark:text-amber-400">{{ __('Two columns: best sent straight to a person. Job portals can mix up the columns.') }}</span>@endif</span>
-                        </label>
-                    @endforeach
+                    <div class="grid grid-cols-2 gap-3">
+                        @foreach ($options as $key => $option)
+                            <label class="template-card">
+                                <input type="radio" wire:model.live="template" value="{{ $key }}" class="sr-only">
+                                <span class="template-thumb">@include('resumes.thumbnail', ['key' => $key])</span>
+                                <span class="block font-semibold">{{ $option['name'] }}</span>
+                                <span class="muted block text-xs">{{ $option['description'] }}</span>
+                                @if (in_array($key, \App\Models\Resume::TWO_COLUMN, true))<span class="block text-xs text-amber-700 dark:text-amber-400">{{ __('Two columns: best sent straight to a person. Job portals can mix up the columns.') }}</span>@endif
+                            </label>
+                        @endforeach
+                    </div>
                 @endforeach
             </section>
 
