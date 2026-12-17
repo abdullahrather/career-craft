@@ -1,0 +1,50 @@
+name: Format
+
+# Fixes code style on a pull request instead of failing it: Pint runs in fix mode, the fix is
+# committed to the pull request's branch, and CI is started again for that commit. A push made
+# with the workflow's own token starts no workflows, so this never runs on its own commit.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: format-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  pint:
+    name: Fix code style
+    # Only branches of this repository: the token can't push to a fork.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, zip, bcmath, gd, exif
+          coverage: none
+      - name: Install Composer packages
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts --ignore-platform-reqs
+      - name: Fix code style
+        run: vendor/bin/pint
+      - name: Commit the fix and run CI again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Code style is fine."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "style: fix code style with Pint"
+          git push origin "HEAD:$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"

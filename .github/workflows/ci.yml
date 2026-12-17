@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Started by the format workflow after it commits a style fix: its own push can't start CI.
+  workflow_dispatch:
 
 permissions:
   contents: read
