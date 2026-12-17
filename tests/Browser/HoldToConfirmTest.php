@@ -4,13 +4,25 @@ declare(strict_types=1);
 
 $hold = "document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))";
 
+/** The resumes page once Livewire has set it up, so a click reaches its wire:click. */
+function readyResumesPage()
+{
+    $page = visit(route('resumes'));
+    $until = microtime(true) + 5;
+    while ($page->script('Boolean(window.Livewire?.all?.().length)') !== true && microtime(true) < $until) {
+        usleep(100_000);
+    }
+
+    return $page;
+}
+
 it('ignores a quick click on Delete and shows the hint to hold', function (): void {
     $user = candidate();
     resumeFor($user);
     $this->actingAs($user);
 
-    visit(route('resumes'))
-        ->click('[data-hold]')
+    $page = readyResumesPage();
+    $page->click('[data-hold]')
         ->assertScript("document.querySelector('[data-hold]').classList.contains('hold-hint')")
         ->wait(1)
         ->assertNoSmoke();
@@ -24,7 +36,8 @@ it('asks in a dialog from the keyboard, and keeps the CV when the dialog is dism
     $this->actingAs($user);
 
     // The browser dismisses the dialog, as pressing Cancel would.
-    visit(route('resumes'))->keys('[data-hold]', 'Enter')->wait(1);
+    $page = readyResumesPage();
+    $page->keys('[data-hold]', 'Enter')->wait(1);
 
     expect($user->resumes()->count())->toBe(1);
 });
@@ -34,7 +47,7 @@ it('deletes once Delete is held down long enough', function () use ($hold): void
     resumeFor($user);
     $this->actingAs($user);
 
-    $page = visit(route('resumes'));
+    $page = readyResumesPage();
     $page->script($hold);
     $page->wait(2)->assertScript("document.querySelectorAll('[data-hold]').length", 0)->assertNoSmoke();
 

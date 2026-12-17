@@ -490,7 +490,8 @@ document.addEventListener('pointerdown', (event) => {
 const HOLD_MS = 900;
 let holdTimer = null;
 
-document.addEventListener('click', (event) => {
+// On window, so it runs before Livewire's own click handling on the document.
+window.addEventListener('click', (event) => {
     const button = event.target.closest?.('[data-hold]');
     if (!button) return;
     if (button.dataset.held === 'yes') {
