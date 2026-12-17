@@ -1,9 +1,43 @@
 @php($completeness = auth()->user()->careerProfile()->completeness())
 
 <x-layouts.app :title="__('Dashboard')">
-    <h1 class="text-3xl font-semibold sm:text-4xl">{{ __('Welcome, :name', ['name' => auth()->user()?->name]) }}</h1>
+    @php($follow = new \App\Applications\FollowThrough(auth()->user(), now()))
+    @php($dueTasks = $follow->dueTasks())
+    @php($interviews = $follow->interviews(7))
+    @php($quiet = $follow->quiet())
+    {{-- One grouped count for the stat row: how many applications sit in each column. --}}
+    @php($byStatus = auth()->user()->applications()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'))
+    <p class="text-sm font-medium text-brand-700 dark:text-brand-300">{{ now()->translatedFormat('l, j F') }}</p>
+    <h1 class="mt-1 text-3xl font-semibold sm:text-4xl">{{ __('Welcome, :name', ['name' => auth()->user()?->name]) }}</h1>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+    <dl class="stat-row mt-6" aria-label="{{ __('Today') }}">
+        @foreach ([
+            __('Active applications') => (int) ($byStatus['applied'] ?? 0) + (int) ($byStatus['interviewing'] ?? 0),
+            __('Interviews this week') => $interviews->count(),
+            __('Tasks due') => $dueTasks->count(),
+            __('Offers') => (int) ($byStatus['offer'] ?? 0),
+        ] as $label => $value)
+            <div class="card stat">
+                <dt class="stat-label">{{ $label }}</dt>
+                <dd class="stat-value" data-count-up>{{ $value }}</dd>
+            </div>
+        @endforeach
+    </dl>
+
+    {{-- The week's list starts at midnight, so an interview earlier today is past: the card shows the first still to come. --}}
+    @php($next = $interviews->first(fn ($interview) => $interview->starts_at->isFuture()))
+    @if ($next !== null)
+        <section class="next-interview mt-6" aria-labelledby="next-interview">
+            <div class="min-w-0">
+                <h2 id="next-interview" class="text-sm font-medium text-brand-700 dark:text-brand-300">{{ __('Next interview') }}</h2>
+                <p class="mt-1 text-xl font-semibold tracking-tight">{{ $next->starts_at->translatedFormat('l, j M, H:i') }}</p>
+                <p class="muted mt-0.5 wrap-break-word">{{ $next->application->title }}@if ($next->application->company !== '') · {{ $next->application->company }}@endif</p>
+            </div>
+            <a href="{{ route('applications.show', ['id' => $next->application_id]) }}" class="button button-primary shrink-0">{{ __('Open the application') }}</a>
+        </section>
+    @endif
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
         {{-- Notes a coach left on the candidate's CVs and letters, until they are answered. --}}
         @unless (\App\Workspaces\Coaching::active())
             @php($openNotes = \App\Models\ReviewNote::query()->where('user_id', auth()->id())->where('status', \App\Models\ReviewNote::OPEN)->with('reviewable')->get()->filter(fn ($note) => $note->reviewable !== null)->groupBy(fn ($note) => $note->reviewable_type.'#'.$note->reviewable_id))
@@ -22,10 +56,6 @@
                 </section>
             @endif
         @endunless
-        @php($follow = new \App\Applications\FollowThrough(auth()->user(), now()))
-        @php($dueTasks = $follow->dueTasks())
-        @php($interviews = $follow->interviews(7))
-        @php($quiet = $follow->quiet())
         <section class="card lg:col-span-2" aria-labelledby="coming-up">
             <h2 id="coming-up" class="card-title">{{ __('Your applications') }}</h2>
             @if ($dueTasks->isEmpty() && $interviews->isEmpty() && $quiet->isEmpty())
