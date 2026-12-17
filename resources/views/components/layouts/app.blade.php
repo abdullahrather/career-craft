@@ -120,7 +120,7 @@
 
         </aside>
 
-        <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-10 lg:py-10">
+        <main class="page-main mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-10 lg:py-10" wire:transition.navigate="page">
             {{ $slot }}
 
             <div class="print:hidden mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-6 lg:hidden dark:border-stone-800">

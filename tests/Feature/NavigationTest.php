@@ -41,3 +41,13 @@ it('leaves a page that is switched off out of the palette too', function (): voi
     expect($palette)->not->toContain('data-url="'.route('insights').'"')
         ->and($palette)->toContain('data-url="'.route('jobs').'"');
 });
+
+it('marks the page you are on with one bar, inside its link, for the bar to slide between pages', function (): void {
+    $html = $this->actingAs(candidate())->get(route('jobs'))->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="nav-indicator"'))->toBe(1)
+        ->and(preg_match('/<a href="'.preg_quote(route('jobs'), '/').'"[^>]*aria-current="page"\s*>(.*?)<\/a>/s', $html, $link))->toBe(1)
+        ->and($link[1])->toContain('<span class="nav-indicator" aria-hidden="true"></span>')
+        ->and($html)
+        ->toContain('class="page-main mx-auto w-full max-w-5xl flex-1 px-4 py-8 lg:px-10 lg:py-10" wire:transition.navigate="page"');
+});
