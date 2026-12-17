@@ -406,7 +406,7 @@ document.addEventListener('click', (event) => {
 });
 
 function sidebarButton(button, collapsed) {
-    button.setAttribute('aria-pressed', String(collapsed));
+    // The label names the action, so no aria-pressed: the two together read as a contradiction.
     const label = collapsed ? button.dataset.expand : button.dataset.collapse;
     button.querySelector('.sidebar-label').textContent = label;
     button.setAttribute('aria-label', label);

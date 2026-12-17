@@ -68,7 +68,7 @@
         <aside class="print:border-0 print:bg-transparent border-b border-stone-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0 dark:border-stone-800 dark:bg-stone-900" data-sidebar>
             <div class="brand-row flex items-center justify-between gap-2 px-5 py-4 lg:py-6">
                 <x-brand />
-                <button type="button" data-sidebar-collapse data-collapse="{{ __('Collapse sidebar') }}" data-expand="{{ __('Expand sidebar') }}" class="collapse-button hidden lg:grid print:hidden" aria-pressed="false" aria-label="{{ __('Collapse sidebar') }}" title="{{ __('Collapse sidebar') }}">
+                <button type="button" data-sidebar-collapse data-collapse="{{ __('Collapse sidebar') }}" data-expand="{{ __('Expand sidebar') }}" class="collapse-button hidden lg:grid print:hidden" aria-label="{{ __('Collapse sidebar') }}" title="{{ __('Collapse sidebar') }}">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M10 12h10M14 8l-4 4 4 4"/></svg>
                     <span class="sidebar-label sr-only">{{ __('Collapse sidebar') }}</span>
                 </button>
