@@ -8,9 +8,12 @@ $hold = "document.querySelector('[data-hold]').dispatchEvent(new PointerEvent('p
 function readyResumesPage()
 {
     $page = visit(route('resumes'));
-    $until = microtime(true) + 5;
-    while ($page->script('Boolean(window.Livewire?.all?.().length)') !== true && microtime(true) < $until) {
-        usleep(100_000);
+    // Waits with the page, not usleep: the test's web server runs in this process.
+    foreach (range(1, 50) as $attempt) {
+        if ($page->script('Boolean(window.Livewire?.all?.().length)') === true) {
+            break;
+        }
+        $page->wait(0.1);
     }
 
     return $page;
