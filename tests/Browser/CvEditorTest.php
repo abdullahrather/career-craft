@@ -13,5 +13,10 @@ it('picks a CV template by clicking its card, with the radio inside it still rea
         ->assertScript("getComputedStyle(document.querySelector('.template-card:has(input[value=\"modern\"])')).borderColor !== getComputedStyle(document.querySelector('.template-card:has(input[value=\"classic\"])')).borderColor")
         ->assertNoSmoke();
 
+    // The change is saved by a Livewire request after the click: wait for it, up to 5 seconds.
+    $until = microtime(true) + 5;
+    while ($resume->fresh()->template !== 'modern' && microtime(true) < $until) {
+        usleep(100_000);
+    }
     expect($resume->fresh()->template)->toBe('modern');
 });
