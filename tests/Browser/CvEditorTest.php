@@ -23,5 +23,5 @@ it('picks a CV template by clicking its card, with the radio inside it still rea
     while ($resume->fresh()->template !== 'modern' && microtime(true) < $until) {
         usleep(100_000);
     }
-    expect($resume->fresh()->template)->toBe('modern');
+    expect($resume->fresh()->template)->toBe('modern', 'In the browser: '.json_encode($page->script("({ livewire: window.Livewire?.all?.().length ?? null, checked: document.querySelector('input[value=\"modern\"]').checked, font: document.getElementById('cv-font')?.value, errors: [...document.querySelectorAll('.field-error')].map((e) => e.textContent.trim()) })")));
 });
