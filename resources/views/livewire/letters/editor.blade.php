@@ -15,6 +15,12 @@
                 <p class="muted mt-1 text-sm">{{ __('The AI writes it, then every paragraph is checked against your profile. This takes up to a few minutes with the local AI. You can leave this page.') }}</p>
             </div>
         </section>
+        {{-- The shape of a letter while it is written, so the page doesn't jump when it arrives. --}}
+        <div class="card letter-skeleton mt-6" aria-hidden="true">
+            @foreach ([40, 30, 0, 55, 0, 100, 96, 100, 70, 0, 100, 92, 100, 98, 60, 0, 100, 94, 45] as $width)
+                <span style="width: {{ $width }}%"></span>
+            @endforeach
+        </div>
     @elseif ($letter->status === \App\Models\CoverLetter::FAILED)
         <section class="card">
             <h1 class="card-title">{{ __('The cover letter could not be written') }}</h1>
@@ -28,8 +34,10 @@
             </div>
         </section>
     @else
-        <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
-            <div class="flex min-w-0 flex-col gap-6">
+        {{-- The form and the preview side by side; the line between them drags, or moves with the arrow keys. --}}
+        <div class="letter-split grid grid-cols-[minmax(0,1fr)] items-start gap-6" data-letter-split>
+            <div class="relative flex min-w-0 flex-col gap-6">
+                <div role="separator" tabindex="0" aria-orientation="vertical" aria-label="{{ __('Width of the form') }}" aria-valuemin="288" aria-valuemax="640" aria-valuenow="384" class="split-handle hidden lg:block" data-split-handle></div>
                 <section class="card flex flex-col gap-4" aria-labelledby="letter-title">
                     <div>
                         <h1 id="letter-title" class="card-title">{{ $letter->language === 'de' ? __('Cover letter (German)') : __('Cover letter (English)') }}</h1>
@@ -92,7 +100,7 @@
             </div>
 
             {{-- Livewire leaves the preview alone: Alpine owns the frame and reloads it after each save. --}}
-            <section class="lg:sticky lg:top-6" aria-labelledby="letter-preview" wire:ignore x-data="letterPreview(@js(route('letters.preview', ['id' => $letter->id])))" @letter-saved.window="reload()">
+            <section @class(['lg:sticky lg:top-6', 'letter-reveal' => $waited]) aria-labelledby="letter-preview" wire:ignore x-data="letterPreview(@js(route('letters.preview', ['id' => $letter->id])))" @letter-saved.window="reload()">
                 <h2 id="letter-preview" class="card-title mb-3">{{ __('Preview') }}</h2>
                 <div x-ref="box" class="min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 shadow-sm dark:border-stone-800 dark:bg-stone-800" :style="`height: ${height * scale}px`">
                     <iframe x-ref="frame" :src="src" title="{{ __('Preview of the cover letter') }}" class="origin-top-left border-0 bg-white" style="width: 794px" :style="`width: 794px; height: ${height}px; transform: scale(${scale})`" @load="loaded()"></iframe>
