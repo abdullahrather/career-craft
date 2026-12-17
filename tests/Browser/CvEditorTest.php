@@ -7,16 +7,13 @@ it('picks a CV template by clicking its card, with the radio inside it still rea
     $resume = resumeFor($user);
     $this->actingAs($user);
 
-    visit(route('resumes.edit', ['id' => $resume->id]))
-        ->click('.template-card:has(input[value="modern"])')
+    // Kept in a variable, so the page stays open while Livewire saves the change.
+    $page = visit(route('resumes.edit', ['id' => $resume->id]))->waitForEvent('networkidle');
+    $page->click('.template-card:has(input[value="modern"])')
+        ->waitForEvent('networkidle')
         ->assertChecked('input[value="modern"]')
         ->assertScript("getComputedStyle(document.querySelector('.template-card:has(input[value=\"modern\"])')).borderColor !== getComputedStyle(document.querySelector('.template-card:has(input[value=\"classic\"])')).borderColor")
         ->assertNoSmoke();
 
-    // The change is saved by a Livewire request after the click: wait for it, up to 5 seconds.
-    $until = microtime(true) + 5;
-    while ($resume->fresh()->template !== 'modern' && microtime(true) < $until) {
-        usleep(100_000);
-    }
     expect($resume->fresh()->template)->toBe('modern');
 });
