@@ -139,6 +139,29 @@
         @apply mx-auto h-auto w-full max-w-28 shadow-sm;
     }
 
+    /* The cover letter: a skeleton while the AI writes, then the page revealed from the top down. */
+    .letter-skeleton {
+        @apply mx-auto flex max-w-2xl flex-col gap-2.5 p-10;
+    }
+
+    .letter-skeleton > span {
+        @apply block h-2.5 rounded-full bg-stone-200 dark:bg-stone-800;
+        animation: pulse-soft 1.6s ease-in-out infinite;
+    }
+
+    .letter-skeleton > span[style='width: 0%'] {
+        @apply h-1 bg-transparent;
+    }
+
+    .letter-reveal {
+        animation: reveal-down 1.1s var(--ease-out) both;
+    }
+
+    /* Wider screens: the form's width is the --split the handle sets, 24rem until it is dragged. */
+    .split-handle {
+        @apply absolute top-0 -right-4 bottom-0 w-2 cursor-col-resize rounded-full transition-colors outline-hidden hover:bg-brand-600/30 focus-visible:bg-brand-600/50 active:bg-brand-600/50;
+    }
+
     /* A surface inside a card, such as a nested list or a preview. */
     .raised {
         @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];
@@ -409,5 +432,24 @@
 @keyframes fade-in {
     from {
         opacity: 0.35;
+    }
+}
+
+@media (width >= 64rem) {
+    .letter-split {
+        grid-template-columns: var(--split, 24rem) minmax(0, 1fr);
+    }
+}
+
+@keyframes pulse-soft {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@keyframes reveal-down {
+    from {
+        clip-path: inset(0 0 100% 0);
+        opacity: 0.6;
     }
 }

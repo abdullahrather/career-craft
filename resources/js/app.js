@@ -432,3 +432,54 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         requestAnimationFrame(step);
     }
 }
+
+// The cover letter's split: drag the line, or use the arrow keys on it, to give the form more
+// or less width. Set on the root, so a split that appears later (after the AI) has it too, and
+// kept for the next visit.
+const splitWidth = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--split')) || 384;
+
+function setSplit(handle, width, keep) {
+    const clamped = Math.round(Math.min(Number(handle.getAttribute('aria-valuemax')), Math.max(Number(handle.getAttribute('aria-valuemin')), width)));
+    document.documentElement.style.setProperty('--split', `${clamped}px`);
+    handle.setAttribute('aria-valuenow', String(clamped));
+    if (keep) {
+        try {
+            localStorage.setItem('letter-split', String(clamped));
+        } catch {
+            // Without storage the width lasts for this page only.
+        }
+    }
+}
+
+try {
+    const stored = Number(localStorage.getItem('letter-split'));
+    if (stored) document.documentElement.style.setProperty('--split', `${stored}px`);
+} catch {
+    // Without storage the form keeps its usual width.
+}
+
+document.addEventListener('focusin', (event) => {
+    const handle = event.target.closest?.('[data-split-handle]');
+    if (handle) handle.setAttribute('aria-valuenow', String(splitWidth()));
+});
+
+document.addEventListener('keydown', (event) => {
+    const handle = event.target.closest?.('[data-split-handle]');
+    const step = { ArrowLeft: -16, ArrowRight: 16, Home: -Infinity, End: Infinity }[event.key];
+    if (!handle || step === undefined) return;
+    event.preventDefault();
+    setSplit(handle, splitWidth() + step, true);
+});
+
+document.addEventListener('pointerdown', (event) => {
+    const handle = event.target.closest?.('[data-split-handle]');
+    if (!handle) return;
+    handle.setPointerCapture(event.pointerId);
+    const left = handle.closest('[data-letter-split]').getBoundingClientRect().left;
+    const move = (e) => setSplit(handle, e.clientX - left, false);
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', () => {
+        handle.removeEventListener('pointermove', move);
+        setSplit(handle, splitWidth(), true);
+    }, { once: true });
+});

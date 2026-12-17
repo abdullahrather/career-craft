@@ -26,6 +26,10 @@ final class Editor extends Component
     #[Locked]
     public bool $loaded = false;
 
+    /** Whether this page waited for the AI, so the letter is revealed when it arrives. */
+    #[Locked]
+    public bool $waited = false;
+
     public string $recipient = '';
 
     public string $contact = '';
@@ -37,7 +41,9 @@ final class Editor extends Component
     public function mount(int $letterId): void
     {
         $this->letterId = $letterId;
-        $this->takeText($this->letter());
+        $letter = $this->letter();
+        $this->waited = $letter->status === CoverLetter::WRITING;
+        $this->takeText($letter);
     }
 
     public function save(): void
@@ -82,6 +88,7 @@ final class Editor extends Component
             return;
         }
         $letter->update(['status' => CoverLetter::WRITING, 'error' => null]);
+        $this->waited = true;
         WriteCoverLetter::dispatch($letter);
     }
 

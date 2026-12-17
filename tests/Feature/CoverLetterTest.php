@@ -230,6 +230,25 @@ describe('The letter page', function (): void {
         $page->call('confirm', 'something else')->assertNotFound();
     });
 
+    it('shows a letter skeleton while the AI writes, and reveals the letter when it arrives on the open page', function (): void {
+        $user = candidate();
+        $letter = letterFor($user);
+
+        $page = Livewire::actingAs($user)->test(Editor::class, ['letterId' => $letter->id])
+            ->assertSee('Writing your cover letter')->assertSeeHtml('letter-skeleton')->assertDontSeeHtml('letter-reveal');
+
+        $letter->update(['status' => CoverLetter::READY, 'body' => 'I design tools.', 'checked' => true]);
+        $page->call('$refresh')->assertSeeHtml('letter-reveal')->assertDontSeeHtml('letter-skeleton');
+    });
+
+    it('shows a letter that was already written without the reveal', function (): void {
+        $user = candidate();
+        $letter = letterFor($user, ['status' => CoverLetter::READY, 'body' => 'I design tools.', 'checked' => true]);
+
+        Livewire::actingAs($user)->test(Editor::class, ['letterId' => $letter->id])
+            ->assertSeeHtml('data-split-handle')->assertDontSeeHtml('letter-reveal');
+    });
+
     it('asks to confirm a letter the fact guard couldn\'t check', function (): void {
         $user = candidate();
         $letter = letterFor($user, ['status' => CoverLetter::READY, 'body' => 'I design tools.', 'checked' => false]);
