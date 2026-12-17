@@ -261,6 +261,55 @@
         @apply bg-brand-100 text-brand-900 dark:bg-brand-900 dark:text-brand-100;
     }
 
+    /* Hold to confirm: a fill runs across the button while it is held; a quick click shows a hint. */
+    .hold {
+        @apply relative isolate overflow-visible touch-none select-none;
+    }
+
+    .hold::before {
+        @apply pointer-events-none absolute inset-0 -z-10 origin-left scale-x-0 rounded-full bg-red-600/25 content-[''] dark:bg-red-400/25;
+    }
+
+    .hold.is-holding::before {
+        @apply scale-x-100;
+        transition: transform 900ms linear;
+    }
+
+    .hold.hold-hint::after {
+        @apply pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-stone-900 px-2 py-1 text-xs font-medium whitespace-nowrap text-white dark:bg-stone-100 dark:text-stone-900;
+        content: attr(data-hint);
+        animation: rise 200ms var(--ease-out) both;
+    }
+
+    /* A person's initials in a tinted circle, for lists of people. */
+    .avatar {
+        @apply grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold tracking-wide;
+    }
+
+    .avatar-teal {
+        @apply bg-brand-100 text-brand-900 dark:bg-brand-900 dark:text-brand-100;
+    }
+
+    .avatar-sky {
+        @apply bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200;
+    }
+
+    .avatar-violet {
+        @apply bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200;
+    }
+
+    .avatar-amber {
+        @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+    }
+
+    .avatar-rose {
+        @apply bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200;
+    }
+
+    .avatar-lime {
+        @apply bg-lime-100 text-lime-900 dark:bg-lime-950 dark:text-lime-200;
+    }
+
     /* A surface inside a card, such as a nested list or a preview. */
     .raised {
         @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];

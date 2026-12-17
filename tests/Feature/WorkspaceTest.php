@@ -98,6 +98,18 @@ describe('Adding candidates', function (): void {
             ->assertSeeInOrder(['Jonas Weber', 'jonas.weber@example.com', 'No CVs', 'Lena Fischer', '1 CV', '2 applications']);
     });
 
+    it('shows each candidate with their initials, the seats as a meter, and removal held to confirm', function (): void {
+        $coach = coachWithWorkspace();
+        $lena = candidateOf($coach);
+
+        $html = Livewire::test(Manage::class)->html();
+
+        expect($html)->toMatch('/<span class="avatar avatar-[a-z]+" aria-hidden="true">LF<\/span>/')
+            ->toContain('role="meter" aria-label="Seats used" aria-valuemin="0" aria-valuemax="'.Workspace::query()->sole()->seats.'" aria-valuenow="1"')
+            ->toContain('wire:click="removeCandidate('.$lena->id.')" data-hold="Take Lena Fischer out of the workspace?')
+            ->not->toContain('wire:confirm="Take Lena Fischer');
+    });
+
     it('lets the person take the account over with "Forgot your password?"', function (): void {
         Notification::fake();
         $lena = candidateOf(coachWithWorkspace());

@@ -116,7 +116,7 @@
                         <p class="muted text-sm">{{ __('Calculated, not guessed: each skill the post names is looked up in your skills, languages and the rest of your profile. Required skills count three times as much as nice-to-have ones.') }}</p>
                         <a href="{{ route('profile') }}" class="link text-sm">{{ __('Add a missing skill to your profile') }}</a>
                     @endif
-                    <button type="button" wire:click="delete" wire:confirm="{{ __('Delete this job post?') }}" class="button button-danger button-small self-start">{{ __('Delete') }}</button>
+                    <button type="button" wire:click="delete" data-hold="{{ __('Delete this job post?') }}" data-hint="{{ __('Hold to confirm') }}" class="button button-danger hold button-small self-start">{{ __('Delete') }}</button>
                 </aside>
     
                 <section class="card flex flex-col gap-3" aria-labelledby="tailor-title" x-data="{ resume: @js($resumes->whereNull('job_post_id')->first()?->id ?? $resumes->first()?->id) }">

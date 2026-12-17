@@ -32,7 +32,7 @@
                         </p>
                         <div class="mt-auto flex flex-wrap gap-2">
                             <a href="{{ route('jobs.show', ['id' => $post->id]) }}" class="button button-small">{{ __('Open') }}</a>
-                            <button type="button" wire:click="delete({{ $post->id }})" wire:confirm="{{ __('Delete this job post?') }}" class="button button-danger button-small">{{ __('Delete') }}</button>
+                            <button type="button" wire:click="delete({{ $post->id }})" data-hold="{{ __('Delete this job post?') }}" data-hint="{{ __('Hold to confirm') }}" class="button button-danger hold button-small">{{ __('Delete') }}</button>
                         </div>
                     </li>
                 @endforeach
