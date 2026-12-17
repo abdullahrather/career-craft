@@ -37,40 +37,77 @@
     --color-brand-800: oklch(35% 0.065 185);
     --color-brand-900: oklch(29% 0.05 186);
     --color-brand-950: oklch(20% 0.035 187);
+
+    /* Small text one step larger than Tailwind's default, so long pages read easily. */
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: 1.5;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.55;
+
+    /* Motion: quick feedback that settles softly. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: linear(0, 0.3 8%, 0.8 18%, 1.06 30%, 1.09 38%, 1.03 52%, 0.995 68%, 1);
+}
+
+/* Someone who asked for less motion gets changes without the movement. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 @layer base {
+    /* Fraunces is kept for page titles; everything below them is set in Instrument Sans. */
     h1,
-    h2,
     .font-display {
         font-family: var(--font-display);
+        letter-spacing: -0.015em;
+    }
+
+    h2 {
         letter-spacing: -0.01em;
     }
 }
 
 @layer components {
     .card {
-        @apply rounded-2xl border border-stone-200 bg-white p-6 shadow-sm shadow-stone-900/5 dark:border-stone-800 dark:bg-stone-900 dark:shadow-none;
+        @apply rounded-2xl border border-stone-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(28_25_23/0.04),0_8px_24px_-12px_rgb(28_25_23/0.12)] dark:border-white/[0.07] dark:bg-stone-900 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)];
+    }
+
+    /* A surface inside a card, such as a nested list or a preview. */
+    .raised {
+        @apply rounded-xl bg-stone-100/70 dark:bg-white/[0.04];
     }
 
     .card-title {
-        @apply font-display text-xl font-semibold;
+        @apply text-lg font-semibold tracking-tight;
     }
 
     .button {
-        @apply inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800;
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-[background-color,border-color,color,box-shadow,scale] duration-150 ease-(--ease-out) hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-600 dark:hover:bg-stone-800;
     }
 
+    /* The one main action on a screen. */
     .button-primary {
-        @apply border-transparent bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400;
+        @apply border-transparent bg-brand-700 text-white shadow-[0_6px_18px_-8px] shadow-brand-700/70 hover:border-transparent hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:shadow-brand-400/40 dark:hover:bg-brand-400;
+    }
+
+    /* A low-key action beside others, such as Open on a card. */
+    .button-quiet {
+        @apply border-transparent bg-transparent text-stone-700 hover:border-transparent hover:bg-stone-100 dark:bg-transparent dark:text-stone-300 dark:hover:bg-stone-800;
     }
 
     .button-danger {
-        @apply border-red-300 text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-transparent dark:text-red-400 dark:hover:bg-red-950;
+        @apply border-red-300 text-red-700 hover:border-red-400 hover:bg-red-50 dark:border-red-900 dark:bg-transparent dark:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950;
     }
 
     .button-small {
-        @apply px-3 py-1 text-xs;
+        @apply px-3 py-1.5 text-xs;
     }
 
     .field {
@@ -80,11 +117,11 @@
     .field input,
     .field select,
     .field textarea {
-        @apply rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 focus:border-brand-600 focus:outline-2 focus:outline-brand-600/25 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100;
+        @apply rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus:border-brand-400 dark:focus:ring-brand-400/20;
     }
 
     .field-hint {
-        @apply font-normal text-stone-500 dark:text-stone-400;
+        @apply font-normal text-stone-600 dark:text-stone-400;
     }
 
     .field-error {
@@ -116,7 +153,7 @@
     }
 
     .nav-link {
-        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800;
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold text-stone-700 transition-colors duration-150 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800;
     }
 
     .nav-link[aria-current='page'] {
