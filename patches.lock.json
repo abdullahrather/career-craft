@@ -1,0 +1,17 @@
+{
+    "_hash": "3d27f93bb57fbef0718de83e07fb214ed08e5b5e61e7aca996a02ff470a41336",
+    "patches": {
+        "pestphp/pest-plugin-browser": [
+            {
+                "package": "pestphp/pest-plugin-browser",
+                "description": "Keep the Playwright server's stdin open; Playwright 1.66 exits when it closes (pestphp/pest-plugin-browser#350)",
+                "url": "patches/pest-plugin-browser-playwright-stdin.patch",
+                "sha256": "573e30c4ec83f0d3e36476d75fe56ec57cff16678093f75fff0ff4e0f194d13d",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}
