@@ -31,6 +31,7 @@
         "symfony/intl": "^8.1"
     },
     "require-dev": {
+        "cweagans/composer-patches": "^2.0",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.14",
         "laravel/pail": "^1.2.5",
@@ -94,6 +95,11 @@
     "extra": {
         "laravel": {
             "dont-discover": []
+        },
+        "patches": {
+            "pestphp/pest-plugin-browser": {
+                "Keep the Playwright server's stdin open; Playwright 1.66 exits when it closes (pestphp/pest-plugin-browser#350)": "patches/pest-plugin-browser-playwright-stdin.patch"
+            }
         }
     },
     "config": {
@@ -102,7 +108,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "cweagans/composer-patches": true
         }
     },
     "minimum-stability": "stable",
