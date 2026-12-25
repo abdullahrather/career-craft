@@ -1,0 +1,71 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const parts = [
+  { title: "CVs and cover letters", text: "Twelve templates, tailored to a job, in English or German.", page: "cvs-and-letters/" },
+  { title: "Finding jobs and applying", text: "Free job sources in one list, a queue that prepares applications, and an extension that fills in forms.", page: "finding-jobs/" },
+  { title: "Replies and interviews", text: "A board of applications, replies sorted by themselves, and mock interviews with feedback.", page: "applications/" },
+  { title: "Workspaces", text: "For career coaches and the candidates they help.", page: "workspaces/" },
+  { title: "Accounts and personal data", text: "What is encrypted, how to download or delete it, and when AI may see it.", page: "accounts/" },
+  { title: "Optional services", text: "Gmail, Outlook, Stripe, Whisper, virus scanning and Grafana.", page: "optional-services/" },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Documentation",
+    description: "An open-source, AI-assisted job search platform: one career profile becomes tailored CVs and cover letters, and every application, reply and interview is kept in one place. These are its guides and pictures.",
+    template: "splash",
+    hero: {},
+    editUrl: false,
+  }}
+>
+  <h2 id="match">What a job asks for, and what you have</h2>
+  <img src={`${base}/screenshots/1-job-analysis.webp`} width="1200" height="750" alt="Job analysis: the required skills found in the profile, and a calculated match" />
+
+  <h2 id="cv">The CV that goes with it</h2>
+  <img src={`${base}/screenshots/2-cv-builder.webp`} width="1200" height="750" loading="lazy" alt="The CV builder with the German Lebenslauf and its live A4 preview" />
+  <p>The people and companies in the pictures are made up. A <a href={`${base}/career-profile/#fact-guard`}>fact guard</a> checks what the AI writes against the profile, and whatever isn't in there waits for a person's yes.</p>
+
+  <h2 id="parts">Where to read on</h2>
+  <ul class="parts not-content">
+    {
+      parts.map(({ title, text, page }) => (
+        <li>
+          <a href={`${base}/${page}`}>{title}</a>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>
+
+<style>
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+  }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .parts a {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.3em;
+  }
+  .parts a:hover {
+    text-decoration-color: currentColor;
+  }
+  .parts p {
+    margin-top: 0.5rem;
+    line-height: 1.6;
+  }
+</style>
