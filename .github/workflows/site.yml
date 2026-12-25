@@ -9,6 +9,7 @@ on:
       - "site/**"
       - "public/favicon.svg"
       - .github/workflows/site.yml
+      - public/social-preview.png
   push:
     branches: [main]
     paths: *paths
