@@ -20,6 +20,10 @@ const parts = [
     editUrl: false,
   }}
 >
+  <h2 id="video">In about a minute and a half</h2>
+  <video src={`${base}/demo.mp4`} poster={`${base}/screenshots/1-job-analysis.webp`} width="1280" height="800" controls muted playsinline preload="none" aria-describedby="told"></video>
+  <p id="told">A pasted job post is read and matched with the career profile, a CV is reworded for it, applications move across the board, an AI interviewer asks and follows up, and a coach looks after ten candidates. Recorded from the real app, without sound, with an AI model on the same laptop; its waiting times are shortened. The people and companies are made up.</p>
+
   <h2 id="match">What a job asks for, and what you have</h2>
   <img src={`${base}/screenshots/1-job-analysis.webp`} width="1200" height="750" alt="Job analysis: the required skills found in the profile, and a calculated match" />
 
@@ -41,7 +45,8 @@ const parts = [
 </StarlightPage>
 
 <style>
-  img {
+  img,
+  video {
     width: 100%;
     height: auto;
     border: 1px solid var(--line);
