@@ -2,7 +2,7 @@
 <x-filament-widgets::widget>
     <x-filament::section :heading="__('Online now')">
         @if (! $live)
-            <p style="font-size: var(--text-sm); color: var(--gray-500)">{{ __('Live presence is off. It needs the Reverb server: see "Online now" in the README.') }}</p>
+            <p style="font-size: var(--text-sm); color: var(--gray-500)">{{ __('Live presence is off. It needs the Reverb server: see "Online now" in docs/optional-services.md.') }}</p>
         @else
             {{-- The presence channel gives account numbers as people join and leave; their names come from the server. --}}
             <div

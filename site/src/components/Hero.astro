@@ -1,0 +1,165 @@
+---
+import NotFound from "@astrojs/starlight/components/Hero.astro";
+const { id, data } = Astro.locals.starlightRoute.entry;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// Three CVs from the same profile, one on top of the other.
+const pages = [
+  { turn: 11, x: 580, y: 60, kind: "back" },
+  { turn: 3, x: 475, y: 50, kind: "middle" },
+  { turn: -6, x: 355, y: 70, kind: "front" },
+];
+const lines = [300, 262, 284, 0, 290, 240, 276, 210, 0, 268, 292, 180];
+---
+
+{
+  id === "404" ? (
+    <NotFound />
+  ) : (
+    <div class="hero">
+      <svg class="art" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        {
+          pages.map(({ turn, x, y, kind }) => (
+            <g transform={`rotate(${turn} ${x + 190} 300) translate(${x} ${y})`} class={kind}>
+              <rect width="380" height="537" rx="12" class="paper" />
+              <rect x="40" y="44" width="170" height="22" rx="6" class="name" />
+              <rect x="40" y="80" width="110" height="10" rx="5" class="line" />
+              {lines.map((width, line) => width > 0 && <rect x="40" y={130 + line * 30} width={width} height="10" rx="5" class="line" />)}
+            </g>
+          ))
+        }
+        <path d="M690 88l11 27 27 11-27 11-11 27-11-27-27-11 27-11z" class="spark"></path>
+      </svg>
+      <div class="copy">
+        <p class="kind">Documentation</p>
+        <h1 id="_top" data-page-title>How CareerCraft works, and how to run it</h1>
+        <p>{data.description}</p>
+        <p class="note">The app itself isn't online here. It runs on your own computer or server.</p>
+        <div class="actions">
+          <a class="main" href={`${base}/run-locally/`}>Run it on your computer</a>
+          <a href={`${base}/cvs-and-letters/`}>See how a CV is made</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: min(34rem, 80vh);
+    margin-block: 1.5rem 3rem;
+    border-radius: 1.25rem;
+    background: #032f2a;
+    color: #fafaf9;
+  }
+  .art {
+    position: absolute;
+    width: 60%;
+    height: 100%;
+    inset: 0 0 0 auto;
+  }
+  .art .back .paper {
+    fill: #0a4741;
+  }
+  .art .middle .paper {
+    fill: #0f6b61;
+  }
+  .art .front .paper {
+    fill: #f5f3ef;
+  }
+  .art .name {
+    fill: #005b52;
+  }
+  .art .line {
+    fill: #d3cec7;
+  }
+  .art .back :is(.name, .line),
+  .art .middle :is(.name, .line) {
+    fill: rgb(255 255 255 / 0.12);
+  }
+  .art .spark {
+    fill: #fe9a00;
+  }
+  .copy {
+    position: relative;
+    max-width: 36rem;
+    padding: clamp(1.5rem, 5vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: inherit;
+    text-wrap: balance;
+  }
+  p {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: #a9cbc5;
+    text-wrap: pretty;
+  }
+  .kind {
+    width: fit-content;
+    margin: 0 0 1.25rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+    background: #fe9a00;
+    color: #032f2a;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .note {
+    color: #fafaf9;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .actions a {
+    padding: 0.7rem 1.1rem;
+    border: 1px solid #1b574f;
+    border-radius: 0.6rem;
+    background: #0a3f39;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+  .actions a:hover {
+    background: #114a43;
+  }
+  .actions .main {
+    border-color: transparent;
+    background: #fe9a00;
+    color: #032f2a;
+  }
+  .actions .main:hover {
+    background: #ffb340;
+  }
+  .actions a:focus-visible {
+    outline: 2px solid #fe9a00;
+    outline-offset: 3px;
+  }
+  @media (max-width: 50rem) {
+    .hero {
+      min-height: 0;
+    }
+    .art {
+      inset: 0 0 auto;
+      width: 100%;
+      height: 12rem;
+      mask-image: linear-gradient(to top, transparent, #000 60%);
+    }
+    .copy {
+      padding-top: 11rem;
+    }
+  }
+</style>

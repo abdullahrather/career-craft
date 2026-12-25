@@ -17,4 +17,4 @@
 - [ ] Tests added or updated, and `pest` passes
 - [ ] `phpstan analyse` and `pint --test` pass
 - [ ] New texts have German in `lang/de.json`
-- [ ] README updated, if the change is user-visible
+- [ ] README or `docs/` updated, if the change is user-visible

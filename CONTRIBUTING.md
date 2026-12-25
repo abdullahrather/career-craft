@@ -12,7 +12,7 @@ Never paste real personal data, such as CVs, emails or API keys, into an issue. 
 
 ## Running it
 
-Follow [Run it](README.md#run-it) in the README. Everything runs locally in Docker, and the AI features work with a free local model through Ollama, so no paid service is needed.
+Follow [Run it locally](docs/run-locally.md). Everything runs locally in Docker, and the AI features work with a free local model through Ollama, so no paid service is needed.
 
 ## Pull requests
 
@@ -20,7 +20,7 @@ Follow [Run it](README.md#run-it) in the README. Everything runs locally in Dock
 2. Branch from `main`, named `feat/…`, `fix/…` or `docs/…`.
 3. Keep the change to one thing. Unrelated tidying belongs in its own pull request.
 4. Add or update tests. A fix comes with a test that fails without it.
-5. Every text on screen is in English and German. Write it in English inside `__()`, and add the German to `lang/de.json`. A test checks this (see [Languages](README.md#languages)).
+5. Every text on screen is in English and German. Write it in English inside `__()`, and add the German to `lang/de.json`. A test checks this (see [Languages](docs/development.md#languages)).
 6. Use made-up names, companies and jobs in tests, examples and screenshots.
 7. Run the checks before pushing:
 
@@ -44,7 +44,7 @@ Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `ci` and `chore`. Th
 
 ## Releases
 
-Every merged pull request is released automatically (see [Releases](README.md#releases)). The maintainer adds the `release:minor` or `skip-release` label where needed.
+Every merged pull request is released automatically (see [Releases](docs/development.md#releases)). The maintainer adds the `release:minor` or `skip-release` label where needed.
 
 ## Code of conduct
 
