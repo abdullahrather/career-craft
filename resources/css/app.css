@@ -606,11 +606,8 @@
  * Between pages: the sidebar stays still, the page's content fades and rises, and the bar marking
  * the current page slides to its new link. For full page loads in browsers with cross-document
  * view transitions, and for Livewire's wire:navigate links. Off with reduced motion.
+ * The rule that turns them on is in layouts/head.blade.php.
  */
-@view-transition {
-    navigation: auto;
-}
-
 .page-main {
     view-transition-name: page;
 }
@@ -635,12 +632,6 @@
 ::view-transition-group(nav-indicator) {
     animation-duration: 320ms;
     animation-timing-function: var(--ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    @view-transition {
-        navigation: none;
-    }
 }
 
 @keyframes page-out {
