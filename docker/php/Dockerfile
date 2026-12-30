@@ -7,7 +7,10 @@ COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /u
 RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl gd exif opcache sockets \
     && docker-php-source extract \
     && mkdir /usr/src/php/ext/redis \
-    && curl -fsSL https://pecl.php.net/get/redis-6.4.0.tgz | tar -xz -C /usr/src/php/ext/redis --strip-components=1 \
+    && curl -fsSL -o /tmp/redis.tgz https://pecl.php.net/get/redis-6.4.0.tgz \
+    && echo "d57629a0f312a0b5e6ff7c8b68c57774c743904682ee0e7ac13a2f050cd1a97a  /tmp/redis.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/redis.tgz -C /usr/src/php/ext/redis --strip-components=1 \
+    && rm /tmp/redis.tgz \
     && docker-php-ext-install redis \
     && docker-php-source delete \
     && apt-get update && apt-get install -y --no-install-recommends git unzip postgresql-common \
