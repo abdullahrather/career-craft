@@ -187,13 +187,19 @@ document.addEventListener('alpine:init', () => {
 
         init() {
             this.fit();
-            this.observer = new ResizeObserver(() => this.fit());
+            // In the next frame: a new scale changes the box's height, and doing that inside the
+            // watcher makes the browser report a resize loop.
+            this.observer = new ResizeObserver(() => {
+                cancelAnimationFrame(this.frame);
+                this.frame = requestAnimationFrame(() => this.fit());
+            });
             this.observer.observe(this.$refs.box);
         },
 
         // Leaving the page with wire:navigate removes the preview; its watcher goes with it.
         destroy() {
             this.observer.disconnect();
+            cancelAnimationFrame(this.frame);
         },
 
         get src() {
