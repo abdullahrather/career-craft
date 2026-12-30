@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/github/license/abdullahrather/career-craft)](./LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/abdullahrather/career-craft)](https://github.com/abdullahrather/career-craft/commits/main)
 
-![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
+![PHP 8.6](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php&logoColor=white)
 ![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![Livewire 4](https://img.shields.io/badge/Livewire-4-FB70A9?logo=livewire&logoColor=white)
 ![Filament 5](https://img.shields.io/badge/Filament-5-FDAE4B)
@@ -66,7 +66,7 @@ The app runs at http://localhost:8000, and http://localhost:8025 shows every ema
 
 | Part | Choice |
 |---|---|
-| Backend | PHP 8.5, Laravel 13 |
+| Backend | PHP 8.6, Laravel 13 |
 | Interface | Livewire 4, Alpine.js, Tailwind CSS 4, Vite 8 |
 | Data | PostgreSQL 18, Redis 8 |
 | Email in development | Mailpit, and GreenMail as a demo mailbox |
