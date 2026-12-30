@@ -14,6 +14,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ __('The CareerCraft logo: your whole job search, from one career profile.') }}">
 <meta name="twitter:card" content="summary_large_image">
+{{-- Turns on the fade between pages (app.css). In the page itself, because from the stylesheet it can
+     reach Chrome too late, which then drops the fade and reports an error. --}}
+<style>
+    @@view-transition { navigation: auto; }
+    @@media (prefers-reduced-motion: reduce) { @@view-transition { navigation: none; } }
+</style>
 {{-- Before anything paints, so the page never flashes the wrong theme. --}}
 <script>
     try {

@@ -35,3 +35,11 @@ it('names the page content and the current-page bar for view transitions between
         ->assertScript("document.querySelector('.nav-indicator').closest('a').getAttribute('aria-current')", 'page')
         ->assertNoSmoke();
 });
+
+it('turns on the fade between pages in the page itself, before the stylesheet', function (): void {
+    // From the stylesheet the rule can reach Chrome too late: no fade, and an error in the console.
+    $html = (string) $this->get('/login')->assertOk()->getContent();
+
+    expect($html)->toContain('@view-transition { navigation: auto; }')
+        ->and(strpos($html, '@view-transition'))->toBeLessThan(strpos($html, 'rel="stylesheet"'));
+});
