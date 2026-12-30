@@ -25,6 +25,11 @@
             document.documentElement.classList.add('sidebar-collapsed');
         }
     } catch {}
+    // The browser skips the fade between pages when the next page can't take part, and reports
+    // that as an error nobody handled. The page itself opens as usual.
+    for (const change of ['pageswap', 'pagereveal']) {
+        addEventListener(change, (event) => event.viewTransition?.ready.catch(() => {}));
+    }
 </script>
 @fonts(['instrument-sans', 'fraunces'])
 @vite(['resources/css/app.css', 'resources/js/app.js'])
