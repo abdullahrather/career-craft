@@ -1,0 +1,23 @@
+name: Copied libraries
+
+# Looks for PHP libraries that were copied in by hand and have known security holes. Composer's own are checked elsewhere.
+
+on:
+  pull_request:
+    paths:
+      - '**/*.php'
+      - .github/workflows/libsnag.yml
+  schedule:
+    - cron: '23 5 * * 1' # new holes become known without a change in the code
+
+permissions:
+  contents: read
+
+jobs:
+  libsnag:
+    name: libsnag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abdullahrather/libsnag@v1
